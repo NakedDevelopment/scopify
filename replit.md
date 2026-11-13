@@ -6,11 +6,12 @@ Migration of the supplied Scopify homeowner site, architect portal and backend, 
 
 - `pnpm --filter @workspace/api-server run dev` — backend
 - `pnpm --filter @workspace/scopify-homeowner run dev` — homeowner site
-- `pnpm --filter @workspace/scopify-architect run dev` — architect portal
+- `pnpm --filter @workspace/scopify-architect run dev` — builds and serves the architect portal
 - Start services through their managed artifact workflows, which supply ports and routing.
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
+- `node --test lib/scopify-runtime/auth.test.cjs` — local authentication-boundary regression tests, without CRM access
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - No database conversion was performed: HubSpot remains the original source of CRM records.
 
@@ -18,7 +19,8 @@ Migration of the supplied Scopify homeowner site, architect portal and backend, 
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
 - Migrated services: Express 4 compatibility runtime, original CommonJS and ES-module functions
-- The original architect React app and homeowner HTML/JS are served without redesign, not embedded in iframes.
+- Homeowner HTML/JS and architect business-workflow sources are preserved. The architect authentication shell is now a compiled React app using managed authentication, not the insecure imported browser-storage login.
+- Clerk manages identity, verification, sessions and account/password settings. Development identities are separate from production identities.
 - CRM/email: Replit HubSpot and Gmail connectors; no copied OAuth tokens or SMTP passwords
 - Persistent files: App Storage through the supplied Netlify Blobs compatibility layer
 - Validation: Zod (`zod/v4`), `drizzle-zod`
@@ -32,6 +34,8 @@ Migration of the supplied Scopify homeowner site, architect portal and backend, 
 - `lib/scopify-runtime/shim.cjs` — function adapter, static-file protection and migration safety gate
 - `lib/scopify-runtime/urls.cjs` — request-local host/prefix rewriting
 - `lib/scopify-runtime/connectors.cjs`, `hubspot.cjs` — connected-service adapters
+- `lib/scopify-runtime/auth.cjs`, `clerkProxyMiddleware.mts` — managed authentication, session identity and canonical production proxy
+- `artifacts/scopify-architect/src/` — secure landing, sign-in, sign-up, identity portal and account management
 - `artifacts/*/server.mjs` — separate preview server entrypoints
 
 ## Architecture decisions
@@ -39,6 +43,8 @@ Migration of the supplied Scopify homeowner site, architect portal and backend, 
 - Preserve the imported UI and function contracts instead of replacing a large established product with a smaller mockup.
 - Services share a compatibility runtime but retain independent entrypoints.
 - The user confirmed that the connected HubSpot account is **live**, not a test portal. Do not use it for migration tests. Use local stubs or a separate test portal, and keep customer actions disabled until authentication is secured and production access is explicitly approved.
+- Managed signup grants identity only, never practice/admin access. CRM association must be approved server-side; do not infer ownership from browser storage, submitted IDs or email matching against live HubSpot.
+- Customer functions remain unconditionally gated until each route has a record-level authorization policy. Changing `SCOPIFY_EXTERNAL_ACTIONS` alone must never unlock the imported functions.
 - Keep scheduled jobs disabled until the existing Netlify scheduler has been stopped and a single production runner has been deliberately selected.
 
 ## Product
@@ -53,9 +59,12 @@ The original product includes renovation estimates, qualified project outlines, 
 - All 21 market landing routes are preserved.
 - `DISABLE_CRON=1`, `STRIPE_MODE=test`, and `SCOPIFY_EXTERNAL_ACTIONS=disabled` are intentional safety settings.
 - HubSpot/Gmail adapters are wired but have not been exercised against a real test account. Adapter serialization was checked using local stub responses only.
+- Secure identity routes are `/architect/sign-in`, `/architect/sign-up`, `/architect/user-portal` and `/architect/account`; `GET /api/auth/session` returns a server-verified identity with no CRM access.
+- The old architect login/signup/password-change handlers return HTTP 410 and no longer read or store HubSpot passwords. The old homeowner phone-last-four login route is also retired at the adapter boundary.
+- Existing live HubSpot passwords and records were not read, imported, changed or deleted as part of the sign-in replacement. Production user linking and rollout are still pending.
 - Stripe connection was dismissed by the user. Payment functions fail explicitly without credentials; no placeholder keys were created.
 - Daily video credentials, webhook configuration, billing/light epochs, original file transfer and production domain cutover remain pending.
-- **Do not enable customer actions yet:** the imported architect authentication stores passwords in HubSpot and several original functions trust caller-supplied identities. Replace that authentication/authorization with a managed provider before public customer access. Imported auth is currently blocked by the migration safety gate; no new local authentication was implemented.
+- **Do not enable customer workflows yet:** managed sign-in is implemented, but the imported CRM functions still require record-level ownership checks before reactivation. Unsigned requests receive HTTP 401; authenticated requests remain blocked by the migration gate. New accounts show Pending access, not the legacy dashboard.
 - Existing photos and cost audits were not present in the archive and have not been transferred from Netlify.
 
 ## Gotchas
@@ -65,6 +74,8 @@ The original product includes renovation estimates, qualified project outlines, 
 - The archive omitted `hero.jpg`; the migrated site serves the archive's own `situations/default.jpg` for that fallback.
 - Server code, dependencies and configuration are blocked by the static-file middleware.
 - Production artifact configuration runs Node servers, not the unused Vite scaffold output.
+- Architect production builds compile its Vite auth shell; its Node service serves `dist/public`. No in-browser Babel or React CDN is used for authentication.
+- The canonical Clerk proxy is copied as `.mts` because this shared runtime is CommonJS and Node runs it directly with native TypeScript support.
 
 ## Pointers
 

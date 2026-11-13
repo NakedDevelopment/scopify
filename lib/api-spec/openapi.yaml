@@ -11,6 +11,25 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /auth/session:
+    get:
+      operationId: getAuthSession
+      tags: [auth]
+      summary: Read the verified Scopify identity
+      description: Uses the managed session cookie. Does not access HubSpot or grant CRM access.
+      responses:
+        "200":
+          description: Verified identity and migration access status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+        "401":
+          description: Sign-in required
+        "403":
+          description: Verified email required
+        "503":
+          description: Identity service unavailable
   /healthz:
     get:
       operationId: healthCheck
@@ -26,6 +45,40 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    AuthSession:
+      type: object
+      required: [user, access, migration]
+      properties:
+        user:
+          type: object
+          required: [id, email, name]
+          properties:
+            id:
+              type: string
+            email:
+              type: string
+            name:
+              type: string
+        access:
+          type: object
+          required: [status, role]
+          properties:
+            status:
+              type: string
+              enum: [pending, linked]
+            role:
+              type: string
+              enum: [pending, architect, homeowner, admin]
+        migration:
+          type: object
+          required: [customerActions, hubspot]
+          properties:
+            customerActions:
+              type: string
+              enum: [disabled]
+            hubspot:
+              type: string
+              enum: [live-not-accessed]
     HealthStatus:
       type: object
       properties:
