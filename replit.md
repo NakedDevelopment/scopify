@@ -38,7 +38,7 @@ Migration of the supplied Scopify homeowner site, architect portal and backend, 
 
 - Preserve the imported UI and function contracts instead of replacing a large established product with a smaller mockup.
 - Services share a compatibility runtime but retain independent entrypoints.
-- Keep customer actions disabled until the user confirms the connected HubSpot account is appropriate for testing.
+- The user confirmed that the connected HubSpot account is **live**, not a test portal. Do not use it for migration tests. Use local stubs or a separate test portal, and keep customer actions disabled until authentication is secured and production access is explicitly approved.
 - Keep scheduled jobs disabled until the existing Netlify scheduler has been stopped and a single production runner has been deliberately selected.
 
 ## Product
