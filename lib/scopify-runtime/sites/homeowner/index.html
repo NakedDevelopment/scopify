@@ -1209,6 +1209,9 @@ if (window.ScopifyConsent && window.ScopifyConsent.allowed) {
     var wlh = String(location.hostname || '').toLowerCase();
     var scopifyOwn = !wlh || wlh === 'app.scopifyapp.com' || wlh === 'beta.scopifyapp.com' ||
       wlh === 'scopifyapp.com' || wlh === 'www.scopifyapp.com' ||
+      // This project's published marketplace and Replit workspace previews
+      // are not architect white-label domains. Never send them to get-host.
+      wlh === 'scopify-starter.replit.app' || /\.replit\.dev$/.test(wlh) ||
       wlh === 'localhost' || wlh === '127.0.0.1' ||
       /(^|--)stately-lollipop-4badb0\.netlify\.app$/.test(wlh);
     window.SCOPIFY_WL_HOST = scopifyOwn ? '' : wlh;
