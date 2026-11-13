@@ -53,3 +53,8 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Uploaded archives and generated migration outputs are not source code.
+/attached_assets/*.zip
+/generated-artifacts/
+**/.data/

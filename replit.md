@@ -1,44 +1,70 @@
-# [Project name]
+# Scopify
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Migration of the supplied Scopify homeowner site, architect portal and backend, preserving the existing interface and business logic.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — backend
+- `pnpm --filter @workspace/scopify-homeowner run dev` — homeowner site
+- `pnpm --filter @workspace/scopify-architect run dev` — architect portal
+- Start services through their managed artifact workflows, which supply ports and routing.
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- No database conversion was performed: HubSpot remains the original source of CRM records.
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
+- Migrated services: Express 4 compatibility runtime, original CommonJS and ES-module functions
+- The original architect React app and homeowner HTML/JS are served without redesign, not embedded in iframes.
+- CRM/email: Replit HubSpot and Gmail connectors; no copied OAuth tokens or SMTP passwords
+- Persistent files: App Storage through the supplied Netlify Blobs compatibility layer
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/scopify-runtime/sites/` — supplied homeowner, architect and backend sources/assets
+- `lib/scopify-runtime/index.cjs` — three app factories
+- `lib/scopify-runtime/shim.cjs` — function adapter, static-file protection and migration safety gate
+- `lib/scopify-runtime/urls.cjs` — request-local host/prefix rewriting
+- `lib/scopify-runtime/connectors.cjs`, `hubspot.cjs` — connected-service adapters
+- `artifacts/*/server.mjs` — separate preview server entrypoints
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Preserve the imported UI and function contracts instead of replacing a large established product with a smaller mockup.
+- Services share a compatibility runtime but retain independent entrypoints.
+- Keep customer actions disabled until the user confirms the connected HubSpot account is appropriate for testing.
+- Keep scheduled jobs disabled until the existing Netlify scheduler has been stopped and a single production runner has been deliberately selected.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+The original product includes renovation estimates, qualified project outlines, architect matching, consultations, contracts, cost audits, image uploads and billing.
 
-## User preferences
+## Migration status
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Preview import is running; the complete operational migration is **not finished**.
+- Backend loads 44 original functions; architect portal loads 11.
+- `/` is Homeowner, `/architect/` is Architect, `/backend/` is Backend status/uploads.
+- All 21 market landing routes are preserved.
+- `DISABLE_CRON=1`, `STRIPE_MODE=test`, and `SCOPIFY_EXTERNAL_ACTIONS=disabled` are intentional safety settings.
+- HubSpot/Gmail adapters are wired but have not been exercised against a real test account. Adapter serialization was checked using local stub responses only.
+- Stripe connection was dismissed by the user. Payment functions fail explicitly without credentials; no placeholder keys were created.
+- Daily video credentials, webhook configuration, billing/light epochs, original file transfer and production domain cutover remain pending.
+- **Do not enable customer actions yet:** the imported architect authentication stores passwords in HubSpot and several original functions trust caller-supplied identities. Replace that authentication/authorization with a managed provider before public customer access. Imported auth is currently blocked by the migration safety gate; no new local authentication was implemented.
+- Existing photos and cost audits were not present in the archive and have not been transferred from Netlify.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Do not run the imported `sites/*/server.js` or `cron.js` directly; the artifact entrypoints use the shared safety-aware runtime.
+- The imported backend's Stripe SDK initialization was made lazy so all functions can load without fake payment keys.
+- The archive omitted `hero.jpg`; the migrated site serves the archive's own `situations/default.jpg` for that fallback.
+- Server code, dependencies and configuration are blocked by the static-file middleware.
+- Production artifact configuration runs Node servers, not the unused Vite scaffold output.
 
 ## Pointers
 

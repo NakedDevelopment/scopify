@@ -1,0 +1,21 @@
+{
+  "name": "@workspace/scopify-runtime",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "index.cjs",
+  "exports": "./index.cjs",
+  "dependencies": {
+    "@hubspot/api-client": "^12.0.0",
+    "@netlify/blobs": "file:./sites/backend/lib/netlify-blobs-shim",
+    "@replit/connectors-sdk": "^0.7.0",
+    "@replit/object-storage": "^1.0.0",
+    "docx": "^9.0.2",
+    "express": "^4.21.2",
+    "jspdf": "latest",
+    "node-cron": "^3.0.3",
+    "nodemailer": "^8.0.5",
+    "pino": "^9.14.0",
+    "stripe": "^18.2.1"
+  }
+}

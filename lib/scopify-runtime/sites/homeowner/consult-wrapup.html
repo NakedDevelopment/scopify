@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Consultation Wrap-Up — Scopify</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green:#2B5B3C; --green-dark:#1a3d28; --green-pale:#E8F5EC;
+    --border:#C8D8CD; --muted:#6B7F72; --body:#2C3A31; --white:#fff; --off:#F7FAF8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; background:var(--green-dark); min-height:100vh;
+    font-family:'IBM Plex Sans',system-ui,sans-serif; color:var(--body);
+    display:flex; align-items:center; justify-content:center; padding:24px 16px;
+  }
+  .card { background:var(--white); border-radius:12px; padding:32px; max-width:520px; width:100%; }
+  .brand { font-weight:700; font-size:16px; color:var(--green-dark); margin-bottom:20px; }
+  .brand span { font-family:'IBM Plex Mono',monospace; font-weight:400; font-size:11px; color:var(--muted); }
+  h1 { font-size:21px; color:var(--green-dark); margin:0 0 6px; text-wrap:balance; }
+  p { font-size:14px; line-height:1.6; margin:0 0 14px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .q {
+    margin-top:22px; padding-top:20px; border-top:1px solid var(--border);
+    font-size:16px; font-weight:700; color:var(--green-dark); text-wrap:balance;
+  }
+  .row { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+  .btn {
+    flex:1; min-width:130px; padding:13px 20px; border-radius:8px; cursor:pointer;
+    font-family:inherit; font-size:14px; font-weight:700; text-align:center;
+    background:var(--white); color:var(--green); border:1px solid var(--green);
+    transition:background .15s,color .15s;
+  }
+  .btn:hover { background:var(--green); color:var(--white); }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .btn.solid { background:var(--green); color:var(--white); }
+  .btn.solid:hover { opacity:.9; }
+  .link { display:inline-block; margin-top:18px; font-size:13px; color:var(--green); }
+  .box {
+    margin-top:18px; padding:14px 16px; background:var(--green-pale);
+    border:1px solid var(--green); border-radius:8px;
+  }
+  .box .label {
+    font-family:'IBM Plex Mono',monospace; font-size:10px; text-transform:uppercase;
+    letter-spacing:.05em; color:var(--muted);
+  }
+  .box .val { font-size:15px; font-weight:700; color:var(--green-dark); margin-top:2px; }
+  .err { color:#8a6d1f; font-size:13px; margin-top:12px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">Scopify&#174;<span> &nbsp;CONSULTATION WRAP-UP</span></div>
+  <div id="app">
+    <p class="muted">Checking your consultation…</p>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// CONSULT-WRAPUP.HTML — the architect's exit from the room
+// ══════════════════════════════════════════════════════════════
+// Asked HERE rather than in OS because this is the moment the answer
+// is easiest. An architect who has just walked out of the call knows
+// whether they need to see the house; the same architect three days
+// later has to reconstruct it.
+//
+// Nothing on this page gates anything. The drafting clock started
+// when the call ended and runs whether or not they answer. Closing
+// the tab is a valid outcome — the same question is still available
+// on the consultation card in OS.
+//
+// ── This page READS the record; it does not assume it ────────
+// It used to open with "Thanks — that's logged / your consultation
+// is recorded and the homeowner's file is now yours to draft" as
+// static markup, on every load, having checked nothing. An architect
+// who sat alone for an hour saw the same congratulation as one who
+// held a real consultation — and was told to start drafting a file
+// the system had scored a no-show.
+//
+// So: fetch first, then decide. Three outcomes only.
+//   BOTH JOINED  → the consultation happened. Ask the on-site question.
+//   HOMEOWNER ABSENT → say so plainly. Do NOT ask about an on-site for
+//     a property discussion that never took place.
+//   UNKNOWN (fetch failed, or attendance not stamped yet) → assert
+//     nothing. Still offer the question, because it costs nothing and
+//     the clock runs regardless.
+// ══════════════════════════════════════════════════════════════
+
+const API_BASE = 'https://pre-alpha-scopify-backend.netlify.app/.netlify/functions';
+const OS_URL = 'https://os.scopifyapp.com';
+
+const params = new URLSearchParams(location.search);
+const K = params.get('k') || '';
+const P = params.get('p') || '';
+const app = document.getElementById('app');
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+// Set from get-room.js. True when this consultation falls under the
+// homeowner lights (3 Nov 2026): the homeowner is being asked how it went,
+// and the draft waits on their answer or the architect's Pursue.
+let LIGHTS_ON = false;
+const LIGHT_LINE = "We've asked the homeowner how the consultation went. Their light shows on your card within 24 hours, and your draft can go once it's green or you choose to pursue.";
+
+function askOnsite(heading, blurb) {
+  app.innerHTML = `
+    <h1>${esc(heading)}</h1>
+    <p class="muted">${esc(blurb)}</p>
+    ${LIGHTS_ON ? `<p class="muted">${esc(LIGHT_LINE)}</p>` : ''}
+    <div class="q">Do you need to visit the property before you can price this?</div>
+    <p class="muted">An on-site only extends the shared window when more than one architect on this project asks for one — and then it extends for everyone, so all bids stay due at the same time.</p>
+    <div class="row">
+      <button class="btn" id="yes">Yes, I need an on-site</button>
+      <button class="btn solid" id="no">No, I have what I need</button>
+    </div>
+    <div id="err"></div>
+    <a class="link" href="${OS_URL}">Skip — I'll decide later &rarr;</a>`;
+  document.getElementById('yes').onclick = () => submit(true);
+  document.getElementById('no').onclick = () => submit(false);
+}
+
+async function submit(onsite) {
+  for (const id of ['yes','no']) {
+    const b = document.getElementById(id);
+    if (b) b.disabled = true;
+  }
+  document.getElementById('err').innerHTML = '';
+  try {
+    const res = await fetch(`${API_BASE}/set-onsite`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ k: K, p: P, onsite }),
+    });
+    const data = await res.json();
+    if (!data.success) return fail(data.error);
+    done(onsite, data.draftDueAt);
+  } catch (e) {
+    fail("We couldn't save your answer.");
+  }
+}
+
+function fail(msg) {
+  const err = document.getElementById('err');
+  if (err) {
+    err.innerHTML = `<div class="err">${esc(msg || 'Something went wrong.')} You can also set this from your dashboard.</div>`;
+  }
+  for (const id of ['yes','no']) {
+    const b = document.getElementById(id);
+    if (b) b.disabled = false;
+  }
+}
+
+function done(onsite, draftDueAt) {
+  const due = draftDueAt
+    ? new Date(draftDueAt).toLocaleString('en-US', {
+        weekday:'long', month:'long', day:'numeric', hour:'numeric', minute:'2-digit',
+      })
+    : null;
+  app.innerHTML = `
+    <h1>${onsite ? "Noted — on-site requested" : "All set"}</h1>
+    <p>${onsite
+      ? 'Recorded on this project. If another architect on it also asks for one, the window extends for everyone.'
+      : (LIGHTS_ON
+          ? "Your draft is next, once the homeowner's light is in. Everything from the consultation is on your dashboard."
+          : 'Your draft is next. Everything from the consultation is on your dashboard.')}</p>
+    ${due ? `<div class="box"><div class="label">Preliminary draft due</div><div class="val">${esc(due)}</div></div>` : ''}
+    <div class="row" style="margin-top:20px">
+      <a class="btn solid" href="${OS_URL}" style="text-decoration:none">Open your dashboard &rarr;</a>
+    </div>`;
+}
+
+// ── No-show: never congratulate, never ask about an on-site ──
+// The architect showed up and the homeowner didn't. The distinction
+// between "opened the room and couldn't get in" and "never came" is
+// worth drawing: the first is a device failure and the sweep
+// deliberately leaves it unadjudicated for a human.
+function renderNoShow(arrived) {
+  app.innerHTML = `
+    <h1>The homeowner didn't join</h1>
+    <p>${arrived
+      ? "They opened the room but never made it into the call — usually a camera or microphone that wouldn't cooperate. Nothing has been scored against either of you; we've flagged it for review."
+      : "They didn't join the room. Nothing further is needed from you right now."}</p>
+    <p class="muted">There's no draft to prepare from a consultation that didn't happen, so we won't ask about an on-site visit.</p>
+    <div class="row" style="margin-top:20px">
+      <a class="btn solid" href="${OS_URL}" style="text-decoration:none">Open your dashboard &rarr;</a>
+    </div>`;
+}
+
+async function load() {
+  let d = null;
+  try {
+    // presence=1 skips the Daily token mint. Nobody joins a call from
+    // this page.
+    const res = await fetch(`${API_BASE}/get-room?k=${encodeURIComponent(K)}&p=${encodeURIComponent(P)}&presence=1`);
+    d = await res.json();
+    if (!d || !d.success) d = null;
+  } catch (e) {
+    d = null;
+  }
+
+  // Couldn't read the record. Assert nothing, but still take the answer.
+  if (!d) {
+    return askOnsite(
+      'One quick question before you go',
+      'Everything from the consultation is on your dashboard.'
+    );
+  }
+
+  LIGHTS_ON = !!d.lightsOn;
+
+  const bothJoined = (d.homeownerJoined && d.architectJoined)
+    || d.consultOutcome === 'Both Attended';
+
+  if (bothJoined) {
+    return askOnsite(
+      "Thanks — that's logged",
+      d.heldAt
+        ? "Your consultation is recorded and the homeowner's file is now yours to draft."
+        : "Your consultation is recorded. The drafting clock starts the moment the room closes."
+    );
+  }
+
+  // Architect present, homeowner not. The one case that was being
+  // congratulated.
+  if (d.architectJoined && !d.homeownerJoined) {
+    return renderNoShow(d.homeownerArrived);
+  }
+
+  // Anything else — attendance not stamped yet, webhook still in
+  // flight. Neutral, and still useful.
+  return askOnsite(
+    'One quick question before you go',
+    'Everything from the consultation is on your dashboard.'
+  );
+}
+
+if (!K || !P) {
+  app.innerHTML = `<h1>This link is incomplete</h1>
+    <p class="muted">Head to your dashboard to wrap up this consultation.</p>
+    <a class="link" href="${OS_URL}">Open your dashboard &rarr;</a>`;
+} else {
+  load();
+}
+</script>
+</body>
+</html>

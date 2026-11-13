@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- One page per market: the FIRST path of each market in market-copy.js.
+     Alias paths (/north-jersey, /bay-area, …) and ?s= ad variants are left
+     out on purpose; each declares its market page as canonical. A new
+     market is one <url> block here, as well as its line in market-copy.js
+     and its rewrite in netlify.toml. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://app.scopifyapp.com/</loc><lastmod>2026-10-19</lastmod></url>
+  <url><loc>https://app.scopifyapp.com/boston</loc><lastmod>2026-10-19</lastmod></url>
+  <url><loc>https://app.scopifyapp.com/new-jersey</loc><lastmod>2026-10-19</lastmod></url>
+  <url><loc>https://app.scopifyapp.com/philadelphia</loc><lastmod>2026-10-19</lastmod></url>
+  <url><loc>https://app.scopifyapp.com/washington-dc</loc><lastmod>2026-10-19</lastmod></url>
+  <url><loc>https://app.scopifyapp.com/west-north-carolina</loc><lastmod>2026-10-19</lastmod></url>
+  <url><loc>https://app.scopifyapp.com/atlanta</loc><lastmod>2026-10-19</lastmod></url>
+  <url><loc>https://app.scopifyapp.com/chicago</loc><lastmod>2026-10-19</lastmod></url>
+  <url><loc>https://app.scopifyapp.com/minneapolis</loc><lastmod>2026-10-19</lastmod></url>
+  <url><loc>https://app.scopifyapp.com/denver</loc><lastmod>2026-10-19</lastmod></url>
+  <url><loc>https://app.scopifyapp.com/san-francisco</loc><lastmod>2026-10-19</lastmod></url>
+  <url><loc>https://app.scopifyapp.com/los-angeles</loc><lastmod>2026-10-19</lastmod></url>
+</urlset>

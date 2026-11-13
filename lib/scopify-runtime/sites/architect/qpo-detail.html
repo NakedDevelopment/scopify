@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QPO Detail — Scopify OS</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon32.png?v=2">
+  <link rel="apple-touch-icon" href="/appletouchicon.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ── Design tokens, copied from the homeowner's qpo.html ─────────
+       14 Oct 2026: the architect's QPO now looks like the homeowner's.
+       Same tokens, same cards, same bands. Keep the two files in step —
+       a token changed there should change here. */
+    :root{
+      --ground:#F7F6F1;
+      --wash-blush:rgba(226,186,176,.32);
+      --wash-sage:rgba(176,208,188,.34);
+      --card:#FFFFFF;
+      --ink:#17241D;
+      --ink-soft:#63756B;
+      --forest:#1B3B2C;
+      --leaf:#3E8E68;
+      --wash:#EAF3ED;
+      --line:#DFE7E1;
+      --amber:#8A6B1E;
+      --amber-bg:#FCF6E6;
+      --red:#9B2C2C;
+      --r:14px;
+      --b1x:12%; --b1y:6%;  --b1r:66%;
+      --b2x:86%; --b2y:78%; --b2r:72%;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--ground); }
+    body { font-family: Inter, system-ui, -apple-system, sans-serif; background: transparent;
+      color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    body::before { content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+      background-image:
+        radial-gradient(var(--b1r) var(--b1r) at var(--b1x) var(--b1y), var(--wash-blush), transparent 72%),
+        radial-gradient(var(--b2r) var(--b2r) at var(--b2x) var(--b2y), var(--wash-sage),  transparent 72%); }
+
+    /* Header band — the homeowner's bar, with Back to Dashboard where
+       the homeowner has Go to myScopify. */
+    .bar{display:flex;align-items:center;gap:18px;padding:16px 28px;background:transparent;
+      border-bottom:1px solid var(--line);flex-wrap:wrap}
+    .logo{display:flex;align-items:center;gap:11px;font-weight:700;font-size:22.5px;
+      color:var(--forest);letter-spacing:-.02em}
+    .logo .mk{width:35px;height:35px;border-radius:10px;display:block;flex:0 0 auto}
+    .homelink { margin-left:auto; display:inline-flex; align-items:center; gap:6px;
+      padding:7px 15px; border:1px solid #cbd8cf; border-radius:999px;
+      background:rgba(255,255,255,.75); color:#1a3d28; font-family:inherit;
+      font-size:12.5px; font-weight:600; text-decoration:none; white-space:nowrap; cursor:pointer; }
+    .homelink:hover { border-color:#1a3d28; background:#fff; }
+    @media print { .homelink { display:none; } }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 8px 20px 80px; background: transparent; }
+
+    .header { text-align: center; padding: 32px 0 24px; }
+    .header h1 { font-size: 30px; font-weight: 700; letter-spacing:-.02em; color: var(--forest); margin-bottom: 4px; text-wrap: balance; }
+    .header .subtitle { font-size: 14px; color: var(--ink-soft); }
+
+    /* Sticky identity band, same behaviour as the homeowner's. */
+    #info-sentinel { height: 1px; margin-bottom: -1px; }
+    .info-bar { background: var(--card); border-radius: var(--r); padding: 14px 20px;
+      margin-bottom: 20px; font-size: 14px; color: var(--ink); border: 1px solid var(--line);
+      position: sticky; top: 0; z-index: 40;
+      transition: border-radius .18s ease, padding .18s ease, background .18s ease; }
+    .info-inner { display: flex; flex-wrap: wrap; gap: 12px 24px; width: 100%; }
+    .info-bar.stuck { margin-left: calc(50% - 50vw + (var(--sbw, 0px) / 2));
+      width: calc(100vw - var(--sbw, 0px)); border-radius: 0;
+      border-left: 0; border-right: 0; border-top: 0;
+      padding: 14px 28px; background: #fff; }
+    .info-bar.stuck .info-inner { max-width: none; margin: 0; }
+    @media (prefers-reduced-motion: reduce) { .info-bar { transition: none; } }
+    .info-bar strong { color: var(--ink); }
+
+    .scope-card { background: #fff; border-radius: var(--r); padding: 20px; margin-bottom: 20px; border: 1px solid var(--line); }
+    .scope-card h2 { font-size: 15px; font-weight: 700; color: var(--forest); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .scope-card p { font-size: 15px; color: var(--ink); }
+
+    /* The House — architect-only card, in the homeowner's card style. */
+    .house-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 20px; font-size: 15px; color: var(--ink); }
+    .house-grid .k { display: block; font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.4px; }
+    .house-note { font-size: 13px; color: var(--ink-soft); margin-top: 12px; font-style: italic; }
+    .house-note a { color: var(--forest); font-weight: 600; }
+
+    .section { background: #fff; border-radius: var(--r); margin-bottom: 16px; overflow: hidden; border: 1px solid var(--line); }
+    .section-header { padding: 12px 20px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .section-header.renovations { background: #D9E7F5; color: #1E3A5F; }
+    .section-header.additions   { background: #D7EBDD; color: var(--forest); }
+    .section-header.upgrades    { background: var(--amber-bg); color: var(--amber); }
+    .section-header.demolition  { background: var(--line); color: var(--ink-soft); }
+
+    .line-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 12px 20px; font-size: 15px; border-bottom: 1px solid var(--line); }
+    .line-item:last-child { border-bottom: none; }
+    .line-item .label { color: var(--ink); }
+    .line-item .value { font-weight: 600; color: var(--ink); white-space: nowrap; }
+    .item-spec { display: block; font-size: 13px; color: var(--ink-soft); margin-top: 4px; line-height: 1.45; }
+    .item-contents { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 3px; line-height: 1.45; }
+    /* Homeowner's room note (29 Oct 2026), as on the homeowner's qpo.html. */
+    .item-note { display: block; font-size: 13px; font-style: italic; color: var(--ink); margin-top: 4px; line-height: 1.45; }
+    .line-item.nested { padding-left: 22px; font-size: 13.5px; }
+    .line-item.nested .label::before { content: '+ '; color: var(--leaf); font-weight: 600; }
+    /* Front-yard flag (14 Oct 2026): an addition on a corner lot that
+       reaches into a front yard. Amber, because it is a zoning risk the
+       reader should not skim past. */
+    .fy-tag { display: inline-block; margin: 6px 0 0; padding: 3px 9px; border-radius: 999px;
+      background: var(--amber-bg); border: 1px solid #E3CF97; color: var(--amber);
+      font-size: 12px; font-weight: 700; letter-spacing: .01em; }
+    .band-note { display: block; margin-top: 6px; font-weight: 400; font-style: italic; font-size: 13px; text-transform: none; letter-spacing: normal; line-height: 1.5; opacity: 0.8; text-wrap: balance; }
+    .empty-section { padding: 12px 20px; font-size: 14px; color: var(--ink-soft); font-style: italic; }
+
+    .total-card { background: var(--forest); color: #fff; border: none; border-radius: var(--r); padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+    .total-card .total-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: rgba(255,255,255,.72); }
+    .total-card .total-value { font-size: 30px; font-weight: 700; letter-spacing:-.02em; color: #fff; text-wrap: balance; }
+    .cost-note { max-width: 620px; margin: 0 0 22px; padding: 0 2px;
+      font-size: 13px; font-style: italic; color: var(--ink-soft);
+      line-height: 1.6; text-align: left; text-wrap: pretty; }
+
+    .gen-badge { text-align: center; font-size: 13px; color: var(--ink-soft); margin-bottom: 10px; }
+
+    .state-message { text-align: center; padding: 80px 20px; font-size: 16px; color: var(--ink-soft); }
+    .state-message.error { color: var(--red); }
+
+    .footer { text-align: center; font-size: 12px; color: var(--ink-soft); padding: 20px 0; }
+
+    /* Goals as chips (2 Nov 2026), in the homeowner's own wording. */
+    .goal-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .goal-chip { padding: 5px 12px; border-radius: 999px; background: var(--wash);
+      border: 1px solid #CFE1D5; color: var(--forest); font-size: 13.5px; font-weight: 600; }
+
+    /* ── Decide band (2 Nov 2026) ───────────────────────────────
+       Accept / Decline at the top and bottom of the outline, shown only
+       while the request is waiting on this architect. Advance pill is
+       forest fill; the other is white with a forest outline. */
+    .decide { background: #fff; border: 1px solid var(--line); border-radius: var(--r);
+      padding: 16px 20px; margin: 0 0 20px; }
+    .decide-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+      font-size: 13px; color: var(--ink-soft); margin-bottom: 12px; }
+    .decide-clock { color: #B23B2E; font-weight: 700; }
+    .decide-clock.calm { color: var(--forest); }
+    .decide-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill { flex: 1 1 200px; padding: 13px 18px; border-radius: 999px; font: inherit;
+      font-size: 15px; font-weight: 700; cursor: pointer; text-align: center; }
+    .pill-accept { background: var(--forest); color: #fff; border: 1.5px solid var(--forest); }
+    .pill-decline { background: #fff; color: var(--forest); border: 1.5px solid var(--forest); }
+    .pill:disabled { opacity: .55; cursor: default; }
+    .decline-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .decline-box .q { font-size: 14px; font-weight: 700; color: var(--forest); margin-bottom: 8px; }
+    .decline-box label { display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+      border: 1.5px solid var(--line); border-radius: 8px; margin-bottom: 6px; font-size: 14px; cursor: pointer; }
+    .decline-box label.on { border-color: var(--forest); background: var(--wash); }
+    .decline-box input { accent-color: var(--forest); width: 17px; height: 17px; margin: 0; }
+    .decide-msg { font-size: 13px; margin-top: 10px; line-height: 1.5; text-wrap: balance; }
+    .decide-msg.err { color: var(--red); }
+    .decide-msg a { color: var(--forest); font-weight: 700; }
+    @media print { .decide { display: none; } }
+  </style>
+<script>
+/* Ground wash — same randomised blobs as the homeowner's page. */
+(function () {
+  var r = function (lo, hi) { return lo + Math.random() * (hi - lo); };
+  var flip = Math.random() < 0.5;
+  var a = { x: r(-10, 38), y: r(-8, 34) };
+  var b = { x: r(62, 108), y: r(58, 104) };
+  if (flip) { a.x = r(62, 108); b.x = r(-10, 38); }
+  var s = document.documentElement.style;
+  s.setProperty('--b1x', a.x.toFixed(1) + '%');
+  s.setProperty('--b1y', a.y.toFixed(1) + '%');
+  s.setProperty('--b1r', r(55, 76).toFixed(0) + '%');
+  s.setProperty('--b2x', b.x.toFixed(1) + '%');
+  s.setProperty('--b2y', b.y.toFixed(1) + '%');
+  s.setProperty('--b2r', r(60, 80).toFixed(0) + '%');
+})();
+
+/* Scrollbar width, so the stuck info band lands on the content edges. */
+(function () {
+  var set = function () {
+    var sbw = window.innerWidth - document.documentElement.clientWidth;
+    document.documentElement.style.setProperty('--sbw', (sbw > 0 ? sbw : 0) + 'px');
+  };
+  set();
+  window.addEventListener('resize', set);
+  window.addEventListener('load', set);
+})();
+</script>
+</head>
+<body>
+<div class="bar">
+  <div class="logo"><img class="mk" src="/appletouchicon.png?v=2" alt=""><span>Scopify&#174;</span></div>
+  <a class="homelink" href="/" onclick="window.close(); if (!window.closed) window.location.href = '/'; return false;">Back to Dashboard &#8594;</a>
+</div>
+
+<div class="container">
+  <div id="loading" class="state-message">Loading Qualified Project Outline…</div>
+  <div id="error" class="state-message error" style="display:none;"></div>
+
+  <div id="qpo-content" style="display:none;">
+    <div class="header">
+      <h1>Qualified Project Outline</h1>
+      <div class="subtitle">Homeowner: <span id="hw-name"></span> • <span id="hw-location"></span></div>
+    </div>
+
+    <div id="info-sentinel" aria-hidden="true"></div>
+    <div class="info-bar" id="info-bar">
+      <div class="info-inner">
+        <div><strong>Name:</strong> <span id="hw-name2"></span></div>
+        <div id="hw-address-row"><strong>Address:</strong> <span id="hw-address"></span></div>
+        <div id="hw-city-row"><strong>City:</strong> <span id="hw-city"></span></div>
+        <div id="hw-state-row"><strong>State:</strong> <span id="hw-state"></span></div>
+        <div><strong>ZIP:</strong> <span id="hw-zip"></span></div>
+      </div>
+    </div>
+
+    <div class="decide" id="decide-top" style="display:none;"></div>
+
+    <div class="scope-card">
+      <h2>Project Goals</h2>
+      <p id="qpo-goals" style="white-space:pre-wrap;"></p>
+    </div>
+
+    <div class="scope-card" id="house-card" style="display:none;">
+      <h2>The House</h2>
+      <div class="house-grid" id="house-grid"></div>
+      <div class="house-note" id="house-note"></div>
+    </div>
+
+    <div class="scope-card">
+      <h2>Scope Summary</h2>
+      <p id="qpo-scope"></p>
+    </div>
+
+    <div id="line-items"></div>
+
+    <div class="total-card">
+      <div class="total-label">Total Construction Cost</div>
+      <div class="total-value" id="qpo-total"></div>
+    </div>
+    <p class="cost-note">
+      Range reflects contractor general conditions, which run 20% (base contractor) to 37.5% (premium contractor services). Line item amounts include base general conditions.
+    </p>
+
+    <div class="gen-badge" id="gen-badge"></div>
+
+    <div class="decide" id="decide-bottom" style="display:none;"></div>
+
+    <div class="footer">
+      <p>© 2026 Scopify, LLC. All rights reserved.</p>
+      <p>Scopify OS — Architect Dashboard</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_BASE = 'https://os.scopifyapp.com/.netlify/functions';
+  const params = new URLSearchParams(window.location.search);
+  const dealId = params.get('dealId');
+
+  function fmt(n) { return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  if (!dealId) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('error').textContent = 'No QPO specified.';
+    document.getElementById('error').style.display = 'block';
+  } else {
+    const session = JSON.parse(sessionStorage.getItem('scopify-os-session') || localStorage.getItem('scopify-os-session') || '{}');
+    if (!session.email) {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('error').textContent = 'Please sign in to view this QPO.';
+      document.getElementById('error').style.display = 'block';
+    } else {
+      fetch(`${API_BASE}/get-qpo-detail?dealId=${dealId}&email=${encodeURIComponent(session.email)}`)
+        .then(r => r.json())
+        .then(data => {
+          if (data.error) throw new Error(data.error);
+          renderQPO(data.properties || data);
+          // Auto-clear scope update flag
+          if ((data.properties || data).qpo_scope_updated === 'true') {
+            fetch('/.netlify/functions/update-qpo', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ dealId, action: 'acknowledge-update' })
+            }).catch(err => console.error('Failed to clear scope flag:', err));
+          }
+        })
+        .catch(err => {
+          document.getElementById('loading').style.display = 'none';
+          document.getElementById('error').textContent = 'Unable to load QPO: ' + err.message;
+          document.getElementById('error').style.display = 'block';
+        });
+    }
+  }
+
+  function renderQPO(p) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('qpo-content').style.display = 'block';
+
+    const name = p.qpo_homeowner_name || 'Homeowner';
+    const city = p.homeowner_city || '';
+    const zip = p.qpo_homeowner_zip || '';
+    const location = [city, zip].filter(Boolean).join(', ');
+
+    document.getElementById('hw-name').textContent = name;
+    document.getElementById('hw-name2').textContent = name;
+    document.getElementById('hw-location').textContent = location;
+    document.getElementById('hw-zip').textContent = zip;
+
+    // Address / City / State are one disclosure. Hidden together, shown
+    // together — a half-filled info bar reads like a data bug.
+    const revealed = p.identityRevealed === true;
+    ['hw-address-row', 'hw-city-row', 'hw-state-row'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.style.display = revealed ? '' : 'none';
+    });
+    if (revealed) {
+      document.getElementById('hw-address').textContent = p.qpo_homeowner_address || '';
+      document.getElementById('hw-city').textContent = city;
+      document.getElementById('hw-state').textContent = p.homeowner_state || '';
+    }
+    renderGoals(p);
+    let formData = {};
+    try { formData = JSON.parse(p.qpo_form_data || '{}') || {}; } catch (e) {}
+    renderHouse(p.propertyInfo, revealed, formData.cornerLot === true);
+    document.getElementById('qpo-scope').textContent = p.qpo_scope_summary || '';
+
+    let lineItems = {};
+    try { lineItems = JSON.parse(p.qpo_line_items || '{}'); } catch (e) {}
+    // Low end = sum of line items (matches what the engine stores as
+    // directCostsTotal). Nested room upgrades are still upgrade line
+    // items, so they are counted here exactly once.
+    const sumItems = (arr) => (arr || []).reduce((s, i) => s + (Number(i.value) || 0), 0);
+    const low = sumItems(lineItems.renovations) + sumItems(lineItems.additions) + sumItems(lineItems.upgrades);
+    const total = Number(p.qpo_total_cost) || 0;
+    document.getElementById('qpo-total').textContent = `${fmt(low)} – ${fmt(total)}`;
+
+    const genCount = parseInt(p.qpo_generation_count) || 1;
+    document.getElementById('gen-badge').textContent = genCount > 1
+      ? `Version ${genCount} • Generated ${genCount} time${genCount > 1 ? 's' : ''}` : '';
+
+    // form_data carries per-room finish and extent, which line items do
+    // not. get-qpo-detail returns it with the listing URL scrubbed.
+    renderLineItems(lineItems, formData);
+  }
+
+  // ── Goals (2 Nov 2026) ──────────────────────────────────────
+  // Since the chips replaced the textarea, qpo_project_goals holds the chip
+  // IDS comma-joined ("open-concept-living, built-ins-millwork"), which
+  // rendered raw. Show the homeowner's own wording. Older outlines with
+  // free text (anything that isn't all known ids) still print as written.
+  // Labels copied from GOAL_LABELS in send.html (homeowner wording) — keep
+  // in step when the goals change.
+  const GOAL_LABELS = {
+    'old-charm-character':   'Old-house charm and character',
+    'historic-preservation': 'Meets my town\u2019s historic preservation rules',
+    'open-concept-living':   'Open-concept living areas',
+    'ample-natural-light':   'Ample natural light',
+    'built-ins-millwork':    'Built-ins and custom millwork',
+    'interior-design':       'Help with finishes and interiors',
+    'energy-efficiency':     'Energy efficiency',
+    'mobility-access':       'Design that works with mobility challenges',
+    'growing-family':        'Room for a growing family',
+    'office-study':          'Dedicated office or study space',
+    'indoor-outdoor':        'Strong indoor\u2013outdoor connection',
+    'gathering-spaces':      'Room to gather and entertain',
+    'working-kitchen':       'A kitchen that fits cooks and company',
+    'multigenerational':     'Space for parents or adult kids to live with us',
+    'sense-of-place':        'Fits its setting and neighborhood',
+  };
+  function renderGoals(p) {
+    var el = document.getElementById('qpo-goals');
+    var raw = p.qpo_goal_tags
+      ? String(p.qpo_goal_tags).split(';')
+      : String(p.qpo_project_goals || '').split(',');
+    var ids = raw.map(function (t) { return t.trim(); }).filter(Boolean);
+    var allKnown = ids.length && ids.every(function (t) { return GOAL_LABELS[t]; });
+    if (allKnown) {
+      el.style.whiteSpace = 'normal';
+      el.innerHTML = '<span class="goal-chips">' + ids.map(function (t) {
+        return '<span class="goal-chip">' + esc(GOAL_LABELS[t]) + '</span>';
+      }).join('') + '</span>';
+    } else {
+      el.textContent = p.qpo_project_goals || 'No project goals specified';
+    }
+  }
+
+  // ── The House ───────────────────────────────────────────────
+  // Plain words, not the calculator's tokens. Only what the homeowner
+  // answered is shown. The listing link is server-gated with the address
+  // and only arrives once identity opens.
+  const FLOORS_LABEL = { '1': '1 story', '1.5': '1½ stories', '2': '2 stories', '2.5': '2½ stories', '3': '3+ stories' };
+  const SHAPE_LABEL = { split: 'split-level', bilevel: 'bi-level' };
+  const FOUNDATION_LABEL = { slab: 'Slab', crawlspace: 'Crawlspace', fullBasement: 'Full basement', partialCombo: 'Partial / combination' };
+
+  function renderHouse(info, revealed, cornerLot) {
+    var card = document.getElementById('house-card');
+    if (!info || typeof info !== 'object') info = {};
+    var rows = [];
+    // Corner lot (14 Oct 2026). Lives top-level in form_data, not in
+    // propertyInfo, so it shows even on an outline sent before the house
+    // questions existed. Only a Yes is shown: an unchecked box can't tell
+    // "not a corner" from "didn't read it".
+    if (cornerLot) rows.push(['Lot', 'Corner lot']);
+    var stories = FLOORS_LABEL[String(info.numStories || '')] || '';
+    var shape = SHAPE_LABEL[String(info.homeType || '').replace(/^[0-9.]+/, '')] || '';
+    if (stories) rows.push(['Stories', shape ? stories + ', ' + shape : stories]);
+    var fdn = FOUNDATION_LABEL[String(info.foundationType || '')] || '';
+    if (fdn) rows.push(['Foundation', fdn + (info.walkOutBasement === 'yes' ? ', walk-out' : '')]);
+    var beds = String(info.bedrooms || '').trim();
+    if (beds) rows.push(['Bedrooms', beds]);
+    var full = String(info.fullBathrooms || '').trim();
+    var half = String(info.halfBathrooms || '').trim();
+    if (full || half) rows.push(['Bathrooms', [full ? full + ' full' : '', half ? half + ' half' : ''].filter(Boolean).join(', ')]);
+    if (info.constructionType) rows.push(['Construction', info.constructionType]);
+    if (!rows.length) { card.style.display = 'none'; return; }
+    document.getElementById('house-grid').innerHTML = rows.map(function (r) {
+      return '<div><span class="k">' + esc(r[0]) + '</span>' + esc(r[1]) + '</div>';
+    }).join('');
+    var note = document.getElementById('house-note');
+    var url = String(info.listingUrl || '').trim();
+    if (revealed && /^https?:\/\//i.test(url)) {
+      note.innerHTML = 'Listing: <a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url) + '</a>';
+    } else if (!revealed) {
+      note.textContent = 'As described by the homeowner. Address and any listing link open after the consultation.';
+    } else {
+      note.textContent = 'As described by the homeowner.';
+    }
+    card.style.display = '';
+  }
+
+  // ── Line items ──────────────────────────────────────────────
+  // Same rendering as the homeowner's qpo.html: per-room spec line from
+  // form_data (v2), room-scoped upgrades nested under their room, and
+  // the "Unless noted" baseline only on v1 records, which carry no
+  // per-room finish or extent.
+  function renderLineItems(items, formData) {
+    const container = document.getElementById('line-items');
+    buildSpecIndex(formData);
+    let html = '';
+    const renoNote = IS_V2 ? '' : '<span class="band-note">Unless noted, every renovation here is a full gut at the room\'s existing footprint, good-grade finishes, and custom built-ins where they apply.</span>';
+    const addNote = IS_V2 ? '' : '<span class="band-note">Unless noted, every addition here is average-sized with good-grade finishes and custom built-ins where they apply.</span>';
+
+    var roomUids = {};
+    (items.renovations || []).concat(items.additions || []).forEach(function (r) { if (r.uid) roomUids[r.uid] = 1; });
+    UPS_BY_ROOM = {};
+    var houseUps = [];
+    (items.upgrades || []).forEach(function (u) {
+      if (u.spaceUid && roomUids[u.spaceUid]) (UPS_BY_ROOM[u.spaceUid] = UPS_BY_ROOM[u.spaceUid] || []).push(u);
+      else houseUps.push(u);
+    });
+
+    html += buildFloorSections('Renovations', 'renovations', items.renovations, renoNote);
+    html += buildFloorSections('Additions', 'additions', items.additions, addNote);
+    html += buildFlatSection('General Upgrades', 'upgrades', houseUps);
+    if (items.demolition && items.demolition > 0) {
+      html += '<div class="section"><div class="section-header demolition">Demolition (4.5%)</div>' +
+        '<div class="line-item"><span class="label">Demolition allowance</span><span class="value">' + fmt(items.demolition) + '</span></div></div>';
+    }
+    container.innerHTML = html;
+  }
+
+  // ── Floors ──────────────────────────────────────────────────
+  // Ground up. Two spellings are live in qpo_line_items: v1 wrote
+  // basement/first/second/attic, v2 writes the floor enum (Basement,
+  // 1st, 2nd, 3rd/attic, Roof, Detached structure, Multiple). Both fold
+  // onto one key, matched case-insensitively. v1 'attic' meant the third
+  // floor / attic, same as v2's '3rd/attic'. No floorLevel means 1st.
+  //
+  // Architect-facing labels use the numeric form (14 Oct 2026):
+  // "1st Floor Additions", never "1st Additions" or "First Floor".
+  const FLOOR_ORDER = ['Basement', '1st', '2nd', '3rd', '3rd/attic', 'Attic', 'Roof', 'Detached structure', 'Multiple'];
+  const FLOOR_LABELS = {
+    'Basement': 'Basement', '1st': '1st Floor', '2nd': '2nd Floor', '3rd': '3rd Floor',
+    '3rd/attic': '3rd Floor / Attic', 'Attic': 'Attic', 'Roof': 'Roof',
+    'Detached structure': 'Detached Structure', 'Multiple': 'Multiple Floors',
+  };
+  const FLOOR_ALIAS = {
+    'basement': 'Basement', 'lower': 'Basement', 'lower level': 'Basement', 'cellar': 'Basement',
+    'first': '1st', '1st': '1st', '1': '1st', '1st floor': '1st',
+    'second': '2nd', '2nd': '2nd', '2': '2nd', '2nd floor': '2nd',
+    'third': '3rd', '3rd': '3rd', '3': '3rd', '3rd floor': '3rd',
+    'attic': '3rd/attic', '3rd/attic': '3rd/attic',
+    'roof': 'Roof', 'detached structure': 'Detached structure', 'multiple': 'Multiple',
+  };
+  function normFloor(v) {
+    var raw = String(v || '').trim();
+    if (!raw) return '1st';
+    return FLOOR_ALIAS[raw.toLowerCase()] || raw;
+  }
+  function floorCardTitle(floorKey, typeWord) {
+    var label = FLOOR_LABELS[floorKey] || (floorKey.charAt(0).toUpperCase() + floorKey.slice(1));
+    return esc(label) + ' ' + typeWord;
+  }
+
+  // ── Spec index (v2) ─────────────────────────────────────────
+  // Finish and extent live in form_data, joined to line items on uid —
+  // the same join qpo.html and contract-render.js v2 use.
+  var SPEC_BY_UID = {};
+  var FY_BY_UID = {};
+  var NOTE_BY_UID = {};
+  var IS_V2 = false;
+  function buildSpecIndex(fd) {
+    SPEC_BY_UID = {};
+    FY_BY_UID = {};
+    NOTE_BY_UID = {};
+    IS_V2 = !!(fd && Number(fd.schemaVersion) === 2 && Array.isArray(fd.spaces));
+    if (!IS_V2) return;
+    // Corner lot (14 Oct 2026). Only an addition on a corner lot can carry it.
+    if (fd.cornerLot === true) {
+      fd.spaces.forEach(function (s) {
+        if (s && s.uid && s.mode === 'addition' && s.frontYard === true) FY_BY_UID[s.uid] = 1;
+      });
+    }
+    var RELOC = {
+      'into-addition': 'Moving into an addition',
+      'partly-into-addition': 'Partly expanding into an addition',
+    };
+    // Companion rooms (29 Oct 2026): servesInstanceId points at the room
+    // this one belongs to, e.g. a pantry companion to the kitchen.
+    var LABEL_BY_UID = {};
+    fd.spaces.forEach(function (s) { if (s && s.uid) LABEL_BY_UID[s.uid] = s.label || ''; });
+    fd.spaces.forEach(function (s) {
+      if (!s || !s.uid) return;
+      // The homeowner's optional room note ("where is it", what it needs).
+      var n = String(s.note || '').trim();
+      if (n) NOTE_BY_UID[s.uid] = n;
+      var out = [];
+      if (s.finish) out.push(s.finish + ' finishes');
+      if (s.mode !== 'addition' && s.intensity) out.push(s.intensity);
+      if (RELOC[s.relocation]) out.push(RELOC[s.relocation]);
+      if (s.servesInstanceId && LABEL_BY_UID[s.servesInstanceId]) out.push('Companion to the ' + LABEL_BY_UID[s.servesInstanceId]);
+      if (out.length) SPEC_BY_UID[s.uid] = out;
+    });
+  }
+
+  // Two lines: how the room is being done, then what it holds. v1
+  // records have no uid and render one line of details, as before.
+  // "Floor:" is excluded because it's the card title.
+  function specLine(i) {
+    var html = '';
+    var spec = (i.uid && SPEC_BY_UID[i.uid]) || null;
+    var d = (i.details || []).filter(function (t) { return String(t).indexOf('Floor:') !== 0; });
+    if (spec) html += '<span class="item-spec">' + spec.map(esc).join(' &middot; ') + '</span>';
+    // Note: form_data first; the line item's own copy covers anything else.
+    var note = (i.uid && NOTE_BY_UID[i.uid]) || String(i.note || '').trim();
+    if (note) html += '<span class="item-note">\u201C' + esc(note) + '\u201D</span>';
+    if (i.uid && FY_BY_UID[i.uid]) html += '<span class="fy-tag">Extends into a front yard</span>';
+    if (d.length) {
+      html += '<span class="' + (spec ? 'item-contents' : 'item-spec') + '">' +
+              d.map(esc).join(' &middot; ') + '</span>';
+    }
+    return html;
+  }
+
+  var UPS_BY_ROOM = {};
+  function itemRow(i) {
+    var html = '<div class="line-item"><span class="label">' + esc(i.label) + specLine(i) + '</span><span class="value">' + fmt(i.value) + '</span></div>';
+    (i.uid && UPS_BY_ROOM[i.uid] || []).forEach(function (u) {
+      html += '<div class="line-item nested"><span class="label">' + esc(u.label) + '</span><span class="value">' + fmt(u.value) + '</span></div>';
+    });
+    return html;
+  }
+
+  // Flat card (Upgrades — no floor, spec, or baseline note).
+  function buildFlatSection(title, cssClass, items) {
+    if (!items || items.length === 0) {
+      return '<div class="section"><div class="section-header ' + cssClass + '">' + title + '</div><div class="empty-section">None specified</div></div>';
+    }
+    return '<div class="section"><div class="section-header ' + cssClass + '">' + title + '</div>' + items.map(itemRow).join('') + '</div>';
+  }
+
+  // Floor-split cards (Renovations / Additions): one card per occupied
+  // floor, ground up. The baseline note (v1 only) sits inside each
+  // colored header band, under the title.
+  function buildFloorSections(typeWord, cssClass, items, noteHtml) {
+    var note = noteHtml || '';
+    if (!items || items.length === 0) {
+      return '<div class="section"><div class="section-header ' + cssClass + '">' + typeWord + note + '</div><div class="empty-section">None specified</div></div>';
+    }
+    var byFloor = {};
+    items.forEach(function (i) {
+      var f = normFloor(i.floorLevel);
+      (byFloor[f] = byFloor[f] || []).push(i);
+    });
+    var html = '';
+    var card = function (f) {
+      return '<div class="section"><div class="section-header ' + cssClass + '">' + floorCardTitle(f, typeWord) + note + '</div>' + byFloor[f].map(itemRow).join('') + '</div>';
+    };
+    FLOOR_ORDER.forEach(function (f) { if (byFloor[f]) html += card(f); });
+    Object.keys(byFloor).forEach(function (f) { if (FLOOR_ORDER.indexOf(f) === -1) html += card(f); });
+    return html;
+  }
+
+  // ══════════════════════════════════════════════════════════════
+  // DECIDE — Accept / Decline from the outline (2 Nov 2026)
+  // ══════════════════════════════════════════════════════════════
+  // The inbox card says "Read the full QPO before you decide", so the
+  // decision lives here too, at the top and the bottom of the page.
+  //
+  // State comes from get-qpos (status, response clock, other architects,
+  // billing) — the same payload the inbox card renders from, so the label
+  // and the gate cannot disagree with the card. The actions are the same
+  // update-qpo calls the card makes: offer-consultation (email-scoped) and
+  // decline-consultation with a required reason.
+  //
+  // Accept → Consultations tab, card highlighted. Decline → Archive.
+  // Mirrors ARCHIVE_REASONS_PRE_COMMIT in app.jsx; the value is the
+  // sentence HubSpot stores. Keep the two in step.
+  var DECLINE_REASONS = [
+    { value: 'Not a good fit', label: 'Not a Good Fit' },
+    { value: 'Project does not require an architect', label: 'Project Doesn’t Require an Architect' },
+    { value: 'Too many active projects', label: 'Too Many Active Projects' },
+    { value: 'Out of my service area', label: 'Out of My Service Area' },
+  ];
+  var DECIDE = { q: null, billing: null, busy: false, declining: false, reason: '', msg: '', err: false };
+
+  function acceptLabel(b) {
+    if (!b) return 'Accept Consultation';
+    if (b.plan === 'free') return 'Accept Consultation (Free Consult)';
+    if ((b.plan === 'standard' || b.plan === 'special') && b.remaining > 0) {
+      return b.remaining === 1 ? 'Accept Consultation (Free, your last free one)'
+        : 'Accept Consultation (Free, ' + b.remaining + ' left)';
+    }
+    return 'Accept Consultation';
+  }
+  function clockText(iso) {
+    var t = Date.parse(iso); if (!isFinite(t)) return null;
+    var ms = t - Date.now(); if (ms <= 0) return null;
+    var h = Math.floor(ms / 36e5), m = Math.floor((ms % 36e5) / 6e4);
+    return { text: h + 'h ' + m + 'm left to respond', urgent: ms < 12 * 36e5 };
+  }
+  function decideHtml(where) {
+    var q = DECIDE.q;
+    var c = clockText(q.expiresAt);
+    var h = '<div class="decide-meta">' +
+      (c ? '<span class="decide-clock' + (c.urgent ? '' : ' calm') + '">⏱ ' + c.text + '</span>' : '') +
+      (q.otherArchitectCount > 0 ? '<span>' + q.otherArchitectCount + ' other architect' + (q.otherArchitectCount > 1 ? 's' : '') + ' reviewing</span>' : '') +
+      '</div>';
+    h += '<div class="decide-row">' +
+      '<button class="pill pill-accept" data-act="accept"' + (DECIDE.busy ? ' disabled' : '') + '>' +
+        (DECIDE.busy === 'accept' ? 'Accepting…' : esc(acceptLabel(DECIDE.billing))) + '</button>' +
+      '<button class="pill pill-decline" data-act="decline"' + (DECIDE.busy ? ' disabled' : '') + '>Decline Consultation</button>' +
+      '</div>';
+    if (DECIDE.declining) {
+      h += '<div class="decline-box"><div class="q">Why are you declining this consultation?</div>' +
+        DECLINE_REASONS.map(function (r) {
+          var on = DECIDE.reason === r.value;
+          return '<label class="' + (on ? 'on' : '') + '"><input type="radio" name="dr-' + where + '" value="' + esc(r.value) + '"' + (on ? ' checked' : '') + '> ' + esc(r.label) + '</label>';
+        }).join('') +
+        '<div class="decide-row" style="margin-top:8px;">' +
+          '<button class="pill pill-decline" data-act="cancel">Keep reviewing</button>' +
+          '<button class="pill pill-accept" data-act="confirm-decline"' + (!DECIDE.reason || DECIDE.busy ? ' disabled' : '') + '>' +
+            (DECIDE.busy === 'decline' ? 'Declining…' : 'Yes, decline') + '</button>' +
+        '</div></div>';
+    }
+    if (DECIDE.msg) h += '<div class="decide-msg' + (DECIDE.err ? ' err' : '') + '">' + DECIDE.msg + '</div>';
+    return h;
+  }
+  function paintDecide() {
+    var q = DECIDE.q;
+    var live = q && q.status === 'consultation-requested' && clockText(q.expiresAt);
+    ['decide-top', 'decide-bottom'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (!live) { el.style.display = 'none'; el.innerHTML = ''; return; }
+      el.innerHTML = decideHtml(id);
+      el.style.display = '';
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!b || !DECIDE.q) return;
+    var act = b.getAttribute('data-act');
+    if (act === 'accept') return doAccept();
+    if (act === 'decline') { DECIDE.declining = true; DECIDE.msg = ''; paintDecide(); return; }
+    if (act === 'cancel') { DECIDE.declining = false; DECIDE.reason = ''; paintDecide(); return; }
+    if (act === 'confirm-decline') return doDecline();
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.name && /^dr-/.test(e.target.name)) {
+      DECIDE.reason = e.target.value; paintDecide();
+    }
+  });
+  function post(action, data) {
+    return fetch('/.netlify/functions/update-qpo', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dealId: dealId, action: action, data: data }),
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); });
+  }
+  function doAccept() {
+    var session = JSON.parse(sessionStorage.getItem('scopify-os-session') || localStorage.getItem('scopify-os-session') || '{}');
+    DECIDE.busy = 'accept'; DECIDE.msg = ''; paintDecide();
+    post('offer-consultation', { email: session.email }).then(function (res) {
+      if (res.status === 402) {
+        // First billable acceptance with no card on file. The card form
+        // lives on the dashboard; accepting from the inbox card opens it.
+        DECIDE.busy = false; DECIDE.err = true;
+        DECIDE.msg = 'A card on file is needed before this acceptance. <a href="/?tab=inbox">Accept from your QPO inbox</a> to add one — it takes a minute.';
+        return paintDecide();
+      }
+      if (!res.ok) throw new Error((res.j && res.j.error) || 'Accept failed');
+      location.href = '/?tab=payments&focus=' + encodeURIComponent(dealId);
+    }).catch(function (err) {
+      DECIDE.busy = false; DECIDE.err = true; DECIDE.msg = esc(err.message || 'Something went wrong.'); paintDecide();
+    });
+  }
+  function doDecline() {
+    if (!DECIDE.reason) return;
+    DECIDE.busy = 'decline'; DECIDE.msg = ''; paintDecide();
+    post('decline-consultation', { reason: DECIDE.reason }).then(function (res) {
+      if (!res.ok) throw new Error((res.j && res.j.error) || 'Decline failed');
+      location.href = '/?tab=archive&focus=' + encodeURIComponent(dealId);
+    }).catch(function (err) {
+      DECIDE.busy = false; DECIDE.err = true; DECIDE.msg = esc(err.message || 'Something went wrong.'); paintDecide();
+    });
+  }
+  (function loadDecide() {
+    if (!dealId) return;
+    var session = JSON.parse(sessionStorage.getItem('scopify-os-session') || localStorage.getItem('scopify-os-session') || '{}');
+    if (!session.email) return;
+    fetch(API_BASE + '/get-qpos?email=' + encodeURIComponent(session.email))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var q = (d.qpos || []).filter(function (x) { return String(x.id) === String(dealId); })[0];
+        if (!q) return;
+        DECIDE.q = q; DECIDE.billing = d.billing || null;
+        paintDecide();
+        // The clock ticks; the band hides itself when the window closes.
+        setInterval(function () { if (!DECIDE.declining && !DECIDE.busy) paintDecide(); }, 60000);
+      })
+      .catch(function (e) { console.error('decide: get-qpos failed', e); });
+  })();
+
+  // ── Sticky identity band ────────────────────────────────────
+  (function () {
+    var sentinel = document.getElementById('info-sentinel');
+    var bar = document.getElementById('info-bar');
+    if (!sentinel || !bar || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (entries) {
+      bar.classList.toggle('stuck', !entries[0].isIntersecting);
+    }, { threshold: 0 }).observe(sentinel);
+  })();
+</script>
+</body>
+</html>

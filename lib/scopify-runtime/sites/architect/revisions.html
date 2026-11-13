@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Carries a homeowner's name and street address. Never indexed. -->
+<meta name="robots" content="noindex, nofollow">
+<title>Revise Scope — Scopify OS</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#2B5B3C; --green-dark:#1a3d28; --green-pale:#E8F5EC;
+    --border:#C8D8CD; --border-light:#E3EDE6; --muted:#6B7F72;
+    --body:#2C3A31; --off:#F7FAF8; --white:#fff;
+    --amber:#8a6d1f; --amber-bg:#FDF6E3; --danger:#9B2C2C;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--green-dark);color:var(--body);
+    font-family:'IBM Plex Sans',system-ui,sans-serif;min-height:100vh}
+  .wrap{max-width:920px;margin:0 auto;padding:18px 16px 120px}
+  .mono{font-family:'IBM Plex Mono',monospace}
+
+  .brand{color:var(--white);font-weight:700;font-size:17px;letter-spacing:-.01em}
+  .brand span{font-family:'IBM Plex Mono',monospace;font-weight:400;font-size:11px;opacity:.7}
+  .sub{color:rgba(255,255,255,.72);font-size:12px;margin:2px 0 14px;font-family:'IBM Plex Mono',monospace}
+
+  .panel{background:var(--white);border-radius:8px;padding:18px 20px;margin-bottom:12px}
+  .center{text-align:center;padding:56px 24px}
+  h1{font-size:19px;color:var(--green-dark);margin:0 0 8px;text-wrap:balance}
+  h2{font-size:13px;color:var(--green-dark);margin:0 0 10px;text-transform:uppercase;
+    letter-spacing:.05em;font-family:'IBM Plex Mono',monospace}
+  p{font-size:13px;line-height:1.6;margin:0 0 8px}
+  .muted{color:var(--muted);font-size:12px}
+  .lbl{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;
+    letter-spacing:.05em;color:var(--muted);display:block;margin-bottom:3px}
+
+  /* ── Identity ─────────────────────────────────────────────── */
+  .id{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-start}
+  .id .val{font-size:15px;font-weight:700;color:var(--green-dark)}
+  .id .addr{font-size:13px;color:var(--body)}
+
+  /* ── Sticky totals ────────────────────────────────────────── */
+  .totals{position:sticky;top:0;z-index:40;background:var(--green-dark);
+    padding:8px 0 10px;margin-bottom:12px}
+  .totals-in{background:var(--white);border:1px solid var(--border);border-radius:8px;
+    padding:10px 16px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+  .tot{flex:0 0 auto}
+  .tot .v{font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:700;color:var(--green-dark)}
+  .tot .v.fee{color:var(--green)}
+  .tot .v.none{color:var(--muted)}
+  /* Save state and the way out, stacked at the right end of the band. The
+     band is sticky, so the link stays reachable from anywhere on the page
+     instead of only after scrolling past every space. */
+  .tot-right{margin-left:auto;display:flex;flex-direction:column;
+    align-items:flex-end;gap:5px}
+  .save{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted)}
+  .save.on{color:var(--green)}
+  .save.err{color:var(--danger);font-weight:700}
+
+  /* ── Sections ─────────────────────────────────────────────── */
+  .sec{margin-bottom:14px}
+  .sec-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .sec-h h2{margin:0;color:var(--white)}
+  .sec-h .count{font-family:'IBM Plex Mono',monospace;font-size:11px;color:rgba(255,255,255,.6)}
+  .floor-h{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;
+    letter-spacing:.06em;color:rgba(255,255,255,.75);margin:12px 0 6px;font-weight:700}
+
+  /* ── Space card ───────────────────────────────────────────── */
+  .card{background:var(--white);border-radius:8px;padding:14px 16px;margin-bottom:8px;
+    border:1px solid var(--border-light)}
+  .card-h{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+  .card-h .name{font-size:14px;font-weight:700;color:var(--green-dark);flex:1;text-wrap:balance}
+  .card-h .cost{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;
+    color:var(--green);white-space:nowrap}
+  .card-h .companion{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;
+    display:block;font-weight:400;margin-top:2px}
+
+  .ctrls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+  .ctrl{flex:1 1 150px;min-width:130px}
+  select,input[type=text],input[type=number],textarea{
+    width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:4px;
+    font-family:'IBM Plex Sans',sans-serif;font-size:12.5px;color:var(--body);
+    background:var(--white)}
+  select:disabled,input:disabled,textarea:disabled{background:var(--off);color:var(--muted)}
+  textarea{resize:vertical;min-height:76px;line-height:1.55}
+
+  .reloc{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+  .reloc label{font-size:12px;display:flex;align-items:flex-start;gap:7px;cursor:pointer;color:var(--body)}
+  .reloc input{margin-top:2px}
+
+  /* ── Features ─────────────────────────────────────────────── */
+  .feats{border-top:1px solid var(--border-light);padding-top:9px}
+  .tier{margin-bottom:8px}
+  .tier-h{font-family:'IBM Plex Mono',monospace;font-size:9.5px;text-transform:uppercase;
+    letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+  .feat{display:flex;align-items:center;gap:8px;padding:2px 0}
+  .feat .fname{flex:1;font-size:12px;line-height:1.4;text-wrap:balance}
+  .step{display:flex;align-items:center;gap:0;flex:0 0 auto}
+  .step button{width:24px;height:24px;border:1px solid var(--border);background:var(--white);
+    color:var(--green);font-size:14px;font-weight:700;cursor:pointer;line-height:1;
+    font-family:'IBM Plex Mono',monospace}
+  .step button:first-child{border-radius:4px 0 0 4px}
+  .step button:last-child{border-radius:0 4px 4px 0}
+  .step button:disabled{color:var(--border);cursor:default}
+  .step .q{width:30px;height:24px;border-top:1px solid var(--border);
+    border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700}
+  .stack{font-size:11px;color:var(--amber);background:var(--amber-bg);border-radius:4px;
+    padding:5px 8px;margin-top:6px;line-height:1.45}
+
+  /* ── Buttons ──────────────────────────────────────────────── */
+  .btn{padding:7px 14px;border-radius:4px;border:none;background:var(--green);color:var(--white);
+    font-size:12px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans',sans-serif}
+  .btn:hover{opacity:.9}
+  .btn:disabled{background:var(--border-light);color:var(--muted);cursor:default}
+  .btn.ghost{background:var(--white);color:var(--green);border:1px solid var(--green)}
+  .btn.sm{padding:4px 10px;font-size:11px}
+  .btn.note{background:var(--green-dark);color:var(--white);border:1px solid var(--green-dark)}
+  .btn.note:hover{opacity:.88}
+  .btn.ghost.danger{color:var(--danger);border-color:rgba(155,44,44,.4)}
+  .btn.ghost.danger:hover{background:#FDECEC;opacity:1}
+  .btn.link{background:none;border:none;color:var(--muted);font-size:11px;padding:2px 0;
+    text-decoration:underline;font-family:'IBM Plex Mono',monospace}
+  .btn.link:hover{color:var(--danger)}
+  .btn.add{background:rgba(255,255,255,.1);color:var(--white);border:1px dashed rgba(255,255,255,.4);
+    width:100%;padding:9px;font-size:12px}
+  .btn.add:hover{background:rgba(255,255,255,.16)}
+  .cta-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  /* Line-item note. One short line explaining an oddity on THIS
+     improvement, printed under it on the draft and final contract. */
+  .note-row{margin-top:8px}
+  /* Sits under the room name, before the controls. */
+  .card-h + .note-row{margin-top:8px;margin-bottom:12px}
+  .up-note .note-row{margin-top:0}
+  .up-note .note-row input{max-width:100%}
+  .note-row input,.note-row textarea{width:100%;max-width:520px;padding:5px 8px;
+    font-family:inherit;font-size:12.5px;border:1px solid var(--border);
+    border-radius:4px;background:#fff;box-sizing:border-box}
+  .note-row textarea{resize:vertical;line-height:1.45;display:block}
+  .note-row input:focus,.note-row textarea:focus{outline:none;border-color:var(--green)}
+  .note-lbl{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--muted);margin-bottom:3px}
+  .note-count{font-size:10.5px;color:var(--muted);margin-top:2px}
+  /* Its own line under the row. .up is a flex line with no wrap by default,
+     so a full-width child became a FIFTH item competing for the same line —
+     .uname is flex:1, so it collapsed and stacked the label one word per
+     line. flex-wrap is what puts the note underneath. */
+  .up-note{flex:0 0 100%;width:100%;margin:2px 0 2px;padding-left:2px}
+
+  /* ── Upgrades ─────────────────────────────────────────────── */
+  .up{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border-light)}
+  .up:last-child{border-bottom:none}
+  .up .uname{flex:1 1 200px;min-width:180px;font-size:12.5px;line-height:1.4;text-wrap:balance}
+  .up .ufloor{flex:0 0 120px}
+  .up .ucost{flex:0 0 auto;font-family:'IBM Plex Mono',monospace;font-size:12px;
+    font-weight:700;color:var(--green);white-space:nowrap;min-width:64px;text-align:right}
+  .up.pending .ucost{color:var(--amber)}
+  .up-group{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;
+    letter-spacing:.05em;color:var(--muted);margin:12px 0 4px}
+
+  /* ── Modal ────────────────────────────────────────────────── */
+  .ovl{position:fixed;inset:0;background:rgba(26,61,40,.72);z-index:100;
+    display:flex;align-items:flex-start;justify-content:center;padding:36px 16px;overflow-y:auto}
+  .ovl-box{background:var(--white);border-radius:8px;max-width:560px;width:100%;padding:18px 20px}
+  .picker-list{max-height:52vh;overflow-y:auto;margin-top:10px;border-top:1px solid var(--border-light)}
+  .pick{display:flex;align-items:baseline;gap:8px;padding:8px 4px;cursor:pointer;
+    border-bottom:1px solid var(--border-light)}
+  .pick:hover{background:var(--green-pale)}
+  .pick .pn{font-size:13px;flex:1}
+  .pick .pa{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.04em}
+
+  .banner{border-radius:6px;padding:11px 14px;font-size:12.5px;line-height:1.55;
+    margin-bottom:12px;text-wrap:balance}
+  .banner.warn{background:var(--amber-bg);border:1px solid rgba(138,109,31,.35);color:var(--amber)}
+  .banner.err{background:#FDECEC;border:1px solid rgba(155,44,44,.3);color:var(--danger)}
+  .foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Scopify&#174;<span>&nbsp;&nbsp;REVISE SCOPE</span></div>
+  <div class="sub" id="sub">Loading…</div>
+  <div id="app"><div class="panel center"><p class="muted">Loading this QPO…</p></div></div>
+</div>
+
+<!-- scopify-data.js is the pricing authority and the room/feature catalogue.
+     qpo-cost.js turns the direct-cost total into fee and retainers. Both are
+     mirror files; both are the SAME modules the server prices with, which is
+     what lets this page show a number before the round trip without the two
+     ever disagreeing. -->
+<script src="/scopify-data.js"></script>
+<!-- The Sept 2026 layer: rooms, features, sf overrides, feature groups and
+     upgrade scope added after the spreadsheet transcription (31 Oct 2026).
+     update-qpo.js prices with it on the server, so without it this page
+     priced and labelled a different catalogue from the one that saves.
+     Mutates window.ScopifyData in place; must load right after it. Bump
+     ?v= whenever the file changes. -->
+<script src="/scopify-data-additions.js?v=2026-10-31"></script>
+<script src="/qpo-cost.js"></script>
+<script>
+// ══════════════════════════════════════════════════════════════
+// REVISIONS.HTML — the architect's scope builder
+// ══════════════════════════════════════════════════════════════
+// The architect revises the homeowner's scope FOR them, on the CLONE.
+// The source deal is never touched. Homeowners do not come back to
+// adapt a QPO after a consultation — they defer to the architect —
+// so this is where scope actually gets refined.
+//
+// WHAT THIS PAGE IS NOT: it is not the contract. The architect builds
+// scope here; contract-render.js renders it, exactly as the homeowner's
+// calculator builds scope and qpo.html renders it.
+//
+// TWO RULES THAT SHAPE EVERYTHING BELOW
+//   1. No square footage is ever rendered. Not room areas, not totals,
+//      not per-SF rates. roomArea() feeds pricing and never a template.
+//   2. No dollar figure is an input. Only scope moves numbers. Every
+//      amount on screen is derived; update-scope refuses a dollars
+//      payload outright rather than preferring selections.
+//
+// The optimistic number comes from ScopifyData in this tab; the
+// authoritative one comes back from update-scope. They agree because
+// they are the same module against the same frozen cci.
+// ══════════════════════════════════════════════════════════════
+
+var API = 'https://os.scopifyapp.com/.netlify/functions';
+var SD = window.ScopifyData;
+var QC = window.QpoCost;
+
+var params = new URLSearchParams(location.search);
+var DEAL_ID = params.get('dealId') || '';
+var app = document.getElementById('app');
+var sub = document.getElementById('sub');
+
+// Editable only where update-scope will accept the write. Showing an
+// editor the server will refuse is worse than showing none.
+// Must stay identical to EDITABLE in update-qpo.js's update-scope handler.
+// This list decides whether the page renders editable; that one decides
+// whether the save is accepted. Drift gives the architect a live editor and
+// a 409 on every autosave.
+//
+// draft-under-review is here BECAUSE of the comment thread: a homeowner
+// comment asking for a change has to be answerable. Revising does not touch
+// the review clock — update-scope writes scope, costs, goals and the dirty
+// flag only, never buildStageProps().
+var EDITABLE_STAGES = ['preparing-draft', 'draft-under-review', 'issuing-final-contract'];
+
+var FLOORS = ['Basement', '1st', '2nd', '3rd/attic'];
+var FLOOR_LABEL = { 'Basement':'Basement', '1st':'1st Floor', '2nd':'2nd Floor', '3rd/attic':'3rd Floor / Attic' };
+// Upgrades carry their own enum. 'Roof', 'Detached structure' and
+// 'Multiple' resolve no foundation multiplier, so they must never reach
+// a space's floor. 'Detached structure' covers a detached garage, pool
+// house, barn or shed — work that is genuinely on no floor of the house,
+// and that reads as attached if filed under '1st'.
+var UPGRADE_FLOORS = ['Basement', '1st', '2nd', '3rd/attic', 'Roof', 'Detached structure', 'Multiple'];
+var FINISHES = ['Bargain', 'Good', 'Superior'];
+var INTENSITIES = ['Full Gut / From Scratch', 'Good Update / Reconfigure', 'Replace / Refinish Only'];
+var TIER_LABEL = { main:'Main', support:'Support', overlap:'Built-in / Under-counter' };
+
+var S = {
+  session: null, stage: '', editable: false, readOnlyReason: '',
+  cci: 1, feeRate: null, homeowner: {}, goals: '',
+  spaces: [], upgrades: [],
+  lowEnd: 0, total: 0, fee: null,
+  saveState: 'idle', saveError: '',
+  picker: null, upgradeFilter: '',
+};
+
+// ── Primitives ────────────────────────────────────────────────
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function money(n){ return '$' + Math.round(Number(n)||0).toLocaleString('en-US'); }
+function byId(id){ return document.getElementById(id); }
+
+// Title Case without corrupting directionals or ordinals — homeowners
+// type addresses in every case ("216 WATCHUNG AVE").
+function capWords(v){
+  if(!v) return '';
+  return String(v).trim().toLowerCase().split(/\s+/).map(function(w){
+    if(!w) return w;
+    if(/^\d/.test(w)) return w;
+    if(/^[nsew]{1,2}$/i.test(w)) return w.toUpperCase();
+    return w.charAt(0).toUpperCase()+w.slice(1);
+  }).join(' ');
+}
+
+function roomDef(activity, roomId){
+  var act = SD.activities[activity];
+  if(!act) return null;
+  for(var i=0;i<act.rooms.length;i++) if(act.rooms[i].id===roomId) return act.rooms[i];
+  return null;
+}
+function featureName(activity, tier, id){
+  var act = SD.activities[activity];
+  var list = (act && act.features[tier]) || [];
+  for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i].name;
+  return id;
+}
+
+// ── Instance labels ───────────────────────────────────────────
+// Recomputed live so the architect never sees a gap after a deletion.
+// Numbered per room type WITHIN mode: a kitchen being gutted and a
+// kitchen being added are both "Kitchen", disambiguated by which table
+// they land in. The server recomputes these identically and its values
+// overwrite ours on save — this is only so the screen isn't stale.
+function relabel(){
+  var counters = {};
+  S.spaces.forEach(function(sp){
+    var def = roomDef(sp.activity, sp.roomId);
+    var base = def ? def.room : (sp.label || 'Space');
+    var key = sp.mode + '::' + sp.activity + '::' + sp.roomId;
+    counters[key] = (counters[key]||0) + 1;
+    sp.label = counters[key] > 1 ? base + ' ' + counters[key] : base;
+  });
+}
+
+// ── Pricing ───────────────────────────────────────────────────
+// Always through spaceCost(), never roomCost(): the plumbing stack
+// allowance lives inside spaceCost, and a caller reaching past it
+// silently drops $4,000 x cci from every full-gut wet room.
+function priceSpace(sp){
+  return SD.spaceCost({
+    activityName: sp.activity, roomId: sp.roomId,
+    selections: sp.selections || [], quantity: 1,
+    finish: sp.finish, intensity: sp.intensity,
+    floor: sp.floor, cci: S.cci, mode: sp.mode,
+  });
+}
+function stackOn(sp){
+  return SD.stackAllowanceFor({
+    mode: sp.mode, intensity: sp.intensity,
+    selections: sp.selections || [], cci: S.cci,
+  }) > 0;
+}
+// Only upgrades with BOTH a quantity and a floor are real scope. A
+// half-answered row is live on screen and absent from the payload.
+function readyUpgrades(){
+  return S.upgrades.filter(function(u){
+    return (u.qty>0) && UPGRADE_FLOORS.indexOf(u.floor)!==-1;
+  });
+}
+function recalcLocal(){
+  var direct = 0;
+  S.spaces.forEach(function(sp){ direct += Math.round(priceSpace(sp)); });
+  readyUpgrades().forEach(function(u){
+    direct += Math.round(SD.upgradeCost(u.id, u.qty, S.cci));
+  });
+  var t = QC.computeTotals({ renovations:[{label:'x',value:direct}], additions:[], upgrades:[] });
+  S.lowEnd = t.directCostsTotal;
+  S.total = t.grandTotal;
+  var b = QC.computeFeeBundle(S.lowEnd, S.feeRate);
+  S.fee = b.fee;
+}
+
+// ══════════════════════════════════════════════════════════════
+// LOAD
+// ══════════════════════════════════════════════════════════════
+function boot(){
+  var raw = sessionStorage.getItem('scopify-os-session') || localStorage.getItem('scopify-os-session') || '{}';
+  try { S.session = JSON.parse(raw); } catch(e){ S.session = {}; }
+
+  if(!DEAL_ID) return fatal('No QPO specified.', 'This link is missing a deal reference.');
+  if(!S.session || !S.session.email) return fatal('Please sign in', 'Sign in to Scopify OS, then reopen this QPO.');
+  if(!SD || !QC) return fatal('Pricing module failed to load', 'Refresh the page. If it persists, email support@scopifyapp.com.');
+
+  fetch(API + '/get-qpo-detail?dealId=' + encodeURIComponent(DEAL_ID) +
+        '&email=' + encodeURIComponent(S.session.email))
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(j.error) throw new Error(j.error);
+      hydrate(j.properties || j);
+      render();
+    })
+    .catch(function(e){ fatal("Couldn't load this QPO", e.message); });
+}
+
+function fatal(title, msg){
+  sub.textContent = '';
+  app.innerHTML = '<div class="panel center"><h1>' + esc(title) + '</h1>' +
+    '<p class="muted">' + esc(msg||'') + '</p></div>';
+}
+
+function hydrate(p){
+  S.stage = p.qpo_workflow_stage || '';
+  S.editable = EDITABLE_STAGES.indexOf(S.stage) !== -1;
+  if(!S.editable){
+    S.readOnlyReason = S.stage
+      ? 'Scope is read-only at this stage (' + S.stage + '). It can be revised while you hold the draft.'
+      : 'Scope is read-only until the consultation is held.';
+  }
+  S.feeRate = p.qpo_fee_rate == null ? null : Number(p.qpo_fee_rate);
+  S.goals = p.qpo_project_goals || '';
+  S.homeowner = {
+    name: capWords(p.qpo_homeowner_name || ''),
+    address: capWords(p.qpo_homeowner_address || ''),
+    city: capWords(p.homeowner_city || ''),
+    state: (p.homeowner_state || '').toUpperCase(),
+    zip: p.qpo_homeowner_zip || '',
+  };
+
+  var fd = {};
+  try { fd = JSON.parse(p.qpo_form_data || '{}') || {}; } catch(e){ fd = {}; }
+
+  // v1 records have no `spaces` and cannot be expressed in this editor:
+  // v1 sized rooms with a scalar that no longer exists. Refuse rather
+  // than silently present an empty scope the architect might save over.
+  if(Number(fd.schemaVersion) !== 2){
+    S.editable = false;
+    S.readOnlyReason = 'This QPO was generated on the previous scope format and cannot be revised here. ' +
+      'Ask the homeowner to regenerate it, or adjust the contract directly.';
+  }
+
+  // cci is never absent and never defaults. 1.0 is a REAL index — Montclair
+  // NJ, and Lindsey Greenberger's own deal — so `|| 1` cannot tell "no cci"
+  // from "cci of exactly 1", and would silently price a Bloomfield record
+  // (0.88) about 14% high while looking perfectly correct on a Montclair one.
+  // Refuse the way update-scope does: read from the stored record, and if it
+  // is not a usable number, go read-only rather than show a confident wrong
+  // figure the architect might quote from.
+  var storedCci = fd.context && Number(fd.context.cci);
+  if (!isFinite(storedCci) || storedCci <= 0) {
+    S.cci = null;
+    S.editable = false;
+    S.readOnlyReason = 'This QPO has no cost index stored, so it cannot be priced here. ' +
+      'Ask the homeowner to regenerate it, or adjust the contract directly.';
+  } else {
+    S.cci = storedCci;
+  }
+  // Every stored field is carried, then the ones this editor drives are
+  // normalised over it (31 Oct 2026). The old whitelist rebuilt each space
+  // from named fields only, so anything else — the corner-lot frontYard
+  // flag on additions, and whatever is added next — was dropped on load and
+  // wiped by the first autosave. Same bug as the note field below.
+  S.spaces = (Array.isArray(fd.spaces) ? fd.spaces : []).map(function(sp){
+    return Object.assign({}, sp, {
+      uid: sp.uid, activity: sp.activity, roomId: sp.roomId, label: sp.label || '',
+      mode: sp.mode === 'addition' ? 'addition' : 'renovation',
+      floor: sp.floor || '1st', finish: sp.finish || 'Good',
+      intensity: sp.intensity || 'Full Gut / From Scratch',
+      relocation: sp.relocation || null,
+      selections: (sp.selections||[]).map(function(x){
+        return { tier:x.tier, id:x.id, qty:Number(x.qty)||0 };
+      }),
+      servesInstanceId: sp.servesInstanceId || null,
+      // The architect's line-item note. This map REBUILDS each space from a
+      // whitelist, so anything not named here is dropped on load and then
+      // written back out empty by the next autosave \u2014 the note saves, then
+      // disappears on the following save. Exactly the bug qpo-cost.js had on
+      // its upgrade path.
+      note: typeof sp.note === 'string' ? sp.note : '',
+    });
+  });
+  // spaceUid carried (31 Oct 2026): a room-scoped upgrade (a wall opening,
+  // a dormer, a slider) names the room it belongs to. Dropping it turned
+  // every one into a whole-house item on the first autosave.
+  S.upgrades = (Array.isArray(fd.upgrades) ? fd.upgrades : []).map(function(u){
+    var out = {
+      id:u.id, qty:Number(u.qty)||0, floor:u.floor || '',
+      note: typeof u.note === 'string' ? u.note : '',
+    };
+    if (u.spaceUid) out.spaceUid = u.spaceUid;
+    return out;
+  });
+
+  relabel();
+  recalcLocal();
+}
+
+// ══════════════════════════════════════════════════════════════
+// AUTOSAVE
+// ══════════════════════════════════════════════════════════════
+// Every change saves. There is no Save button, because there is no
+// moment at which an architect would think to press one — they are
+// revising, not filling in a form.
+//
+// One request in flight at a time. Changes made mid-flight set a flag
+// and fire once when it lands, so a fast sequence of steppers collapses
+// into two writes rather than twelve. The clone is a whole-scope
+// replace, so the newest state always wins and a dropped intermediate
+// costs nothing.
+var saveTimer = null, inFlight = false, queued = false;
+
+function touch(){
+  if(!S.editable) return;
+  relabel();
+  recalcLocal();
+  S.saveState = 'pending';
+  paintTotals();
+  if(saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, 800);
+}
+
+function save(){
+  if(!S.editable) return;
+  if(inFlight){ queued = true; return; }
+  inFlight = true;
+  S.saveState = 'saving'; S.saveError = ''; paintTotals();
+
+  fetch(API + '/update-qpo', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      dealId: DEAL_ID,
+      action: 'update-scope',
+      data: {
+        email: S.session.email,
+        spaces: S.spaces,
+        upgrades: readyUpgrades(),
+        projectGoals: S.goals,
+      },
+    }),
+  })
+  .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+  .then(function(res){
+    inFlight = false;
+    if(!res.ok || !res.j || res.j.error){
+      S.saveState = 'error';
+      S.saveError = (res.j && res.j.error) || 'Save failed.';
+      paintTotals();
+      return;
+    }
+    // Authoritative numbers replace the optimistic ones. They should
+    // already match; if a rounding path ever diverges, the server wins
+    // and the discrepancy shows up here rather than in a contract.
+    S.lowEnd = res.j.lowEndCost; S.total = res.j.totalCost; S.fee = res.j.fee;
+    if(res.j.formData && Array.isArray(res.j.formData.spaces)){
+      res.j.formData.spaces.forEach(function(fresh, i){
+        if(S.spaces[i]){ S.spaces[i].uid = fresh.uid; S.spaces[i].label = fresh.label; }
+      });
+    }
+    S.saveState = 'saved';
+    paintTotals();
+    if(queued){ queued = false; save(); }
+  })
+  .catch(function(e){
+    inFlight = false;
+    S.saveState = 'error'; S.saveError = 'Could not reach the server.';
+    paintTotals();
+    if(queued){ queued = false; }
+  });
+}
+
+// Scope is empty and update-scope rejects an empty payload, so the last
+// deletion cannot be saved. Say so rather than letting the indicator sit
+// on "Saving…" forever.
+function emptyGuard(){
+  return S.spaces.length === 0 && readyUpgrades().length === 0;
+}
+
+// ══════════════════════════════════════════════════════════════
+// MUTATIONS
+// ══════════════════════════════════════════════════════════════
+function nextUid(){
+  var n = 0;
+  S.spaces.forEach(function(sp){
+    var m = /^s(\d+)$/.exec(sp.uid||'');
+    if(m) n = Math.max(n, parseInt(m[1],10));
+  });
+  return 's' + (n+1);
+}
+
+function addSpace(activity, roomId, mode, servesInstanceId){
+  var def = roomDef(activity, roomId);
+  if(!def) return;
+  var sp = {
+    uid: nextUid(), activity: activity, roomId: roomId, label: def.room, mode: mode,
+    floor: '1st', finish: 'Good',
+    intensity: mode === 'renovation' ? 'Full Gut / From Scratch' : null,
+    relocation: null,
+    // Opens with the room's starter basket, never empty. A homeowner or
+    // architect who forgets to REMOVE over-estimates; one who forgets to
+    // ADD under-estimates, and an under-scoped number quietly cannot
+    // build the project.
+    selections: (def.starterBasket||[]).map(function(b){
+      return { tier:b.tier, id:b.id, qty:Number(b.qty)||1 };
+    }),
+    servesInstanceId: servesInstanceId || null,
+  };
+  S.spaces.push(sp);
+  touch(); render();
+}
+
+function removeSpace(uid){
+  var sp = S.spaces.filter(function(x){ return x.uid===uid; })[0];
+  if(!sp) return;
+  var kids = S.spaces.filter(function(x){ return x.servesInstanceId===uid; });
+  var ups = S.upgrades.filter(function(u){ return u.spaceUid===uid; });
+  var msg = 'Remove ' + sp.label + '?' +
+    (kids.length ? '\n\nThis also removes ' + kids.length + ' space added to serve it.' : '') +
+    (ups.length ? '\n\nThis also removes ' + ups.length + ' upgrade' + (ups.length>1?'s':'') + ' in this room.' : '');
+  if(!confirm(msg)) return;
+  S.spaces = S.spaces.filter(function(x){ return x.uid!==uid && x.servesInstanceId!==uid; });
+  S.upgrades = S.upgrades.filter(function(u){ return u.spaceUid!==uid; });
+  touch(); render();
+}
+
+function setSpace(uid, field, value){
+  var sp = S.spaces.filter(function(x){ return x.uid===uid; })[0];
+  if(!sp) return;
+  sp[field] = value === '' ? null : value;
+  // Room-scoped upgrades sit on their room's floor (31 Oct 2026).
+  if(field === 'floor'){
+    S.upgrades.forEach(function(u){ if(u.spaceUid===uid) u.floor = sp.floor; });
+  }
+  touch();
+  // Intensity and selections both move the stack allowance, and floor
+  // moves an addition's foundation multiplier — repaint the card.
+  render();
+}
+
+function setFeature(uid, tier, id, qty){
+  var sp = S.spaces.filter(function(x){ return x.uid===uid; })[0];
+  if(!sp) return;
+  qty = Math.max(0, qty);
+  var hit = null;
+  sp.selections.forEach(function(s){ if(s.tier===tier && s.id===id) hit = s; });
+  if(qty === 0){
+    sp.selections = sp.selections.filter(function(s){ return !(s.tier===tier && s.id===id); });
+  } else if(hit){ hit.qty = qty; }
+  else { sp.selections.push({ tier:tier, id:id, qty:qty }); }
+  touch(); render();
+}
+
+function setUpgrade(id, field, value){
+  // The general list owns only upgrades that belong to no room. A room-
+  // scoped one can share an id with a whole-house one (or with the same
+  // upgrade in another room); keying on id alone edited whichever came first.
+  var u = S.upgrades.filter(function(x){ return x.id===id && !x.spaceUid; })[0];
+  if(!u){ u = { id:id, qty:0, floor:'' }; S.upgrades.push(u); }
+  if(field==='qty') u.qty = Math.max(0, parseInt(value,10) || 0);
+  else u.floor = value;
+  if(u.qty === 0) u.floor = '';
+  touch(); render();
+}
+
+function applyPrompt(uid, cta, targetIdx){
+  var sp = S.spaces.filter(function(x){ return x.uid===uid; })[0];
+  if(!sp) return;
+  var prompts = SD.promptsFor(sp.activity, sp.roomId) || [];
+  var block = prompts.filter(function(p){ return p.cta===cta; })[0];
+  if(!block) return;
+  var t = block.targets[targetIdx];
+  if(!t) return;
+  if(t.kind === 'room'){
+    // A room is defined by its walls. A walled closet is a separate
+    // instance linked to its parent; a cabinet is a feature inside one.
+    addSpace(t.activity, t.roomId, sp.mode, sp.uid);
+  } else {
+    var cur = 0;
+    sp.selections.forEach(function(s){ if(s.tier===t.tier && s.id===t.id) cur = s.qty; });
+    setFeature(uid, t.tier, t.id, cur + 1);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════════════════
+function paintTotals(){
+  var el = byId('totals');
+  if(!el) return;
+  var msg = 'All changes saved';
+  var cls = 'save';
+  if(emptyGuard() && S.saveState !== 'idle'){ msg = 'Add a space or upgrade to save'; cls = 'save err'; }
+  else if(S.saveState==='pending'){ msg = 'Unsaved changes…'; }
+  else if(S.saveState==='saving'){ msg = 'Saving…'; }
+  else if(S.saveState==='saved'){ msg = 'All changes saved'; cls = 'save on'; }
+  else if(S.saveState==='error'){ msg = S.saveError; cls = 'save err'; }
+  else if(S.saveState==='idle'){ msg = S.editable ? 'Changes save automatically' : 'Read-only'; }
+
+  el.innerHTML =
+    '<div class="totals-in">' +
+      '<div class="tot"><span class="lbl">Construction cost</span>' +
+        '<span class="v">' + money(S.lowEnd) + '</span></div>' +
+      '<div class="tot"><span class="lbl">Your fee</span>' +
+        '<span class="v fee' + (S.fee==null?' none':'') + '">' +
+        (S.fee==null ? '\u2014' : money(S.fee)) + '</span></div>' +
+      '<div class="tot-right">' +
+        '<div class="' + cls + '" id="saveState">' + esc(msg) + '</div>' +
+        '<a class="btn ghost sm" href="/">Back to dashboard</a>' +
+      '</div>' +
+    '</div>';
+}
+
+function render(){
+  var hw = S.homeowner;
+  sub.textContent = [hw.name, [hw.city, hw.state].filter(Boolean).join(', ')].filter(Boolean).join('  ·  ');
+
+  var h = '';
+
+  // ── Identity ──
+  var addrLine = [hw.address, [hw.city, hw.state].filter(Boolean).join(', '), hw.zip]
+    .filter(Boolean).join(' · ');
+  h += '<div class="panel"><div class="id">' +
+    '<div><span class="lbl">Homeowner</span><span class="val">' + esc(hw.name || '—') + '</span></div>' +
+    '<div><span class="lbl">Project address</span><span class="addr">' + esc(addrLine || '—') + '</span></div>' +
+    '</div></div>';
+
+  if(!S.editable){
+    h += '<div class="banner warn">' + esc(S.readOnlyReason) + '</div>';
+  }
+  if(S.feeRate == null){
+    h += '<div class="banner warn">No fee rate is set on this QPO, so no fee can be shown or ' +
+      'issued. Set your fee rate in Profile — this QPO carries the rate that was on your ' +
+      'profile when the homeowner sent it.</div>';
+  }
+
+  // ── Goals ──
+  // Editable because homeowners write these once and never revisit them,
+  // and the contract renders them as Part 1.
+  h += '<div class="panel"><h2>Project Goals</h2>' +
+    '<textarea id="goals" maxlength="500" ' + (S.editable?'':'disabled') +
+    ' placeholder="What is this project trying to achieve?">' + esc(S.goals) + '</textarea>' +
+    '<div class="muted mono" style="margin-top:4px">Renders as Part 1 of the contract · 500 characters</div>' +
+    '</div>';
+
+  h += sectionHtml('renovation', 'Renovations & Remodeling');
+  h += sectionHtml('addition', 'Additions');
+  h += upgradesHtml();
+
+  app.innerHTML = '<div class="totals" id="totals"></div>' + h;
+  paintTotals();
+  wire();
+  if(S.picker) renderPicker();
+}
+
+function sectionHtml(mode, title){
+  var list = S.spaces.filter(function(sp){ return sp.mode===mode; });
+  var h = '<div class="sec"><div class="sec-h"><h2>' + esc(title) + '</h2>' +
+    '<span class="count">' + list.length + (list.length===1?' space':' spaces') + '</span></div>';
+
+  if(!list.length){
+    h += '<div class="panel"><p class="muted" style="margin:0">Nothing in this section yet.</p></div>';
+  } else {
+    // Grouped by floor, ground up: everything happening on one level
+    // reads in a single glance, which is how work is scheduled and
+    // permitted. Empty floors don't render.
+    var byFloor = {};
+    list.forEach(function(sp){ (byFloor[sp.floor] = byFloor[sp.floor] || []).push(sp); });
+    FLOORS.forEach(function(f){
+      if(!byFloor[f]) return;
+      h += '<div class="floor-h">' + esc(FLOOR_LABEL[f]) + '</div>';
+      byFloor[f].forEach(function(sp){ h += cardHtml(sp); });
+      delete byFloor[f];
+    });
+    Object.keys(byFloor).forEach(function(f){
+      h += '<div class="floor-h">' + esc(f) + '</div>';
+      byFloor[f].forEach(function(sp){ h += cardHtml(sp); });
+    });
+  }
+
+  if(S.editable){
+    h += '<button class="btn add" data-pick="' + mode + '">+ Add ' +
+      (mode==='renovation' ? 'a space to renovate' : 'a new space') + '</button>';
+  }
+  return h + '</div>';
+}
+
+function cardHtml(sp){
+  var isReno = sp.mode === 'renovation';
+  var d = S.editable ? '' : ' disabled';
+  var parent = sp.servesInstanceId
+    ? S.spaces.filter(function(x){ return x.uid===sp.servesInstanceId; })[0] : null;
+
+  var h = '<div class="card">' +
+    '<div class="card-h"><div class="name">' + esc(sp.label) +
+      (parent ? '<span class="companion">serves ' + esc(parent.label) + '</span>' : '') +
+      '</div>' +
+      '<div class="cost">' + money(priceSpace(sp)) + '</div></div>';
+
+  // ONE note per space, covering the whole room. Directly under the room
+  // name: it explains the room, and at the foot of the card it sat in the
+  // same pill row as the feature CTAs and read as another feature.
+  //
+  // OUTSIDE any editable guard — noteField renders read-only as plain text,
+  // and a locked QPO still has to show what the architect wrote.
+  h += noteField('s', sp.uid, sp.note, true);
+
+  h += '<div class="ctrls">';
+  h += '<div class="ctrl"><span class="lbl">Floor</span><select data-sp="' + sp.uid + '" data-f="floor"' + d + '>' +
+    FLOORS.map(function(f){ return '<option value="'+f+'"'+(sp.floor===f?' selected':'')+'>'+esc(FLOOR_LABEL[f])+'</option>'; }).join('') +
+    '</select></div>';
+  h += '<div class="ctrl"><span class="lbl">Finish</span><select data-sp="' + sp.uid + '" data-f="finish"' + d + '>' +
+    FINISHES.map(function(f){ return '<option value="'+f+'"'+(sp.finish===f?' selected':'')+'>'+f+'</option>'; }).join('') +
+    '</select></div>';
+  if(isReno){
+    h += '<div class="ctrl"><span class="lbl">Extent</span><select data-sp="' + sp.uid + '" data-f="intensity"' + d + '>' +
+      INTENSITIES.map(function(f){ return '<option value="'+esc(f)+'"'+(sp.intensity===f?' selected':'')+'>'+esc(f)+'</option>'; }).join('') +
+      '</select></div>';
+  }
+  h += '</div>';
+
+  if(isReno){
+    // Two mutually exclusive checkboxes. Moving a room to another
+    // EXISTING space in the house is ordinary renovation work and needs
+    // no checkbox — that's the default.
+    h += '<div class="reloc">' +
+      '<label><input type="checkbox" data-sp="'+sp.uid+'" data-reloc="into-addition"' +
+        (sp.relocation==='into-addition'?' checked':'') + d + '>' +
+        '<span>Moving completely into an addition</span></label>' +
+      '<label><input type="checkbox" data-sp="'+sp.uid+'" data-reloc="partly-into-addition"' +
+        (sp.relocation==='partly-into-addition'?' checked':'') + d + '>' +
+        '<span>Partly expanding into an addition</span></label>' +
+      '</div>';
+  }
+
+  h += featuresHtml(sp);
+  h += roomUpgradesHtml(sp);
+
+  if(stackOn(sp)){
+    h += '<div class="stack">Plumbing stack included — this room has a faucet fixture and is a ' +
+      'full gut. Changing the extent removes it.</div>';
+  }
+
+  if(S.editable){
+    // `requires` (optional, added Aug 2026): the CTA is offered only when
+    // ANY listed feature is live in this space's basket. Eating at an
+    // island is not a thing you can choose before there is an island.
+    var prompts = (SD.promptsFor(sp.activity, sp.roomId) || []).filter(function(p){
+      if(!p.requires || !p.requires.length) return true;
+      return p.requires.some(function(r){
+        return (sp.selections||[]).some(function(s){
+          return s.tier === r.tier && s.id === r.id && s.qty > 0;
+        });
+      });
+    });
+    if(prompts.length){
+      h += '<div class="cta-row">';
+      prompts.forEach(function(p){
+        p.targets.forEach(function(t, i){
+          var lbl = t.kind==='room'
+            ? (roomDef(t.activity, t.roomId) ? roomDef(t.activity, t.roomId).room : t.roomId)
+            : (t.label || featureName(sp.activity, t.tier, t.id));
+          h += '<button class="btn ghost sm" data-cta="' + esc(p.cta) + '" data-sp="' + sp.uid +
+            '" data-ti="' + i + '">+ ' + esc(lbl) + '</button>';
+        });
+      });
+      h += '</div>';
+    }
+    h += '<div class="cta-row" style="margin-top:10px">' +
+      '<button class="btn ghost sm danger" data-del="' + sp.uid + '">' +
+        'Remove this space</button>' +
+    '</div>';
+  }
+
+  return h + '</div>';
+}
+
+// ── Line-item note ────────────────────────────────────────────
+// The architect's one-line explanation of an oddity on a single
+// improvement — "for new garage door" on a structural beam. Printed under
+// that improvement on the draft and final contract, and nowhere else.
+//
+// NOT the draft comment thread (homeowner dialogue, never on the contract).
+//
+// The cap comes from QpoCost.MAX_NOTE_CHARS, the same constant the pricing
+// engine truncates on, so the counter here cannot promise room the server
+// will then cut. maxlength is a courtesy; the engine is the authority.
+//
+// Collapsed behind a CTA when empty and open when a note exists, so a card
+// carrying an explanation shows it without a click.
+function noteField(kind, id, val, multiline){
+  var v = val == null ? '' : String(val);
+  var open = v.trim().length > 0;
+  var max = QC.MAX_NOTE_CHARS || 200;
+
+  if(!S.editable){
+    // Read-only: show the note if there is one, and nothing at all if not.
+    return open
+      ? '<div class="note-row"><span class="note-lbl">Note on the contract</span>' +
+        '<div style="font-size:12.5px">' + esc(v) + '</div></div>'
+      : '';
+  }
+
+  return '<div class="note-row" data-noterow="' + esc(kind + ':' + id) + '">' +
+    (open ? '' :
+      '<button class="btn sm note" data-noteopen="' + esc(kind + ':' + id) + '">' +
+      'Add specific note</button>') +
+    '<div' + (open ? '' : ' style="display:none"') + ' data-notebox>' +
+      '<span class="note-lbl">Note on the contract</span>' +
+      // A space note wraps at 200 characters, so it gets a textarea. An
+      // upgrade note sits inline in a compact row and stays one line.
+      (multiline
+        ? '<textarea rows="2" maxlength="' + max + '"' +
+            ' data-note="' + esc(kind + ':' + id) + '"' +
+            ' placeholder="e.g. relocating the range wall to clear the new door swing">' +
+            esc(v) + '</textarea>'
+        : '<input type="text" maxlength="' + max + '"' +
+            ' data-note="' + esc(kind + ':' + id) + '"' +
+            ' value="' + esc(v) + '"' +
+            ' placeholder="e.g. for new garage door">') +
+      '<div class="note-count" data-notecount>' + v.length + ' / ' + max + '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function setNote(kind, id, value){
+  var list = kind === 's' ? S.spaces : S.upgrades;
+  var key  = kind === 's' ? 'uid' : 'id';
+  for(var i=0;i<list.length;i++){
+    if(list[i][key] === id){
+      // Stored verbatim while typing; qpo-cost.js collapses whitespace and
+      // truncates on save. Empty means absent — the engine drops the key.
+      list[i].note = value;
+      return;
+    }
+  }
+}
+
+function featuresHtml(sp){
+  var act = SD.activities[sp.activity];
+  if(!act) return '';
+  var chosen = {};
+  (sp.selections||[]).forEach(function(s){ chosen[s.tier+':'+s.id] = s.qty; });
+
+  var h = '<div class="feats">';
+  ['main','support','overlap'].forEach(function(tier){
+    var list = act.features[tier] || [];
+    if(!list.length) return;
+    var picked = list.filter(function(f){ return chosen[tier+':'+f.id] > 0; });
+    if(!picked.length) return;
+    h += '<div class="tier"><div class="tier-h">' + TIER_LABEL[tier] + '</div>';
+    picked.forEach(function(f){
+      var q = chosen[tier+':'+f.id];
+      h += '<div class="feat"><div class="fname">' + esc(f.name) + '</div>' +
+        stepper(sp.uid, tier, f.id, q) + '</div>';
+    });
+    h += '</div>';
+  });
+
+  if(S.editable){
+    // Everything in this activity's catalogue that isn't already in the
+    // basket. Grouped by tier so the architect sees main fixtures before
+    // furniture. Selecting one adds it at quantity 1.
+    var opts = '';
+    ['main','support','overlap'].forEach(function(tier){
+      var list = (act.features[tier]||[]).filter(function(f){ return !chosen[tier+':'+f.id]; });
+      if(!list.length) return;
+      opts += '<optgroup label="' + TIER_LABEL[tier] + '">' +
+        list.map(function(f){
+          return '<option value="' + tier + '|' + esc(f.id) + '">' + esc(f.name) + '</option>';
+        }).join('') + '</optgroup>';
+    });
+    if(opts){
+      h += '<div style="margin-top:6px"><span class="lbl">Add a feature</span>' +
+        '<select data-addfeat="' + sp.uid + '"><option value="">Select…</option>' + opts + '</select></div>';
+    }
+  }
+
+  return h + '</div>';
+}
+
+// ── Upgrades in this room (31 Oct 2026) ───────────────────────
+// Room-scoped upgrades the homeowner placed in this room. Shown so the
+// architect sees them where they belong; carried through every save.
+// Editing them here is part of the revisions.html redesign — until then
+// they are changed by removing the room or on the contract.
+function roomUpgradesHtml(sp){
+  var mine = S.upgrades.filter(function(u){ return u.spaceUid===sp.uid && u.qty>0; });
+  if(!mine.length) return '';
+  var names = {};
+  (SD.upgrades||[]).forEach(function(u){ names[u.id] = u.name; });
+  var h = '<div class="feats"><div class="tier"><div class="tier-h">Also in this room</div>';
+  mine.forEach(function(u){
+    h += '<div class="feat"><div class="fname">' + esc(names[u.id] || u.id) +
+      (u.qty>1 ? ' &times; ' + u.qty : '') + '</div>' +
+      '<div class="mono" style="font-size:12px;font-weight:700;color:var(--green)">' +
+      money(SD.upgradeCost(u.id, u.qty, S.cci)) + '</div></div>';
+  });
+  return h + '</div></div>';
+}
+
+function stepper(uid, tier, id, q){
+  if(!S.editable) return '<div class="step"><div class="q">' + q + '</div></div>';
+  return '<div class="step">' +
+    '<button data-step="-1" data-sp="'+uid+'" data-tier="'+tier+'" data-fid="'+esc(id)+'">&minus;</button>' +
+    '<div class="q">' + q + '</div>' +
+    '<button data-step="1" data-sp="'+uid+'" data-tier="'+tier+'" data-fid="'+esc(id)+'">+</button>' +
+    '</div>';
+}
+
+function upgradesHtml(){
+  var picked = {};
+  S.upgrades.forEach(function(u){ if(!u.spaceUid) picked[u.id] = u; });
+
+  // Object-oriented, not space-oriented: a boiler doesn't belong under a
+  // floor heading beside a bathroom. Flat list, floor as a field.
+  var h = '<div class="sec"><div class="sec-h"><h2>General Upgrades</h2>' +
+    '<span class="count">' + readyUpgrades().length + ' active</span></div>' +
+    '<div class="panel">';
+
+  if(S.editable){
+    h += '<input type="text" id="upFilter" placeholder="Filter upgrades…" value="' +
+      esc(S.upgradeFilter) + '" style="margin-bottom:10px">';
+  }
+
+  var f = S.upgradeFilter.trim().toLowerCase();
+  var groups = {};
+  SD.upgrades.forEach(function(u){
+    var active = picked[u.id] && picked[u.id].qty > 0;
+    // Retired upgrades (now priced as Getting Around / Patio rooms) are not
+    // offered; one already on an old QPO still shows so it can be removed.
+    if(!active && SD.upgradeScopeOf && SD.upgradeScopeOf(u.id).scope === 'retired') return;
+    // A filter never hides something already in scope — losing sight of
+    // a live line item is worse than a longer list.
+    if(f && !active && u.name.toLowerCase().indexOf(f) === -1) return;
+    if(!S.editable && !active) return;
+    (groups[u.group] = groups[u.group] || []).push(u);
+  });
+
+  var keys = Object.keys(groups);
+  if(!keys.length){
+    h += '<p class="muted" style="margin:0">' +
+      (S.editable ? 'No upgrades match that filter.' : 'No upgrades on this QPO.') + '</p>';
+  }
+
+  keys.forEach(function(g){
+    h += '<div class="up-group">' + esc(g) + '</div>';
+    groups[g].forEach(function(u){
+      var cur = picked[u.id] || { qty:0, floor:'' };
+      var live = cur.qty > 0;
+      var ready = live && UPGRADE_FLOORS.indexOf(cur.floor) !== -1;
+      h += '<div class="up' + (live && !ready ? ' pending' : '') + '">' +
+        '<div class="uname">' + esc(u.name) + '</div>' +
+        '<div class="step">' +
+          (S.editable
+            ? '<button data-ustep="-1" data-uid="'+esc(u.id)+'">&minus;</button>' +
+              '<div class="q">'+cur.qty+'</div>' +
+              '<button data-ustep="1" data-uid="'+esc(u.id)+'">+</button>'
+            : '<div class="q">'+cur.qty+'</div>') +
+        '</div>' +
+        '<div class="ufloor">' +
+          (live
+            ? '<select data-ufloor="'+esc(u.id)+'"' + (S.editable?'':' disabled') + '>' +
+              '<option value="">Floor…</option>' +
+              UPGRADE_FLOORS.map(function(fl){
+                return '<option value="'+fl+'"'+(cur.floor===fl?' selected':'')+'>'+esc(fl)+'</option>';
+              }).join('') + '</select>'
+            : '') +
+        '</div>' +
+        '<div class="ucost">' +
+          (ready ? money(SD.upgradeCost(u.id, cur.qty, S.cci))
+                 : (live ? 'Needs a floor' : '')) +
+        '</div>' +
+        (live ? '<div class="up-note">' + noteField('u', u.id, cur.note) + '</div>' : '') +
+      '</div>';
+    });
+  });
+
+  return h + '</div></div>';
+}
+
+// ══════════════════════════════════════════════════════════════
+// ROOM PICKER
+// ══════════════════════════════════════════════════════════════
+// A flat, searchable list. Activities are the HOMEOWNER's organizing
+// tool — the architect already knows the room they want. But roomId is
+// only unique within an activity, and 9 room names appear in more than
+// one with different feature catalogues, so those carry the activity as
+// a qualifier. The other 111 read as plain names.
+var ROOM_INDEX = null;
+function roomIndex(){
+  if(ROOM_INDEX) return ROOM_INDEX;
+  var byName = {};
+  var rows = [];
+  Object.keys(SD.activities).forEach(function(a){
+    SD.activities[a].rooms.forEach(function(r){
+      (byName[r.room] = byName[r.room] || []).push(1);
+      rows.push({ activity:a, roomId:r.id, name:r.room });
+    });
+  });
+  rows.forEach(function(r){ r.dupe = byName[r.name].length > 1; });
+  rows.sort(function(x,y){
+    return x.name.localeCompare(y.name) || x.activity.localeCompare(y.activity);
+  });
+  ROOM_INDEX = rows;
+  return rows;
+}
+
+function openPicker(mode){ S.picker = { mode:mode, q:'' }; renderPicker(); }
+function closePicker(){ S.picker = null; var o = byId('ovl'); if(o) o.remove(); }
+
+function renderPicker(){
+  var o = byId('ovl');
+  if(!o){
+    o = document.createElement('div');
+    o.id = 'ovl'; o.className = 'ovl';
+    document.body.appendChild(o);
+    o.addEventListener('click', function(e){ if(e.target === o) closePicker(); });
+  }
+  var q = S.picker.q.trim().toLowerCase();
+  var rows = roomIndex().filter(function(r){
+    return !q || r.name.toLowerCase().indexOf(q) !== -1 || r.activity.toLowerCase().indexOf(q) !== -1;
+  });
+
+  o.innerHTML = '<div class="ovl-box">' +
+    '<h1>' + (S.picker.mode==='renovation' ? 'Add a space to renovate' : 'Add a new space') + '</h1>' +
+    '<p class="muted">It opens with its typical contents already in place — remove what this project ' +
+    'does not need.</p>' +
+    '<input type="text" id="pickQ" placeholder="Search rooms…" value="' + esc(S.picker.q) + '">' +
+    '<div class="picker-list">' +
+      (rows.length ? rows.map(function(r){
+        return '<div class="pick" data-pa="' + esc(r.activity) + '" data-pr="' + esc(r.roomId) + '">' +
+          '<div class="pn">' + esc(r.name) + '</div>' +
+          (r.dupe ? '<div class="pa">' + esc(r.activity) + '</div>' : '') +
+        '</div>';
+      }).join('') : '<p class="muted" style="padding:10px 4px">No rooms match.</p>') +
+    '</div>' +
+    '<div class="foot"><button class="btn ghost" id="pickCancel">Cancel</button></div>' +
+    '</div>';
+
+  var qi = byId('pickQ');
+  qi.addEventListener('input', function(){
+    S.picker.q = this.value;
+    var pos = this.selectionStart;
+    renderPicker();
+    var n = byId('pickQ'); n.focus(); n.setSelectionRange(pos, pos);
+  });
+  byId('pickCancel').addEventListener('click', closePicker);
+  o.querySelectorAll('.pick').forEach(function(el){
+    el.addEventListener('click', function(){
+      var mode = S.picker.mode;
+      closePicker();
+      addSpace(el.getAttribute('data-pa'), el.getAttribute('data-pr'), mode, null);
+    });
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// EVENTS
+// ══════════════════════════════════════════════════════════════
+function wire(){
+  var g = byId('goals');
+  if(g){
+    // Debounced like everything else, but WITHOUT a re-render: rebuilding
+    // the DOM under a live cursor would drop focus every keystroke.
+    g.addEventListener('input', function(){ S.goals = this.value; touch(); });
+  }
+
+  var uf = byId('upFilter');
+  if(uf){
+    uf.addEventListener('input', function(){
+      var pos = this.selectionStart;
+      S.upgradeFilter = this.value;
+      render();
+      var n = byId('upFilter');
+      if(n){ n.focus(); n.setSelectionRange(pos, pos); }
+    });
+  }
+
+  app.querySelectorAll('[data-pick]').forEach(function(b){
+    b.addEventListener('click', function(){ openPicker(b.getAttribute('data-pick')); });
+  });
+  app.querySelectorAll('[data-del]').forEach(function(b){
+    b.addEventListener('click', function(){ removeSpace(b.getAttribute('data-del')); });
+  });
+  app.querySelectorAll('select[data-sp][data-f]').forEach(function(s){
+    s.addEventListener('change', function(){
+      setSpace(s.getAttribute('data-sp'), s.getAttribute('data-f'), s.value);
+    });
+  });
+  app.querySelectorAll('input[data-reloc]').forEach(function(c){
+    c.addEventListener('change', function(){
+      var uid = c.getAttribute('data-sp'), val = c.getAttribute('data-reloc');
+      // Mutually exclusive: ticking one clears the other.
+      setSpace(uid, 'relocation', c.checked ? val : null);
+    });
+  });
+  app.querySelectorAll('[data-step]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var uid = b.getAttribute('data-sp'), tier = b.getAttribute('data-tier'),
+          fid = b.getAttribute('data-fid'), delta = parseInt(b.getAttribute('data-step'),10);
+      var sp = S.spaces.filter(function(x){ return x.uid===uid; })[0];
+      if(!sp) return;
+      var cur = 0;
+      sp.selections.forEach(function(s){ if(s.tier===tier && s.id===fid) cur = s.qty; });
+      setFeature(uid, tier, fid, cur + delta);
+    });
+  });
+  app.querySelectorAll('[data-addfeat]').forEach(function(s){
+    s.addEventListener('change', function(){
+      if(!s.value) return;
+      var parts = s.value.split('|');
+      setFeature(s.getAttribute('data-addfeat'), parts[0], parts.slice(1).join('|'), 1);
+    });
+  });
+  app.querySelectorAll('[data-cta]').forEach(function(b){
+    b.addEventListener('click', function(){
+      applyPrompt(b.getAttribute('data-sp'), b.getAttribute('data-cta'),
+        parseInt(b.getAttribute('data-ti'),10));
+    });
+  });
+  app.querySelectorAll('[data-noteopen]').forEach(function(b){
+    b.addEventListener('click', function(){
+      // The space CTA lives in the pill row, OUTSIDE its note-row, so fall
+      // back to a lookup by key rather than assuming an ancestor.
+      var key = b.getAttribute('data-noteopen');
+      var row = b.closest('[data-noterow]') ||
+        app.querySelector('[data-noterow="' + key.replace(/"/g, '\\"') + '"]');
+      if(!row) return;
+      var box = row.querySelector('[data-notebox]');
+      var inp = row.querySelector('[data-note]');
+      if(box) box.style.display = '';
+      b.style.display = 'none';
+      if(inp) inp.focus();
+    });
+  });
+
+  app.querySelectorAll('[data-note]').forEach(function(inp){
+    inp.addEventListener('input', function(){
+      var parts = this.getAttribute('data-note').split(':');
+      // Upgrade ids contain hyphens but never a colon, so kind is parts[0]
+      // and the id is everything after the FIRST colon.
+      setNote(parts[0], parts.slice(1).join(':'), this.value);
+      var c = this.parentNode.querySelector('[data-notecount]');
+      if(c) c.textContent = this.value.length + ' / ' + (QC.MAX_NOTE_CHARS || 200);
+      touch();
+    });
+  });
+
+  app.querySelectorAll('[data-ustep]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = b.getAttribute('data-uid'), delta = parseInt(b.getAttribute('data-ustep'),10);
+      var cur = 0;
+      S.upgrades.forEach(function(u){ if(u.id===id) cur = u.qty; });
+      setUpgrade(id, 'qty', cur + delta);
+    });
+  });
+  app.querySelectorAll('[data-ufloor]').forEach(function(s){
+    s.addEventListener('change', function(){
+      setUpgrade(s.getAttribute('data-ufloor'), 'floor', s.value);
+    });
+  });
+}
+
+// A save in flight when the tab closes is a save that never lands.
+window.addEventListener('beforeunload', function(e){
+  if(S.saveState==='pending' || S.saveState==='saving' || inFlight){
+    e.preventDefault(); e.returnValue = '';
+  }
+});
+
+boot();
+</script>
+</body>
+</html>

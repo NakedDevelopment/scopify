@@ -1,0 +1,6 @@
+{
+  "name": "@netlify/blobs",
+  "version": "0.0.0-replit-shim",
+  "description": "Drop-in replacement for the parts of @netlify/blobs Scopify uses, backed by Replit Object Storage (or local disk when not on Replit).",
+  "main": "index.js"
+}

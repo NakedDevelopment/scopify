@@ -1,0 +1,2945 @@
+<!-- ══════════════════════════════════════════════════════════════
+  CHANGES FROM CURRENT VERSION:
+  1. New CSS: .architect-card-v2.selected, .rank-badge, .btn-send-all, .schedule-card
+  2. Modal updated for multi-architect (shows ranked list, single address entry)
+  3. New state vars: rankedArchitects[], allResolved
+  4. New function: toggleRank() — tap-to-rank architect selection
+  5. renderArchitectSection() — shows selectable cards OR scheduling links
+  6. confirmSendAll() replaces confirmSend() — sends architects[] array
+  7. loadQPO() reads allResolved from get-consultation-status response
+  8. buildTimeline() shows days remaining + scheduling context
+  9. All existing login, deal picker, floorTag, bookmark logic preserved
+══════════════════════════════════════════════════════════════ -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<title>Your Qualified Project Outline — Scopify</title>
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon32.png?v=2">
+  <link rel="apple-touch-icon" href="/appletouchicon.png?v=2">
+ 
+  <!-- ── No advertising or analytics tags on this page ──────────────
+       qpo.html is authenticated: it is the homeowner's project outline.
+       Privacy Notice §8 states plainly that no advertising or analytics
+       tags run on pages reached after signing in.
+
+       Removed August 2026: Google Analytics (G-S777EJVB8W), the Google
+       Ads tag (AW-18174552550, which here ran WITHOUT google_signals or
+       ad-personalisation disabled), and the Meta Pixel (776850361615225)
+       with its <noscript> beacon. None of them fired a conversion event
+       — only config and PageView — so nothing measurable was lost.
+
+       DO NOT ADD A TAG HERE. loadQPO() rewrites the URL to ?dealId=<id>
+       via history.replaceState. Any tag that transmits page URL, which
+       is nearly all of them by default, therefore hands a HubSpot deal
+       ID identifying one homeowner's project to a third party, joined
+       to their cookies and IP address.
+
+       Consultation conversions are reported to Google server-side from
+       the stored GCLID, which is why no browser tag is needed here. -->
+  
+  <style>
+    /* ── Design tokens, shared with the calculator ──────────────────
+       qpo.html previously hard-coded 48 hex values. These are the same
+       tokens index.html uses; changing one here changes it everywhere on
+       this page. Keep the two files in step. */
+    :root{
+      --ground:#F7F6F1;
+      --wash-blush:rgba(226,186,176,.32);
+      --wash-sage:rgba(176,208,188,.34);
+      --card:#FFFFFF;
+      --ink:#17241D;
+      --ink-soft:#63756B;
+      --forest:#1B3B2C;
+      --leaf:#3E8E68;
+      --wash:#EAF3ED;
+      --line:#DFE7E1;
+      --amber:#8A6B1E;
+      --amber-bg:#FCF6E6;
+      --red:#9B2C2C;
+      --red-bg:#FCEFEF;
+      --r:14px;
+      /* Defaults; the loader below overwrites these on every page load. */
+      --b1x:12%; --b1y:6%;  --b1r:66%;
+      --b2x:86%; --b2y:78%; --b2r:72%;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--ground); }
+    body { font-family: Inter, system-ui, -apple-system, sans-serif; background: transparent;
+      color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    /* Same blobby ground as the calculator, held still while the page scrolls. */
+    /* Two large blobs, placed from custom properties so the positions can
+       be randomised per load. Radii are a percentage of the viewport. */
+    body::before { content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+      background-image:
+        radial-gradient(var(--b1r) var(--b1r) at var(--b1x) var(--b1y), var(--wash-blush), transparent 72%),
+        radial-gradient(var(--b2r) var(--b2r) at var(--b2x) var(--b2y), var(--wash-sage),  transparent 72%); }
+    /* Header band, matching index.html. Transparent so the ground wash
+       runs through it. */
+    /* Back Home. The header bar is a flex row, so margin-left:auto pins this
+       to the right edge without a spacer element. Hidden on myScopify — it
+       IS home, and a link to the page you are on is noise. */
+    .homelink { margin-left:auto; display:inline-flex; align-items:center; gap:6px;
+      padding:7px 15px; border:1px solid #cbd8cf; border-radius:999px;
+      background:rgba(255,255,255,.75); color:#1a3d28; font-family:inherit;
+      font-size:12.5px; font-weight:600; text-decoration:none; white-space:nowrap; }
+    .homelink:hover { border-color:#1a3d28; background:#fff; }
+    @media print { .homelink { display:none; } }
+    .bar{display:flex;align-items:center;gap:18px;padding:16px 28px;background:transparent;
+      border-bottom:1px solid var(--line);flex-wrap:wrap}
+    .logo{display:flex;align-items:center;gap:11px;font-weight:700;font-size:22.5px;
+      color:var(--forest);letter-spacing:-.02em}
+    .logo .mk{width:35px;height:35px;border-radius:10px;display:block;flex:0 0 auto}
+
+    .container { max-width: 720px; margin: 0 auto; padding: 8px 20px 80px; background: transparent; }
+
+    .header { text-align: center; padding: 32px 0 24px; }
+    .header h1 { font-size: 30px; font-weight: 700; letter-spacing:-.02em; color: var(--forest); margin-bottom: 4px; }
+    .header .subtitle { font-size: 14px; color: var(--ink-soft); }
+
+    /* Sits as a card in the column, then becomes a full-width band once it
+       sticks — a floating rounded card reads as another content card and
+       gets lost among them. 50% is of the containing block and the
+       container is centred, so `50% - 50vw` reaches the viewport edge
+       whatever the window width. */
+    #info-sentinel { height: 1px; margin-bottom: -1px; }
+    .info-bar { background: var(--card); border-radius: var(--r); padding: 14px 20px;
+      margin-bottom: 20px; font-size: 14px; color: var(--ink); border: 1px solid var(--line);
+      position: sticky; top: 0; z-index: 40;
+      transition: border-radius .18s ease, padding .18s ease, background .18s ease; }
+    .info-inner { display: flex; flex-wrap: wrap; gap: 12px 24px; width: 100%; }
+    /* Solid white, and flush left at 28px so Name lines up under the
+       Scopify wordmark rather than floating in from the column. */
+    /* --sbw is the scrollbar width, measured in <head>. 100vw INCLUDES the
+       scrollbar gutter while a centred container is laid out in the width
+       without it, so a bare 100vw overhangs the content area by ~15px and
+       trips a horizontal scrollbar. Subtracting --sbw makes the band land
+       exactly on the content edges. overflow-x:hidden would also hide it,
+       but it makes body a scroll container and breaks position:sticky. */
+    .info-bar.stuck { margin-left: calc(50% - 50vw + (var(--sbw, 0px) / 2));
+      width: calc(100vw - var(--sbw, 0px)); border-radius: 0;
+      border-left: 0; border-right: 0; border-top: 0;
+      padding: 14px 28px; background: #fff; }
+    .info-bar.stuck .info-inner { max-width: none; margin: 0; }
+    @media (prefers-reduced-motion: reduce) { .info-bar { transition: none; } }
+    .info-bar strong { color: var(--ink); }
+
+    .scope-card { background: #fff; border-radius: var(--r); padding: 20px; margin-bottom: 20px; border: 1px solid var(--line); }
+    .scope-card h2 { font-size: 15px; font-weight: 700; color: var(--forest); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .scope-card p { font-size: 15px; color: var(--ink); }
+
+    .section { background: #fff; border-radius: var(--r); margin-bottom: 16px; overflow: hidden; border: 1px solid var(--line); }
+    .section-header { padding: 12px 20px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .section-header.renovations { background: #D9E7F5; color: #1E3A5F; }
+    .section-header.additions   { background: #D7EBDD; color: var(--forest); }
+    .section-header.upgrades    { background: var(--amber-bg); color: var(--amber); }
+    .section-header.demolition  { background: var(--line); color: var(--ink-soft); }
+
+    .section-header.premium-addons { background: var(--line); color: var(--ink-soft); }
+    .section-subtitle { padding: 12px 20px 10px; font-size: 13px; color: var(--ink-soft); font-style: italic; line-height: 1.5; border-bottom: 1px solid var(--line); }
+    .line-item.section-subtotal { background: var(--wash); }
+    .line-item.section-subtotal .label, .line-item.section-subtotal .value { font-weight: 700; color: var(--ink); }
+
+    .line-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 20px; font-size: 15px; border-bottom: 1px solid var(--line); }
+    .line-item:last-child { border-bottom: none; }
+    .line-item .label { color: var(--ink); }
+    .line-item .value { font-weight: 600; color: var(--ink); }
+    .item-spec { display: block; font-size: 13px; color: var(--ink-soft); margin-top: 4px; line-height: 1.45; }
+    /* v2 only: what the room actually contains. Quieter than .item-spec —
+       a deviation from the baseline is news, a room's contents are reference. */
+    .item-contents { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 3px; line-height: 1.45; }
+    /* Room-scoped upgrades (a wall, a dormer, a slider) sit under their room,
+       indented, with their own price. They are separate line items in the
+       total; nesting is presentation only. */
+    .line-item.nested { padding-left: 22px; font-size: 13.5px; }
+    .line-item.nested .label::before { content: '+ '; color: var(--brass); font-weight: 600; }
+    /* Front-yard flag (14 Oct 2026): an addition on a corner lot that
+       reaches into a front yard. Amber, because it is a zoning risk the
+       reader should not skim past. */
+    .fy-tag { display: inline-block; margin: 6px 0 0; padding: 3px 9px; border-radius: 999px;
+      background: var(--amber-bg); border: 1px solid #E3CF97; color: var(--amber);
+      font-size: 12px; font-weight: 700; letter-spacing: .01em; }
+    .band-note { display: block; margin-top: 6px; font-weight: 400; font-style: italic; font-size: 13px; text-transform: none; letter-spacing: normal; line-height: 1.5; opacity: 0.8; text-wrap: balance; }
+    .empty-section { padding: 12px 20px; font-size: 14px; color: var(--ink-soft); font-style: italic; }
+
+    .total-card { background: var(--forest); color: #fff; border: none; border-radius: var(--r); padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 32px; }
+    .total-card .total-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: rgba(255,255,255,.72); }
+    .total-card .total-value { font-size: 30px; font-weight: 700; letter-spacing:-.02em; color: #fff; }
+    
+    /* The two pills read as a pair: low end then high end, 10px apart,
+       with the explanatory notes tucked under them. */
+    .total-card.low-end  { margin-bottom: 10px; }
+    .total-card.high-end { margin-bottom: 14px; }
+    /* Left-ranged, not centred — these are read, not glanced at. */
+    .cost-note { max-width: 620px; margin: 0 0 14px; padding: 0 2px;
+      font-size: 13px; font-style: italic; color: var(--ink-soft);
+      line-height: 1.6; text-align: left; text-wrap: pretty; }
+    .cost-note:last-of-type { margin-bottom: 22px; }
+    
+    .gen-badge { text-align: center; font-size: 13px; color: var(--ink-soft); margin-bottom: 10px; }
+
+    .cta-row { margin-bottom: 32px; }
+    .btn { padding: 15px 22px; border-radius: 99px; font-size: 16px; font-weight: 700; text-align: center; cursor: pointer; border: none; transition: opacity 0.15s; display: block; width: 100%; }
+    .btn:hover { opacity: 0.88; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-redo { background: var(--forest); color: #fff; border: none; }
+
+    /* ── Architect section ──────────────────────────── */
+    .architect-section { margin-bottom: 32px; }
+    .architect-section h2 { font-size: 16px; font-weight: 700; color: var(--forest); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .architect-section .arch-subtitle { font-size: 13px; color: var(--ink-soft); margin-bottom: 16px; }
+
+    .architect-card-v2 { background: #fff; border-radius: var(--r); margin-bottom: 12px; overflow: hidden; border: 1px solid var(--line); cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; border: 2px solid transparent; }
+    .architect-card-v2.selected { border-color: var(--forest); box-shadow: 0 0 0 1px var(--forest), 0 2px 8px rgba(0,229,255,0.15); }
+    .architect-card-v2.no-select { cursor: default; }
+    .architect-thumbs { display: flex; gap: 4px; padding: 4px 4px 0 4px; background: #fff; }
+    .architect-thumb { flex: 1; height: 140px; overflow: hidden; border-radius: 6px; }
+    .architect-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .architect-card-body { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .architect-info { flex: 1; min-width: 0; }
+    .architect-primary { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .architect-secondary { font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+
+    .rank-badge { width: 32px; height: 32px; border-radius: 50%; background: var(--forest); color: #fff; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .rank-badge.empty { background: var(--line); color: var(--ink-soft); font-size: 12px; font-weight: 600; }
+
+    .btn-send-all { background: var(--forest); color: #fff; border: none; padding: 16px 20px; border-radius: var(--r); font-size: 16px; font-weight: 700; cursor: pointer; transition: opacity 0.15s; width: 100%; margin-top: 16px; }
+    .btn-send-all:hover { opacity: 0.88; }
+        .send-reassure { font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); text-align: center; text-wrap: balance; margin: 20px 0 0; }
+    .send-reassure b { color: var(--ink); font-weight: 700; }
+    .btn-send-all:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-send-synopsis { flex-shrink: 0; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; background: var(--forest); color: #fff; border: none; cursor: pointer; transition: opacity 0.15s; white-space: nowrap; }
+    .btn-send-synopsis:hover { opacity: 0.88; }
+    .btn-send-synopsis:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .no-architects { background: #fff; border-radius: var(--r); padding: 20px; text-align: center; font-size: 14px; color: var(--ink-soft); border: 1px solid var(--line); }
+
+    /* ── Scheduling link cards ─────────────────────── */
+    .schedule-card { background: var(--wash); border: 1px solid var(--forest); border-radius: var(--r); padding: 20px; margin-bottom: 12px; }
+    /* Firm leads, architect name sits under it — matches the
+       consultation timeline card, where the practice is the bold line. */
+    .schedule-card h4 { font-size: 17px; font-weight: 700; color: var(--forest); margin-bottom: 2px; text-wrap: balance; }
+    .schedule-card .arch-name { font-size: 13px; color: var(--ink-soft); margin-bottom: 12px; }
+    .btn-schedule { display: inline-block; padding: 10px 20px; background: var(--forest); color: #fff; font-size: 14px; font-weight: 700; border-radius: 8px; text-decoration: none; transition: opacity 0.15s; }
+    .btn-schedule:hover { opacity: 0.88; }
+
+    /* ── Scopify Time: slot picker ───────────────────────── */
+    .slot-msg { font-size: 13px; color: var(--ink-soft); padding: 8px 0; line-height: 1.5; }
+    .slot-msg.warn { color: var(--amber); }
+    .slot-day { margin-top: 14px; }
+    .slot-day-label { font-size: 12px; font-weight: 700; color: var(--forest); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+    .slot-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .slot-btn { padding: 10px 16px; background: #fff; border: 1px solid var(--forest); color: var(--forest); font-size: 14px; font-weight: 700; border-radius: 8px; cursor: pointer; transition: background 0.15s, color 0.15s; font-family: inherit; }
+    .slot-btn:hover { background: var(--forest); color: #fff; }
+    .slot-btn:disabled { opacity: 0.45; cursor: not-allowed; background: #fff; color: var(--forest); }
+    .slot-found { margin-top: 18px; padding-top: 12px; border-top: 1px dashed var(--ink-soft); font-size: 13px; font-weight: 700; color: var(--leaf); text-wrap: balance; }
+    /* Scheduling week band (14 Oct 2026): next week / last chance. */
+    .slot-week { margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: #fff; border: 1px solid var(--forest); font-size: 13px; color: var(--forest); line-height: 1.5; }
+    .slot-week strong { display: block; font-size: 14px; }
+    .slot-week.last { background: var(--amber-bg); border-color: #E3CF97; color: var(--amber); }
+    .slot-overflow { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--ink-soft); }
+    .slot-link { background: none; border: none; padding: 0; font-size: 13px; color: var(--forest); text-decoration: underline; cursor: pointer; font-family: inherit; }
+    .slot-booked { background: #fff; border: 1px solid var(--forest); border-radius: 8px; padding: 16px 18px; margin-top: 10px; }
+    /* Declined-card band on a booked consultation (22 Sep 2026). Amber,
+       not red: the booking is intact and the fix takes a minute. */
+    .hold-band { margin-top: 14px; border: 1px solid #C98A17; background: #FDF6E7; border-radius: 8px; padding: 12px 14px; }
+    .hold-band-title { font-weight: 700; color: #8A5B06; font-size: 14px; margin-bottom: 4px; }
+    .hold-band-body { font-size: 13px; color: #6B4A10; line-height: 1.5; }
+    .hold-band-btn { margin-top: 10px; }
+    .booked-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .booked-badge { font-size: 15px; font-weight: 700; color: var(--forest); text-align: right; text-wrap: balance; }
+    .slot-booked .when { font-size: 17px; font-weight: 700; color: var(--forest); }
+    .slot-booked .time { font-size: 14px; color: var(--forest); margin-top: 2px; }
+    .slot-booked .note { font-size: 13px; color: var(--ink); margin-top: 18px; line-height: 1.6; }
+    .slot-booked .note .slot-link { font-weight: 700; font-size: 13px; }
+    /* Join pill. Gray until the room is live, light green once it is —
+       the colour change IS the notification, so it has to be unmissable
+       without being a button that does nothing for three days. */
+    .join-pill { display: inline-block; margin-top: 8px; padding: 9px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; text-align: center; text-decoration: none; }
+    .join-pill.waiting { background: var(--line); border: 1px solid var(--line); color: var(--ink-soft); cursor: default; }
+    .join-pill.blocked { background: #FDF6E7; color: #8A5B06; border: 1px solid #C98A17; cursor: pointer; }
+    .join-pill.live { background: var(--wash); border: 1px solid var(--forest); color: var(--forest); font-weight: 700; cursor: pointer; }
+    .join-pill.live:hover { background: var(--wash); }
+
+    /* ── Timeline ─────────────────────────────────────── */
+    .timeline-card { background: #fff; border-radius: var(--r); padding: 20px; margin-bottom: 12px; border: 1px solid var(--line); }
+    .timeline-header { margin-bottom: 16px; }
+    .timeline-header .tl-label { font-size: 12px; color: var(--ink-soft); margin-bottom: 2px; }
+    .timeline-header .tl-name { font-size: 13px; color: var(--ink-soft); }
+    .timeline-header .tl-firm { font-size: 16px; font-weight: 700; color: var(--ink); }
+
+    .tl-step { display: flex; align-items: flex-start; gap: 12px; padding-bottom: 20px; position: relative; }
+    .tl-step:last-child { padding-bottom: 0; }
+    .tl-step::before { content: ''; position: absolute; left: 6.5px; top: 18px; bottom: 0; width: 2px; background: var(--line); }
+    .tl-step:last-child::before { display: none; }
+    .tl-step.done::before { background: var(--leaf); }
+
+    .tl-dot { width: 15px; height: 15px; border-radius: 50%; flex-shrink: 0; margin-top: 2px; }
+    .tl-dot.done { background: var(--leaf); }
+    .tl-dot.active { background: var(--leaf); animation: pulse-dot 2s ease-in-out infinite; }
+    .tl-dot.pending { background: var(--line); border: 2px solid var(--line); }
+
+    @keyframes pulse-dot { 0%, 100% { box-shadow: 0 0 0 0 rgba(29,158,117,0.5); } 50% { box-shadow: 0 0 0 7px rgba(29,158,117,0); } }
+
+    .tl-text { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .tl-text.pending { color: var(--ink-soft); font-weight: 400; }
+    .tl-sub { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+
+    /* ── Decline notice ───────────────────────────────── */
+    .decline-card { background: #fff; border-radius: var(--r); padding: 20px; margin-bottom: 12px; border: 1px solid var(--line); }
+    .decline-notice { background: var(--amber-bg); border-radius: 8px; padding: 14px 16px; margin-top: 12px; }
+    .decline-notice p { font-size: 14px; color: var(--amber); margin: 0; }
+    .decline-notice p:first-child { font-weight: 600; margin-bottom: 4px; }
+    .decline-notice p:last-child { font-size: 13px; color: var(--amber); }
+
+    /* ── Revised QPO banner ────────────────────────────── */
+    /* Where to watch (7 Nov 2026), while requests wait on an architect. */
+    .watch-note { background: var(--wash); border-radius: var(--r); padding: 12px 16px; margin-bottom: 16px; font-size: 13.5px; line-height: 1.55; color: var(--forest); }
+    .watch-note a { color: var(--forest); font-weight: 700; }
+    .watch-note .mail { display: block; margin-top: 4px; color: var(--ink-soft); font-size: 12.5px; }
+    .revised-banner { background: var(--wash); border: 1px solid var(--forest); border-radius: var(--r); padding: 16px 20px; margin-bottom: 20px; font-size: 14px; color: var(--forest); text-align: center; }
+    .revised-banner strong { display: block; margin-bottom: 4px; }
+    .btn-revise { background: var(--forest); color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: opacity 0.15s; }
+    .btn-revise:hover { opacity: 0.88; }
+    .btn-revise:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Hire CTA + lost state ────────────────────────── */
+    .btn-hire { margin-top: 14px; width: 100%; padding: 12px 16px; background: var(--forest); color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity 0.15s; }
+    .btn-hire:hover { opacity: 0.9; }
+    .timeline-lost { opacity: 0.55; filter: grayscale(0.3); }
+    .timeline-lost .btn-hire { display: none; }
+
+    /* ── Hire modal (extends .modal) ─────────────────── */
+    .hire-reasons { display: grid; gap: 8px; margin-bottom: 14px; }
+    .hire-reasons label { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 14px; color: var(--ink); cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+    .hire-reasons label:hover { border-color: var(--forest); background: var(--wash); }
+    .hire-reasons input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--forest); flex-shrink: 0; }
+    .hire-reasons label.checked { border-color: var(--forest); background: var(--wash); }
+    .hire-notes { width: 100%; padding: 12px 14px; border: 2px solid var(--line); border-radius: 8px; font-size: 14px; min-height: 80px; resize: vertical; font-family: inherit; margin-bottom: 6px; outline: none; }
+    .hire-notes:focus { border-color: var(--forest); }
+    .hire-error { font-size: 13px; color: var(--red); margin-bottom: 10px; display: none; }
+    .hire-error.show { display: block; }
+
+    /* ── Modal ──────────────────────────────────────── */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; justify-content: center; align-items: center; }
+    .modal-overlay.active { display: flex; }
+    .modal { background: #fff; border-radius: 14px; padding: 32px 28px; max-width: 440px; width: 90%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+    .modal h3 { font-size: 18px; color: var(--forest); margin-bottom: 8px; }
+    .modal p { font-size: 14px; color: var(--ink-soft); margin-bottom: 20px; }
+    .modal .modal-architect-name { font-weight: 700; color: var(--forest); }
+    .modal input { width: 100%; padding: 14px 16px; border: 2px solid var(--line); border-radius: 8px; font-size: 15px; margin-bottom: 16px; outline: none; transition: border-color 0.15s; }
+    .modal input:focus { border-color: var(--forest); }
+    .modal-buttons { display: flex; gap: 10px; }
+    .modal-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink-soft); margin-bottom: 7px; }
+    .modal h3 + .modal-label { margin-top: 18px; }
+    .modal p.modal-why { margin-bottom: 10px; }
+    .modal p.modal-note { font-size: 12.5px; margin: 2px 0 18px; }
+
+    /* ── House questions ──────────────────────────────────────────────
+       Segmented buttons, not <select> or radios. Three reasons: one tap
+       instead of tap-scroll-tap on a phone, every option visible so the
+       question answers itself, and no native control to fight.
+
+       .hq-opt is a <button>, NOT an <input> — `.modal input {width:100%}`
+       above would stretch a radio across the dialog. Anything added here
+       that IS an input must override that width explicitly, as .hq-num
+       and .hq-link do.
+
+       The card art these replaced was cut on beta feedback: the drawings
+       asked a homeowner to match their house to a cross-section, which is
+       an architect's way of seeing. Words are slower to read and faster
+       to answer. */
+    .hq { margin-bottom: 16px; }
+    .hq-q { font-size: 13.5px; color: var(--forest); font-weight: 600; margin-bottom: 7px; }
+    .hq-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .hq-opt { padding: 9px 14px; border: 2px solid var(--line); border-radius: 8px;
+      background: #fff; font: inherit; font-size: 14px; color: var(--ink-soft);
+      cursor: pointer; transition: border-color .15s, background .15s, color .15s; }
+    .hq-opt:hover { border-color: var(--forest); color: var(--forest); }
+    .hq-opt[aria-pressed="true"] { border-color: var(--forest); background: var(--forest); color: #fff; font-weight: 600; }
+    .hq-err .hq-opt { border-color: #c0392b; }
+    .hq-nums { display: flex; gap: 10px; }
+    .hq-num-wrap { flex: 1; }
+    .hq-num-lab { font-size: 11.5px; color: var(--ink-soft); margin-bottom: 5px; }
+    .modal input.hq-num { width: 100%; margin-bottom: 0; padding: 11px 12px; font-size: 15px; text-align: center; }
+    .modal input.hq-link { margin-bottom: 6px; font-size: 14px; padding: 12px 14px; }
+    .hq-hint { font-size: 12px; color: var(--ink-soft); line-height: 1.5; margin: 0 0 16px; }
+    /* Hidden until the foundation answer makes it a real question. Asking a
+       slab owner about a walk-out basement invites a wrong answer. */
+    #hq-walkout { display: none; }
+    #hq-walkout.on { display: block; }
+    /* ── Timeline note (shown above the selectable architect cards) ──── */
+    #arch-timeline-note { display: none; font-size: 13px; line-height: 1.55; color: var(--forest); background: #f4f7f4; border-radius: 8px; padding: 11px 14px; margin-bottom: 16px; }
+    #arch-timeline-note b { font-weight: 700; }
+    .modal-buttons .btn { font-size: 15px; padding: 12px 16px; flex: 1; }
+
+    .state-message { text-align: center; padding: 80px 20px; font-size: 16px; color: var(--ink-soft); }
+    .state-message.error { color: var(--red); }
+
+    /* ── Login screen ──────────────────────────────────── */
+    .login-screen { max-width: 400px; margin: 0 auto; padding: 60px 0 40px; }
+    .login-screen h1 { font-size: 26px; font-weight: 700; letter-spacing:-.02em; color: var(--forest); text-align: center; margin-bottom: 6px; }
+    .login-screen .login-sub { font-size: 14px; color: var(--ink-soft); text-align: center; margin-bottom: 28px; }
+    .login-screen label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
+    .login-screen input { width: 100%; padding: 14px 16px; border: 2px solid var(--forest); border-radius: 8px; font-size: 16px; background: #fff; color: var(--ink); margin-bottom: 16px; outline: none; transition: border-color 0.15s; }
+    .login-screen input:focus { border-color: var(--forest); }
+    .login-screen .login-error { background: var(--red-bg); border: 1px solid var(--red); border-radius: 8px; padding: 12px 16px; font-size: 14px; color: var(--red); margin-bottom: 16px; display: none; }
+    .login-screen .btn-login { width: 100%; padding: 14px; border-radius: 8px; font-size: 16px; font-weight: 700; background: var(--forest); color: #fff; border: none; cursor: pointer; transition: opacity 0.15s; }
+    .login-screen .btn-login:hover { opacity: 0.88; }
+    .login-screen .btn-login:disabled { opacity: 0.5; cursor: not-allowed; }
+    .login-screen .login-footer { text-align: center; margin-top: 20px; font-size: 13px; color: var(--ink-soft); }
+    .login-screen .login-footer a { color: var(--forest); text-decoration: none; }
+
+    /* ── Deal picker ───────────────────────────────────── */
+    .deal-picker { max-width: 500px; margin: 0 auto; padding: 40px 0; }
+    .deal-picker h2 { font-size: 22px; font-weight: 700; letter-spacing:-.02em; color: var(--forest); text-align: center; margin-bottom: 4px; }
+    .deal-picker .pick-sub { font-size: 14px; color: var(--ink-soft); text-align: center; margin-bottom: 20px; }
+    .deal-card { background: #fff; border-radius: var(--r); padding: 16px 20px; margin-bottom: 12px; cursor: pointer; border: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; transition: box-shadow 0.15s; }
+    .deal-card:hover { box-shadow: 0 3px 12px rgba(0,0,0,0.12); }
+    .deal-card .deal-info { flex: 1; }
+    .deal-card .deal-zip { font-size: 14px; color: var(--ink-soft); }
+    .deal-card .deal-cost { font-size: 18px; font-weight: 700; color: var(--forest); }
+    .deal-card .deal-date { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+    .deal-card .deal-arrow { font-size: 20px; color: var(--line); margin-left: 12px; }
+
+    .footer { text-align: center; font-size: 12px; color: var(--ink-soft); padding: 20px 0; }
+    .footer a { color: var(--forest); text-decoration: none; }
+  </style>
+<script>
+/* Ground wash: two large blobs, repositioned on every load. Each is
+   confined to its own diagonal half so they can never stack on top of
+   each other and leave one corner of the page flat. */
+(function () {
+  var r = function (lo, hi) { return lo + Math.random() * (hi - lo); };
+  var flip = Math.random() < 0.5;
+  var a = { x: r(-10, 38), y: r(-8, 34) };        // upper-left region
+  var b = { x: r(62, 108), y: r(58, 104) };       // lower-right region
+  if (flip) { a.x = r(62, 108); b.x = r(-10, 38); }   // mirror horizontally
+  var s = document.documentElement.style;
+  s.setProperty('--b1x', a.x.toFixed(1) + '%');
+  s.setProperty('--b1y', a.y.toFixed(1) + '%');
+  s.setProperty('--b1r', r(55, 76).toFixed(0) + '%');
+  s.setProperty('--b2x', b.x.toFixed(1) + '%');
+  s.setProperty('--b2y', b.y.toFixed(1) + '%');
+  s.setProperty('--b2r', r(60, 80).toFixed(0) + '%');
+})();
+
+/* Scrollbar width, for any full-bleed element that has to line up with
+   centred content. Re-measured on resize because it changes when a
+   scrollbar appears or disappears. */
+(function () {
+  var set = function () {
+    var sbw = window.innerWidth - document.documentElement.clientWidth;
+    document.documentElement.style.setProperty('--sbw', (sbw > 0 ? sbw : 0) + 'px');
+  };
+  set();
+  window.addEventListener('resize', set);
+  window.addEventListener('load', set);
+})();
+</script>
+    <!-- Stripe Elements. Loaded from js.stripe.com and nowhere else —
+         self-hosting it breaks PCI SAQ-A eligibility, because the card
+         fields have to be served by Stripe to stay out of our DOM. The
+         card number never touches this page or our servers. -->
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+      .card-gate { border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 10px 0; background: #fff; }
+      .card-gate h4 { font-size: 14px; margin: 0 0 6px; color: var(--forest); }
+      .card-gate p { font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; margin: 0 0 10px; text-wrap: balance; }
+      .card-el { padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+      .card-err { font-size: 12.5px; color: #a33; margin-top: 8px; min-height: 0; }
+      .card-save { margin-top: 12px; width: 100%; padding: 12px; background: var(--forest); color: #fff;
+                   border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+      .card-save[disabled] { background: var(--line); color: var(--ink-soft); cursor: default; }
+            /* Go-back pill: white with a forest outline (button direction rule). */
+      .card-back { margin-top: 8px; width: 100%; padding: 11px; background: #fff; color: var(--forest);
+                   border: 1.5px solid var(--forest); border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+      .hire-reasons input[type="radio"] { width: 18px; height: 18px; accent-color: var(--forest); flex-shrink: 0; margin: 0; }
+      .card-fine { font-size: 11.5px; color: var(--ink-soft); line-height: 1.5; margin-top: 10px; text-wrap: balance; }
+
+    /* About waiting — two rows, low and high, each with its six-month figure */
+    .delay { border-radius: 12px; padding: 16px 18px 14px; background: var(--amber-bg); border: 1px solid #EBDDB5; margin: 0 0 16px; }
+    .delay-label { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--amber); margin-bottom: 10px; }
+    .delay-grid { display: grid; row-gap: 6px; }
+    .delay-row { display: grid; grid-template-columns: 5.5em 1fr auto 1fr; align-items: center; column-gap: 12px; }
+    .delay-head { margin-bottom: 2px; }
+    .delay-k { font-size: 13px; color: var(--ink-soft); }
+    .delay-rk { font-size: 15px; color: var(--ink-soft); }
+    .delay-v { font-size: 19px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+    .delay-arrow { width: 44px; height: 14px; color: var(--ink); flex: none; }
+    .delay-note { margin-top: 12px; font-size: 13px; color: var(--ink); }
+    @media (max-width: 560px) {
+      .delay-row { grid-template-columns: 4.5em 1fr auto 1fr; column-gap: 8px; }
+      .delay-v { font-size: 16px; }
+      .delay-arrow { width: 28px; }
+    }
+    </style>
+</head>
+<body data-tab="projects">
+<div class="bar">
+    <div class="logo"><img class="mk" src="data:image/png;base64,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" alt=""><span>Scopify&#174;</span></div>
+  <a class="homelink" href="/myscopify">Go to myScopify &#8594;</a>
+  </div>
+
+  <div class="container">
+  <!-- Login screen (shown when no dealId in URL) -->
+  <div id="login-screen" class="login-screen" style="display:none;">
+    <h1>Welcome Back</h1>
+    <div class="login-sub">Sign in to view your Qualified Project Outline</div>
+    <div class="login-error" id="login-error"></div>
+    <label for="login-email">Email Address</label>
+    <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email">
+    <label for="login-phone4">Last 4 Digits of Your Phone Number</label>
+    <input type="text" id="login-phone4" placeholder="1234" maxlength="4" inputmode="numeric" pattern="\d{4}" autocomplete="off">
+    <button class="btn-login" id="btn-login" onclick="handleLogin()">View My Project Outline</button>
+    <div class="login-footer">
+      Don't have one yet? <a href="/">Generate your free Project Outline</a>
+    </div>
+  </div>
+
+  <!-- Deal picker (shown when homeowner has multiple QPOs) -->
+  <div id="deal-picker" class="deal-picker" style="display:none;">
+    <h2>Your Project Outlines</h2>
+    <div class="pick-sub" id="pick-greeting"></div>
+    <div id="deal-list"></div>
+  </div>
+
+  <div id="loading" class="state-message">Loading your Qualified Project Outline…</div>
+  <div id="error" class="state-message error" style="display:none;"></div>
+
+  <div id="qpo-content" style="display:none;">
+    <!-- Bookmark reminder removed 11 Aug 2026 -->
+
+    <div class="header">
+      <h1>Qualified Project Outline</h1>
+      <div class="subtitle">Prepared by <span id="hw-name"></span> • Powered by Scopify</div>
+    </div>
+
+    <div id="info-sentinel" aria-hidden="true"></div>
+    <div class="info-bar" id="info-bar">
+      <div class="info-inner">
+        <div><strong>Name:</strong> <span id="hw-name2"></span></div>
+        <div><strong>ZIP:</strong> <span id="hw-zip"></span></div>
+      </div>
+    </div>
+
+    <div class="scope-card">
+      <h2>Project Goals</h2>
+      <p id="qpo-goals" style="font-size:15px; color:#333; white-space:pre-wrap;"></p>
+    </div>
+
+    <div id="line-items"></div>
+
+    <div class="total-card high-end">
+      <div class="total-label">Total Construction Cost — high end</div>
+      <div class="total-value" id="qpo-total"></div>
+    </div>
+
+<!-- What's-included note: pre-empts "do I need MORE for ID/finishes?" -->
+<div class="cost-note">
+    Finishes, fixtures, cabinets and built-ins are already in this number. Interior design is the service of choosing and managing them — not an extra cost for the items.
+</div>
+<div class="cost-note">
+    The delta between High End and Low End construction cost is related to the caliber of construction company you hire. Leaner outfits sit at the low end; full-service firms add project management and white-glove handling. Both build excellent work.
+</div>
+
+<!-- Interior design is chosen at step 1 (the "Help with finishes and
+     interiors" goal chip); qpo_id_requested is derived from it at generate. -->
+<details style="max-width:620px; margin:0 0 22px; padding:0 2px; display:none;">
+  <summary style="font-size:15px; font-weight:600; color:var(--forest); cursor:pointer; user-select:none; text-align:left; padding-left:2px;">What does interior design include?</summary>
+  <div style="font-size:13px; color:var(--ink-soft); margin-top:8px; line-height:1.6; text-wrap:balance;">
+    Decorating is what you take with you — furniture, art, accessories. Interior design is what stays: cabinetry, tile, hardware, fixtures. Your designer leads those selections, sources them, and manages delivery and installation.
+  </div>
+</details>
+
+        <!-- Contractor-caliber note: explains what the spread between
+             the low-end and high-end cards represents. Reinforces that
+             both ends of the range are legitimate; the choice depends
+             on how hands-on the homeowner wants to be. -->
+    <div class="gen-badge" id="gen-badge"></div>
+
+    <!-- Pre-send: the two decisions about the OUTLINE live here. Choosing
+         architects is a different decision and lives on send.html. -->
+    <div id="next-moves" style="display:none;">
+      <div class="delay" id="delay-line"></div>
+      <div class="cta-row" style="display:flex; gap:12px; flex-wrap:wrap;">
+        <button class="btn btn-redo" id="btn-change-scope" onclick="handleRedo()" style="flex:1; min-width:200px;">↻ Change Scope</button>
+        <a class="btn" id="btn-find-architects" href="#" style="flex:1; min-width:200px; text-align:center; text-decoration:none; background:var(--forest); color:#fff;">See available architects →</a>
+      </div>
+    </div>
+    <div class="cta-row" id="cta-row-locked" style="display:none;">
+      <button class="btn btn-redo" id="btn-change-scope-2" onclick="handleRedo()">↻ Change Scope</button>
+    </div>
+    <div id="scope-lock-note" style="display:none; text-align:center; font-size:13px; color:var(--ink-soft); margin:-8px 0 16px 0; padding:0 16px; line-height:1.5;">An architect has accepted your QPO — scope changes now happen with them during your consultation.</div>
+
+<!-- Interior Design opt-in moved into the QPO body (slim version above) -->
+
+    <!-- Architect section -->
+    <div class="architect-section" id="architect-section">
+      <h2 id="arch-section-title">Ready for a Consultation?</h2>
+      <div class="arch-subtitle" id="arch-section-subtitle">You've defined your project and know your numbers. The architects below have footed the cost of a consultation in the interest of meeting homeowners with qualified projects like yours!</div>
+      <div id="arch-timeline-note" style="display:none;"></div>
+      <div id="architect-list">
+        <div class="no-architects">Finding architects in your area…</div>
+      </div>
+    </div>
+
+
+  </div>
+</div>
+
+<!-- Address Modal (multi-architect) -->
+<div class="modal-overlay" id="address-modal">
+  <div class="modal">
+    <h3>Request Your Free Consultation</h3>
+    <div class="modal-label">Sending to</div>
+    <div id="modal-arch-list" style="margin-bottom: 18px;"></div>
+    <p class="modal-why">Enter your address so your architects can research your property.</p>
+    <div class="modal-label">Your project address</div>
+    <input type="text" id="street-address" placeholder="123 Main Street, Apt 2B" autocomplete="street-address">
+    <input type="text" id="city" placeholder="City (e.g. Montclair)" autocomplete="address-level2">
+
+    <div class="modal-label" style="margin-top:20px;">About the house</div>
+    <p class="modal-why">A few basics so your architect arrives already knowing what they are looking at.</p>
+
+    <div class="hq" id="hq-floors">
+      <div class="hq-q">How many floors?</div>
+      <div class="hq-row">
+        <button type="button" class="hq-opt" data-hq="floors" data-val="1" aria-pressed="false">1</button>
+        <button type="button" class="hq-opt" data-hq="floors" data-val="1.5" aria-pressed="false">1.5</button>
+        <button type="button" class="hq-opt" data-hq="floors" data-val="2" aria-pressed="false">2</button>
+        <button type="button" class="hq-opt" data-hq="floors" data-val="2.5" aria-pressed="false">2.5</button>
+        <button type="button" class="hq-opt" data-hq="floors" data-val="3" aria-pressed="false">3+</button>
+      </div>
+    </div>
+
+    <div class="hq" id="hq-shape">
+      <div class="hq-q">Is it a split-level or bi-level?</div>
+      <div class="hq-row">
+        <button type="button" class="hq-opt" data-hq="shape" data-val="story" aria-pressed="false">Neither</button>
+        <button type="button" class="hq-opt" data-hq="shape" data-val="split" aria-pressed="false">Split-level</button>
+        <button type="button" class="hq-opt" data-hq="shape" data-val="bilevel" aria-pressed="false">Bi-level</button>
+      </div>
+    </div>
+
+    <div class="hq" id="hq-foundation">
+      <div class="hq-q">What is the house sitting on?</div>
+      <div class="hq-row">
+        <button type="button" class="hq-opt" data-hq="foundation" data-val="slab" aria-pressed="false">Slab</button>
+        <button type="button" class="hq-opt" data-hq="foundation" data-val="crawlspace" aria-pressed="false">Crawlspace</button>
+        <button type="button" class="hq-opt" data-hq="foundation" data-val="fullBasement" aria-pressed="false">Basement</button>
+        <button type="button" class="hq-opt" data-hq="foundation" data-val="partialCombo" aria-pressed="false">A combination</button>
+      </div>
+    </div>
+
+    <div class="hq" id="hq-walkout">
+      <div class="hq-q">Is any of the basement a walk-out?</div>
+      <div class="hq-row">
+        <button type="button" class="hq-opt" data-hq="walkout" data-val="no" aria-pressed="true">No</button>
+        <button type="button" class="hq-opt" data-hq="walkout" data-val="yes" aria-pressed="false">Yes</button>
+      </div>
+    </div>
+
+    <div class="hq">
+      <div class="hq-q">Rooms today</div>
+      <div class="hq-nums">
+        <div class="hq-num-wrap">
+          <div class="hq-num-lab">Bedrooms</div>
+          <input type="number" class="hq-num" id="hq-bedrooms" min="0" max="30" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="hq-num-wrap">
+          <div class="hq-num-lab">Full baths</div>
+          <input type="number" class="hq-num" id="hq-fullbaths" min="0" max="30" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="hq-num-wrap">
+          <div class="hq-num-lab">Half baths</div>
+          <input type="number" class="hq-num" id="hq-halfbaths" min="0" max="30" inputmode="numeric" placeholder="0">
+        </div>
+      </div>
+    </div>
+
+    <div class="hq">
+      <div class="hq-q">Listing or public record <span style="font-weight:400; color:var(--ink-soft);">(optional)</span></div>
+      <input type="url" class="hq-link" id="hq-listing" placeholder="Zillow, Redfin, Realtor.com, or your county assessor">
+      <p class="hq-hint">A link saves the architect a search. Nothing is pulled from the page &mdash; they open it themselves.</p>
+    </div>
+
+    <p class="modal-note">Your consultation is held online. Have a survey, existing drawings, or photos?
+      You will be able to add them in myScopify any time before your consultation.</p>
+    <div class="modal-buttons">
+      <button class="btn" onclick="closeAddressModal()" style="flex:1; background:#f0f0f0; color:#333; font-size:15px; padding:12px 16px;">Cancel</button>
+      <button class="btn btn-send-all" id="btn-confirm-send" onclick="confirmSendAll()" style="flex:1; font-size:15px; padding:12px 16px;">Send QPO</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hire Modal -->
+<div class="modal-overlay" id="hire-modal">
+  <div class="modal">
+    <h3>You hired <span id="hire-modal-name" class="modal-architect-name"></span></h3>
+    <p>Quick question — what made you pick them? Your answers help the next homeowner decide.</p>
+    <div class="hire-error" id="hire-error">Please select at least one reason.</div>
+    <div class="hire-reasons" id="hire-reasons-list">
+      <label><input type="checkbox" value="responsive"> Was responsive</label>
+      <label><input type="checkbox" value="understood-needs"> Understood my needs</label>
+      <label><input type="checkbox" value="confidence"> Gave me confidence</label>
+      <label><input type="checkbox" value="clear-communication"> Clear communication</label>
+      <label><input type="checkbox" value="portfolio-match"> Portfolio/style match</label>
+      <label><input type="checkbox" value="fair-pricing"> Fair pricing</label>
+      <label><input type="checkbox" value="personality-fit"> Personality fit</label>
+    </div>
+    <textarea class="hire-notes" id="hire-notes" placeholder="Anything else you'd like to add? (optional)"></textarea>
+    <div class="modal-buttons" style="margin-top: 14px;">
+      <button class="btn" onclick="closeHireModal()" style="flex:1; background:#f0f0f0; color:#333; font-size:15px; padding:12px 16px;">Cancel</button>
+      <button class="btn" id="btn-confirm-hire" onclick="confirmHire()" style="flex:1; background:var(--forest); color:#fff; font-size:15px; padding:12px 16px; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="/stage-config.js?v=2026-09-17a"></script>
+<script src="/homeowner-session.js"></script>
+<script src="/myscopify-shell.js"></script>
+<script src="/light-modal.js?v=2026-11-03"></script>
+<script>
+  const API_BASE = 'https://pre-alpha-scopify-backend.netlify.app/.netlify/functions';
+
+  let currentDealId = null;
+  // A dealId that arrived in the URL before sign-in (an email link, or the
+  // redirect from Generate). Honoured once the credential checks out.
+  let pendingDealId = null;
+  let savedAddress = '';
+  let savedCity = '';
+  let generationCount = 1;
+  let versionSent = null;
+  // Low end as rendered on THIS page (directCostsTotal from the line items),
+  // for About waiting. The deal's qpo_low_end_cost is not read here.
+  let pageLowEnd = 0;
+  let qpoLocked = false;
+  // When this outline was last priced (qpo_form_data.generatedAt), for the
+  // 90-day re-price rule on re-sending (31 Oct 2026). null on v1 records,
+  // which are never held back.
+  let outlinePricedAt = null;
+  const REPRICE_AFTER_DAYS = 90;   // send-qpo.js enforces the same number
+  function outlineIsStale() {
+    return outlinePricedAt !== null && (Date.now() - outlinePricedAt) / 86400000 > REPRICE_AFTER_DAYS;
+  }
+  function pricedLabel() {
+    return outlinePricedAt === null ? '' :
+      new Date(outlinePricedAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  }
+  let activeConsultations = [];
+  let matchedArchitects = [];
+  let rankedArchitects = [];     // { id, name, rank }
+  let termsAcknowledgedAt = null;
+  let allResolved = false;
+
+  const fmt = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+  const TIMELINE_STEPS = [
+    { key: 'sent',       label: 'Request sent' },
+    { key: 'reviewing',  label: 'Architect reviewing your request' },
+    { key: 'accepted',   label: 'Consultation accepted' },
+    { key: 'confirmed',  label: 'Consultation confirmed' },
+    { key: 'underway',   label: 'Consultations underway' },
+    { key: 'completed',  label: 'Consultation process completed' },
+  ];
+
+  const STATUS_TO_STEP = {
+    'consultation-requested': 1,
+    'purchased':              2,
+    'scheduling':             2,
+    'confirmed':              3,
+    // 'underway' (step 4) is derived at render time from consultationStage
+    'completed':              5,
+    'converted':              5,
+  };
+
+  // Stages beyond 'Scheduled' mean the consultation process is underway
+  // (values match HubSpot internal names for qpo_consultation_stage)
+  const UNDERWAY_STAGES = new Set([
+    'Held First', 'Revising QPO', 'Held Second', 'Held Third',
+    'Preparing Contract', 'Held Final',
+  ]);
+
+  // ── Init ─────────────────────────────────────────────
+  (async function init() {
+    const params = new URLSearchParams(window.location.search);
+    pendingDealId = params.get('dealId');
+
+    // Sept 2026: this page used to load any ?dealId= with no credential at
+    // all, and only asked for one when the URL was bare. Now it reads the
+    // shared session first (same as contract.html) and gates every load
+    // behind it. An email link prompts once, then rides the session for
+    // seven days.
+    const s = ScopifySession.read();
+    if (!s) { showLogin(); return; }
+
+    const data = await loginWith(s.email, s.last4, true);
+    if (!data) { showLogin(); return; }
+    await routeDeals(data);
+  })();
+
+  // One door. A homeowner without a session doesn't sign in here — they
+  // go to myScopify, which signs them in and sends them straight back to
+  // this URL (dealId and all). The login markup below stays in the file
+  // for one release in case the redirect misbehaves; delete it after.
+  function showLogin() {
+    var next = location.pathname + location.search;
+    location.replace('/myscopify?next=' + encodeURIComponent(next));
+  }
+
+  // Validates a credential against HubSpot and returns the login payload,
+  // or null. `stored` = the credential came from the session rather than
+  // the form: a failure there clears the session so a stale pair is not
+  // replayed on every page load.
+  async function loginWith(email, last4, stored) {
+    // HubSpot's search index lags a few seconds behind a create. A session
+    // written moments ago by the calculator (the Generate redirect) can
+    // arrive here before the contact is findable. Same allowance myScopify
+    // makes: retry with backoff while the session is FRESH, then give up.
+    const INDEX_RETRIES = 4;
+    const FRESH_MS = 2 * 60 * 1000;
+    const s = stored ? ScopifySession.read() : null;
+    const fresh = !!(s && s.at && (Date.now() - Number(s.at)) < FRESH_MS);
+    const loadingEl = document.getElementById('loading');
+
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const res = await fetch(`${API_BASE}/homeowner-login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, phoneLast4: last4 })
+        });
+        const data = await res.json();
+        if (data && data.success) return data;
+      } catch (err) {
+        console.error(err);
+      }
+      if (stored && fresh && attempt < INDEX_RETRIES) {
+        if (loadingEl) loadingEl.textContent = 'Finding your project…';
+        await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));
+        continue;
+      }
+      if (stored) ScopifySession.clear();
+      return null;
+    }
+  }
+
+  // Decides which deal to show once the credential is good.
+  //   1. A pending URL dealId wins, even if homeowner-login's index hasn't
+  //      caught up to it yet (the Generate redirect lands here seconds after
+  //      the deal is created). The credential was just validated, so this is
+  //      a lag allowance, not an open door.
+  //   2. One deal on the account → show it.
+  //   3. Several → picker.
+  async function routeDeals(data) {
+    const deals = data.deals || [];
+    const hide = id => { document.getElementById(id).style.display = 'none'; };
+
+    if (pendingDealId) {
+      currentDealId = pendingDealId;
+      pendingDealId = null;
+      hide('login-screen'); hide('deal-picker');
+      document.getElementById('loading').style.display = 'block';
+      history.replaceState(null, '', `?dealId=${currentDealId}`);
+      ScopifySession.startIdleWatch({ held: idleHeld });
+      await loadQPO(currentDealId);
+      return;
+    }
+
+    if (deals.length === 0) {
+      showLogin();
+      showLoginError(data.message || 'No Project Outlines found for this account.');
+      return;
+    }
+
+    if (deals.length === 1) {
+      currentDealId = deals[0].dealId;
+      hide('login-screen');
+      document.getElementById('loading').style.display = 'block';
+      history.replaceState(null, '', `?dealId=${currentDealId}`);
+      ScopifySession.startIdleWatch({ held: idleHeld });
+      await loadQPO(currentDealId);
+      return;
+    }
+
+    hide('login-screen'); hide('loading');
+    ScopifySession.startIdleWatch({ held: idleHeld });
+    showDealPicker(data.firstName, deals);
+  }
+
+  // Don't time out a homeowner mid-address or mid-booking.
+  function idleHeld() {
+    const m = document.querySelector('.modal-overlay.active');
+    return !!m;
+  }
+
+  // ── Login handler ───────────────────────────────────
+  async function handleLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const phone4 = document.getElementById('login-phone4').value.trim();
+    const errEl = document.getElementById('login-error');
+    const btn = document.getElementById('btn-login');
+
+    errEl.style.display = 'none';
+
+    if (!email) { showLoginError('Please enter your email address.'); return; }
+    if (!phone4 || !/^\d{4}$/.test(phone4)) { showLoginError('Please enter the last 4 digits of your phone number.'); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'Signing in…';
+
+    const data = await loginWith(email, phone4, false);
+    if (!data) {
+      showLoginError('Unable to sign in. Please check your email and phone digits.');
+      btn.disabled = false;
+      btn.textContent = 'View My Project Outline';
+      return;
+    }
+
+    ScopifySession.save(email, phone4);
+    btn.disabled = false;
+    btn.textContent = 'View My Project Outline';
+    await routeDeals(data);
+  }
+
+  function showLoginError(msg) {
+    const el = document.getElementById('login-error');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  // ── Deal picker ─────────────────────────────────────
+  function showDealPicker(firstName, deals) {
+    const picker = document.getElementById('deal-picker');
+    const greeting = document.getElementById('pick-greeting');
+    const list = document.getElementById('deal-list');
+
+    greeting.textContent = firstName
+      ? `Welcome back, ${firstName}. Select a project to view.`
+      : 'Select a project to view.';
+
+    list.innerHTML = deals.map(d => {
+      const date = d.createdAt
+        ? new Date(d.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        : '';
+      const genLabel = parseInt(d.generationCount) > 1 ? ` • v${d.generationCount}` : '';
+      return `
+        <div class="deal-card" onclick="selectDeal('${d.dealId}')">
+          <div class="deal-info">
+            <div style="font-size:15px; font-weight:600; color:#1a1a1a;">ZIP ${d.zip}${genLabel}</div>
+            <div class="deal-date">${date}</div>
+          </div>
+          <div class="deal-cost">${fmt(d.totalCost)}</div>
+          <div class="deal-arrow">›</div>
+        </div>`;
+    }).join('');
+
+    picker.style.display = 'block';
+  }
+
+  async function selectDeal(dealId) {
+    currentDealId = dealId;
+    document.getElementById('deal-picker').style.display = 'none';
+    document.getElementById('loading').style.display = 'block';
+    history.replaceState(null, '', `?dealId=${currentDealId}`);
+    await loadQPO(dealId);
+  }
+
+  // ── Load QPO ────────────────────────────────────────
+  async function loadQPO(dealId) {
+    try {
+      const res = await fetch(`${API_BASE}/get-qpo?dealId=${dealId}`);
+      const data = await res.json();
+
+      if (!data.success) {
+        showError(data.error === 'QPO not found'
+          ? 'This QPO was not found. It may have been removed or the link is incorrect.'
+          : 'Something went wrong loading your QPO. Please try again.');
+        return;
+      }
+
+      const p = data.properties;
+      qpoLocked = !!data.locked;
+      generationCount = parseInt(p.qpo_generation_count) || 1;
+      versionSent = p.qpo_version_sent ? parseInt(p.qpo_version_sent) : null;
+      savedAddress = p.qpo_homeowner_address || '';
+      savedCity = p.homeowner_city || '';
+
+      renderQPO(p);
+      applyScopeLock();
+      renderNextMoves(p);
+
+      // Load consultation status
+      const zip = p.qpo_homeowner_zip || '';
+      let consultations = [];
+
+      try {
+        const statusRes = await fetch(`${API_BASE}/get-consultation-status?dealId=${dealId}`);
+        const statusData = await statusRes.json();
+        if (statusData.success) {
+          consultations = statusData.consultations || [];
+          allResolved = statusData.allResolved || false;
+        }
+      } catch (e) {
+        console.error('Consultation status fetch error:', e);
+      }
+
+      // Arrived straight from send.html: HubSpot's index may not return the
+      // new consultation(s) yet. Draw them from the handoff and keep checking.
+      const justSent = mergeJustSent(dealId, consultations);
+      consultations = justSent.list;
+
+      activeConsultations = consultations;
+
+      // Load matched architects
+      let architects = [];
+      if (zip) {
+        try {
+         const email = encodeURIComponent(p.qpo_homeowner_email || '');
+          const archRes = await fetch(`${API_BASE}/match-architects?zip=${zip}&email=${email}`);
+          const archData = await archRes.json();
+          if (archData.success && archData.architects) {
+            architects = archData.architects;
+          }
+        } catch (e) {
+          console.error('Architect match error:', e);
+        }
+      }
+
+      matchedArchitects = architects;
+      renderArchitectSection(consultations, architects);
+      if (justSent.missing) startJustSentPoll(dealId);
+      askPendingLights(consultations);
+
+    } catch (err) {
+      console.error(err);
+      showError('Unable to load your QPO. Please check your connection and try again.');
+    }
+  }
+
+  // ── Just-sent bridge (30 Oct 2026) ─────────────────────
+  // ── "How did your consultation go?" (3 Nov 2026) ──────────
+  // room.html asks on the way out of the call. This catches everyone it
+  // missed: a closed tab, a dropped connection, the reminder email.
+  // get-consultation-status sets needsLight only for a consultation that
+  // was held, falls under the lights, and has no answer yet. One modal
+  // at a time; several architects are asked in turn. Asked once per
+  // page load — "answer later" means later, not on the next render.
+  let lightsAsked = false;
+  function askPendingLights(consultations) {
+    if (lightsAsked || !window.ScopifyLight) return;
+    const queue = (consultations || []).filter(c => c.needsLight && c.roomUrl);
+    if (!queue.length) return;
+    lightsAsked = true;
+    const next = () => {
+      const c = queue.shift();
+      if (!c) return;
+      const keys = window.ScopifyLight.keysFromRoomUrl(c.roomUrl);
+      window.ScopifyLight.open({
+        apiBase: API_BASE, k: keys.k, p: keys.p,
+        onDone: (light) => { if (light) next(); },
+      });
+    };
+    next();
+  }
+
+  // send.html writes the consultations it just created to sessionStorage.
+  // HubSpot's search index lags writes, so get-consultation-status can
+  // return nothing for a few minutes after a send — and this page would
+  // show the pre-send view as though nothing went out. Until the index
+  // catches up, the handoff fills in the missing cards; a background
+  // check swaps in the real data and clears the handoff.
+  const JUST_SENT_KEY = 'scopifyJustSent';
+  const JUST_SENT_TTL_MS = 15 * 60 * 1000;
+  const JUST_SENT_POLL_MS = 4000;
+  const JUST_SENT_MAX_TRIES = 45;   // ~3 minutes
+  let justSentTimer = null;
+
+  function readJustSent(dealId) {
+    try {
+      const j = JSON.parse(sessionStorage.getItem(JUST_SENT_KEY) || 'null');
+      if (!j || String(j.dealId) !== String(dealId)) return null;
+      if (Date.now() - Number(j.at || 0) > JUST_SENT_TTL_MS) {
+        sessionStorage.removeItem(JUST_SENT_KEY);
+        return null;
+      }
+      return j;
+    } catch (e) { return null; }
+  }
+
+  function mergeJustSent(dealId, consultations) {
+    const j = readJustSent(dealId);
+    if (!j) return { list: consultations, missing: 0 };
+    const have = new Set(consultations.map(c => String(c.architectDealId || '')));
+    const extra = (j.consultations || []).filter(c => !have.has(String(c.architectDealId || '')));
+    if (!extra.length) {
+      try { sessionStorage.removeItem(JUST_SENT_KEY); } catch (e) {}
+      return { list: consultations, missing: 0 };
+    }
+    return { list: consultations.concat(extra), missing: extra.length };
+  }
+
+  function startJustSentPoll(dealId) {
+    clearTimeout(justSentTimer);
+    let tries = 0;
+    const tick = async () => {
+      if (String(currentDealId) !== String(dealId)) return;
+      tries++;
+      try {
+        const r = await fetch(`${API_BASE}/get-consultation-status?dealId=${encodeURIComponent(dealId)}`);
+        const d = await r.json();
+        if (d.success) {
+          const merged = mergeJustSent(dealId, d.consultations || []);
+          if (!merged.missing) {
+            allResolved = d.allResolved || false;
+            activeConsultations = merged.list;
+            renderArchitectSection(merged.list, matchedArchitects);
+            return;
+          }
+        }
+      } catch (e) { console.error('just-sent poll', e); }
+      if (tries < JUST_SENT_MAX_TRIES) justSentTimer = setTimeout(tick, JUST_SENT_POLL_MS);
+    };
+    justSentTimer = setTimeout(tick, JUST_SENT_POLL_MS);
+  }
+
+  // ── White Label (30 Oct 2026) ─────────────────────────
+  // An outline that belongs to one architect (started on their own site)
+  // has nobody to "see". match-architects, asked WITH the deal id, says
+  // so; the button then names the architect. It still leads to send.html,
+  // which carries the deadlines and the address step. Any failure leaves
+  // the button as it was — send.html enforces the same rule either way.
+  async function hostLabelForSend(p) {
+    const btn = document.getElementById('btn-find-architects');
+    if (!btn || !p || !p.qpo_homeowner_zip) return;
+    try {
+      const email = encodeURIComponent(p.qpo_homeowner_email || '');
+      const r = await fetch(`${API_BASE}/match-architects?zip=${encodeURIComponent(p.qpo_homeowner_zip)}` +
+        `&email=${email}&dealId=${encodeURIComponent(currentDealId)}`);
+      const d = await r.json();
+      if (d && d.success && d.matchType === 'host' && d.host && d.host.firm) {
+        btn.textContent = 'Send to ' + d.host.firm + ' \u2192';
+      }
+    } catch (e) { /* keep the default label */ }
+  }
+
+  // ── Pre-send moves ────────────────────────────────────
+  // 6% per 12 months, stated as 0.5%/month, six months out. Only surface
+  // for About waiting since 16 Sep 2026 (send.html's copy was removed).
+  const DELAY_RATE_MONTHLY = 0.005;
+  const DELAY_HORIZON_MONTHS = 6;
+  function fmt10(n) { return '$' + (Math.round(Number(n) / 10) * 10).toLocaleString('en-US'); }
+
+
+  function renderNextMoves(p) {
+    document.getElementById('btn-find-architects').href =
+      '/send.html?dealId=' + encodeURIComponent(currentDealId);
+    hostLabelForSend(p);
+    const low = pageLowEnd, high = Number(p.qpo_total_cost || 0);
+    if (!low && !high) return;
+    // (1 + 0.5%)^6 ≈ 1.03. Stated to the homeowner as 0.5% a month.
+    const f = Math.pow(1 + DELAY_RATE_MONTHLY, DELAY_HORIZON_MONTHS);
+    const now = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    const arrow = `<svg class="delay-arrow" viewBox="0 0 44 14" aria-hidden="true"><path d="M1 7h38M32 1.5 39.5 7 32 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const row = (label, v) => v
+      ? `<div class="delay-row"><div class="delay-rk">${label}</div><div class="delay-v">${fmt10(v)}</div>${arrow}<div class="delay-v">${fmt10(v * f)}</div></div>`
+      : '';
+    document.getElementById('delay-line').innerHTML =
+      `<div class="delay-label">About waiting</div>
+       <div class="delay-grid">
+         <div class="delay-row delay-head"><div></div><div class="delay-k">Priced ${esc(now)}</div><div></div><div class="delay-k">In six months</div></div>
+         ${row('Low End', low)}
+         ${row('High End', high)}
+       </div>
+       <div class="delay-note">Costs rise about 0.5% a month. Deciding promptly saves you money.</div>`;
+  }
+
+  function showError(msg) {
+    document.getElementById('loading').style.display = 'none';
+    const el = document.getElementById('error');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  // ── Render QPO content ───────────────────────────────
+  function renderQPO(p) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('qpo-content').style.display = 'block';
+
+    document.getElementById('hw-name').textContent = p.qpo_homeowner_name || '';
+    document.getElementById('hw-name2').textContent = p.qpo_homeowner_name || '';
+    document.getElementById('hw-zip').textContent = p.qpo_homeowner_zip || '';
+    homeownerZip = p.qpo_homeowner_zip || '';
+    document.getElementById('qpo-goals').textContent = p.qpo_project_goals || 'No project goals specified';
+    document.getElementById('qpo-total').textContent = fmt(p.qpo_total_cost || 0);
+
+    const genCount = parseInt(p.qpo_generation_count) || 1;
+   document.getElementById('gen-badge').textContent = genCount > 1
+  ? `Version ${genCount} • Generated ${genCount} time${genCount > 1 ? 's' : ''}` : '';
+
+// Reflect saved ID-requested choice (null/undefined defaults to checked)
+
+
+    let lineItems = {};
+    try { lineItems = JSON.parse(p.qpo_line_items || '{}'); } catch (e) {}
+    // form_data carries finish and extent, which line items do not. Passed
+    // in so a room that ISN'T the baseline can say so — see specLine.
+    let formData = {};
+    try { formData = JSON.parse(p.qpo_form_data || '{}'); } catch (e) {}
+    const pricedMs = Date.parse(formData && formData.generatedAt);
+    outlinePricedAt = Number.isFinite(pricedMs) ? pricedMs : null;
+    renderLineItems(lineItems, formData);
+  }
+
+  function renderLineItems(items, formData) {
+    const container = document.getElementById('line-items');
+    buildSpecIndex(formData);
+    let html = '';
+    // v1 only. Those records carried no per-room finish or extent, so a
+    // blanket baseline was the only way to describe them. A v2 record
+    // states both on every room, and the note's other two claims —
+    // "custom built-ins where they apply" and "average-sized" — describe
+    // a built-ins toggle and a size multiplier that no longer exist.
+    const renoNote = IS_V2 ? '' : '<span class="band-note">Unless noted, every renovation here is a full gut at the room\'s existing footprint, good-grade finishes, and custom built-ins where they apply.</span>';
+    const addNote = IS_V2 ? '' : '<span class="band-note">Unless noted, every addition here is average-sized with good-grade finishes and custom built-ins where they apply.</span>';
+    // Split upgrades: those tagged to a room on this QPO nest under it;
+    // the rest (house-scoped, or a room that was since removed) stay here.
+    var roomUids = {};
+    (items.renovations || []).concat(items.additions || []).forEach(function (r) { if (r.uid) roomUids[r.uid] = 1; });
+    UPS_BY_ROOM = {};
+    var houseUps = [];
+    (items.upgrades || []).forEach(function (u) {
+      if (u.spaceUid && roomUids[u.spaceUid]) (UPS_BY_ROOM[u.spaceUid] = UPS_BY_ROOM[u.spaceUid] || []).push(u);
+      else houseUps.push(u);
+    });
+    html += buildFloorSections('Renovations', 'renovations', items.renovations, renoNote);
+    html += buildFloorSections('Additions', 'additions', items.additions, addNote);
+    html += buildFlatSection('General Upgrades', 'upgrades', houseUps);
+
+    // Architect-fee disclaimer — used in both new-schema and legacy
+    // branches below. Reads as a note attached to the construction
+    // total(s) right above it.
+    const archFeeDisclaimer = `<div style="text-align: center; font-size: 13px; color: var(--ink-soft); font-style: italic; margin: -8px 0 16px 0; padding: 0 16px; line-height: 1.5;">This is your construction cost only. An architect's design fee is separate,<br>and is reviewed with you at the consultation.</div>`;
+
+    if (items.premiumAddOnsTotal && items.premiumAddOnsTotal > 0) {
+      const directCostsTotal =
+        (items.renovations || []).reduce((s, i) => s + i.value, 0) +
+        (items.additions   || []).reduce((s, i) => s + i.value, 0) +
+        (items.upgrades    || []).reduce((s, i) => s + i.value, 0);
+      pageLowEnd = directCostsTotal;
+
+      html += `<div class="total-card low-end">
+        <div class="total-label">Total Construction Cost — low end</div>
+        <div class="total-value">${fmt(directCostsTotal)}</div>
+      </div>`;
+
+      html += archFeeDisclaimer;
+
+      // Rebase from directCostsTotal (low end) to bareCost so the four
+      // line items sum exactly to items.premiumAddOnsTotal (= 17.5% of
+      // bare per the engine's corrected formula).
+      const bareCost = directCostsTotal * 0.80;
+      const demoCost = Math.round(bareCost * 0.045);
+      const propProt = Math.round(bareCost * 0.045);
+      const pmCost   = Math.round(bareCost * 0.07);
+      const insFuel  = Math.round(bareCost * 0.015);
+      html += `<div class="section">
+        <div class="section-header premium-addons">Premium Contractor Add-Ons</div>
+        <div class="section-subtitle">Larger contracting operations itemize these services. Smaller ones bundle them into base pricing. We include them below so you can see the full range of contractor pricing available to you.</div>
+        <div class="line-item"><span class="label">Demolition, Dumpsters, Crew Restroom (4.5%)</span><span class="value">${fmt(demoCost)}</span></div>
+        <div class="line-item"><span class="label">Property Protection (4.5%)</span><span class="value">${fmt(propProt)}</span></div>
+        <div class="line-item"><span class="label">Dedicated Project Manager (7%)</span><span class="value">${fmt(pmCost)}</span></div>
+        <div class="line-item"><span class="label">Insurance / Fuel (1.5%)</span><span class="value">${fmt(insFuel)}</span></div>
+        <div class="line-item section-subtotal"><span class="label">Total Premium Add-Ons (17.5%)</span><span class="value">${fmt(items.premiumAddOnsTotal)}</span></div>
+      </div>`;
+    } else if (items.demolition && items.demolition > 0) {
+      html += `<div class="section"><div class="section-header demolition">Demolition (4.5%)</div>
+        <div class="line-item"><span class="label">Demolition allowance</span><span class="value">${fmt(items.demolition)}</span></div></div>`;
+      html += archFeeDisclaimer;
+    }
+    container.innerHTML = html;
+  }
+
+// Ground up. v1 wrote lowercase keys ('first'), v2 writes the floor enum
+// ('1st') — normFloor folds both onto the v2 spelling so one record type
+// doesn't fall through to the unknown-floor branch and render a card
+// headed "1st Renovations".
+const FLOOR_ORDER = ['Basement', '1st', '2nd', '3rd/attic', 'Roof', 'Detached structure', 'Multiple'];
+  var FLOOR_ALIAS = {
+    basement: 'Basement', first: '1st', second: '2nd', attic: '3rd/attic',
+    Basement: 'Basement', '1st': '1st', '2nd': '2nd', '3rd/attic': '3rd/attic',
+  };
+  function normFloor(v) {
+    return FLOOR_ALIAS[String(v || '').trim()] || String(v || '').trim() || '1st';
+  }
+  function floorCardTitle(floorKey, typeWord) {
+    var labels = {
+      'Basement': 'Basement', '1st': 'First Floor',
+      '2nd': 'Second Floor', '3rd/attic': 'Third Floor / Attic',
+      'Roof': 'Roof', 'Detached structure': 'Detached Structure',
+      'Multiple': 'Multiple Floors',
+    };
+    return (labels[floorKey] || 'First Floor') + ' ' + typeWord;
+  }
+
+  // ── Spec index (v2) ──────────────────────────────────────────
+  // Line items carry the room's CONTENTS in `details`; they do not carry
+  // finish or extent. Those live in form_data, so the two are joined on
+  // uid — the same join contract-render.js v2 uses. Without this, a den
+  // being refinished would sit silently under a band note promising a
+  // full gut at good-grade finishes.
+  var SPEC_BY_UID = {};
+  var FY_BY_UID = {};
+  var IS_V2 = false;
+  function buildSpecIndex(fd) {
+    SPEC_BY_UID = {};
+    FY_BY_UID = {};
+    IS_V2 = !!(fd && Number(fd.schemaVersion) === 2 && Array.isArray(fd.spaces));
+    if (!IS_V2) return;
+    // Corner lot (14 Oct 2026). Only an addition on a corner lot can carry it.
+    if (fd.cornerLot === true) {
+      fd.spaces.forEach(function (s) {
+        if (s && s.uid && s.mode === 'addition' && s.frontYard === true) FY_BY_UID[s.uid] = 1;
+      });
+    }
+    var RELOC = {
+      'into-addition': 'Moving into an addition',
+      'partly-into-addition': 'Partly expanding into an addition',
+    };
+    fd.spaces.forEach(function (s) {
+      if (!s || !s.uid) return;
+      // Stated for EVERY room, not only where it departs from a default.
+      // The draft contract already gives the homeowner Finish and Extent
+      // as columns on every line; saying it here too means the QPO and the
+      // contract describe the same room the same way, and no blanket
+      // "unless noted" caveat has to be trusted.
+      var out = [];
+      if (s.finish) out.push(s.finish + ' finishes');
+      if (s.mode !== 'addition' && s.intensity) out.push(s.intensity);
+      if (RELOC[s.relocation]) out.push(RELOC[s.relocation]);
+      if (out.length) SPEC_BY_UID[s.uid] = out;
+    });
+  }
+
+  // Two lines, doing two jobs: how the room is being done, then what it
+  // holds. v1 records have no uid, so they render exactly as before —
+  // one line of deviations out of `details`.
+  function specLine(i) {
+    var html = '';
+    var spec = (i.uid && SPEC_BY_UID[i.uid]) || null;
+    var d = (i.details || []).filter(function (t) { return t.indexOf('Floor:') !== 0; });
+
+    if (spec) html += '<span class="item-spec">' + spec.join(' &middot; ') + '</span>';
+    if (i.uid && FY_BY_UID[i.uid]) html += '<span class="fy-tag">Extends into a front yard</span>';
+    if (d.length) {
+      html += '<span class="' + (spec ? 'item-contents' : 'item-spec') + '">' +
+              d.join(' &middot; ') + '</span>';
+    }
+    return html;
+  }
+
+  var UPS_BY_ROOM = {};
+  function itemRow(i) {
+    // The room's note (28 Oct 2026): the homeowner's "Where is it?" from the
+    // calculator, or an architect's note from a revision. Same field.
+    var note = i.note ? '<span class="item-contents" style="font-style:italic">' + esc(i.note) + '</span>' : '';
+    var html = '<div class="line-item"><span class="label">' + i.label + note + specLine(i) + '</span><span class="value">' + fmt(i.value) + '</span></div>';
+    (i.uid && UPS_BY_ROOM[i.uid] || []).forEach(function (u) {
+      html += '<div class="line-item nested"><span class="label">' + u.label + '</span><span class="value">' + fmt(u.value) + '</span></div>';
+    });
+    return html;
+  }
+
+  // Flat card (Upgrades — no floor, spec, or baseline note).
+  function buildFlatSection(title, cssClass, items) {
+    if (!items || items.length === 0) {
+      return '<div class="section"><div class="section-header ' + cssClass + '">' + title + '</div><div class="empty-section">None specified</div></div>';
+    }
+    return '<div class="section"><div class="section-header ' + cssClass + '">' + title + '</div>' + items.map(itemRow).join('') + '</div>';
+  }
+
+  // Floor-split cards (Renovations / Additions): one card per occupied
+  // floor, top-down. The baseline note sits inside each colored header
+  // band, under the title, and shows even when the section is empty.
+  function buildFloorSections(typeWord, cssClass, items, noteHtml) {
+    var note = noteHtml || '';
+    if (!items || items.length === 0) {
+      return '<div class="section"><div class="section-header ' + cssClass + '">' + typeWord + note + '</div><div class="empty-section">None specified</div></div>';
+    }
+    var byFloor = {};
+    items.forEach(function (i) {
+      var f = normFloor(i.floorLevel);
+      (byFloor[f] = byFloor[f] || []).push(i);
+    });
+    var html = '';
+    FLOOR_ORDER.forEach(function (f) {
+      if (!byFloor[f]) return;
+      html += '<div class="section"><div class="section-header ' + cssClass + '">' + floorCardTitle(f, typeWord) + note + '</div>' + byFloor[f].map(itemRow).join('') + '</div>';
+    });
+    Object.keys(byFloor).forEach(function (f) {
+      if (FLOOR_ORDER.indexOf(f) !== -1) return;
+      html += '<div class="section"><div class="section-header ' + cssClass + '">' + f + ' ' + typeWord + note + '</div>' + byFloor[f].map(itemRow).join('') + '</div>';
+    });
+    return html;
+  }
+
+  // ── Architect section ─────────────────────────────────
+  function renderArchitectSection(consultations, architects) {
+    const container = document.getElementById('architect-list');
+    // Arrived from a closed consultation — contract.html's archived card or
+    // myScopify's dead-end prompt both append returning=1. Without it this
+    // page greets someone whose architect went quiet for five days with
+    // "Ready for a Consultation?", which is the same sentence a first-time
+    // visitor sees and reads as though nothing happened.
+    const isReturning = new URLSearchParams(location.search).get('returning') === '1';
+    const titleEl = document.getElementById('arch-section-title');
+    const subtitleEl = document.getElementById('arch-section-subtitle');
+    const noteEl = document.getElementById('arch-timeline-note');
+    noteEl.style.display = 'none';
+
+    // Keyed on architectId, not on the address. match-architects.js and
+    // get-consultation-status.js both stopped shipping architect emails to
+    // this page on 1 Sep 2026 — it never rendered them, it only used them to
+    // tell a card apart from an existing consultation, and an id does that
+    // without putting the whole local panel's contact list in the browser.
+    const sentIds = new Set(consultations.map(c => String(c.architectId || '')).filter(Boolean));
+    const isRevised = versionSent !== null && generationCount > versionSent;
+
+    // Closed before any consultation (31 Oct 2026): the scheduling window
+    // lapsed, or the homeowner chose "Not right now" (3 Oct 2026). Kept out
+    // of activeCons so no picker or timeline renders for it. Either way the
+    // request is over and the outline is not: the homeowner can send it
+    // again, to the same architect or someone new.
+    const isClosed = c => !!(c.closed || c.notNowAt);
+    const closedCons = consultations.filter(isClosed);
+    const activeCons = consultations.filter(c => c.status !== 'declined' && !isClosed(c));
+    const declinedCons = consultations.filter(c => c.status === 'declined');
+
+    // Cards are built as a string then injected, so slot fetches can't
+    // start until the containers exist. Queue the ids, fire after paint.
+    const pendingSlotLoads = [];
+
+    // Available unless a LIVE request with them exists. After a return
+    // there can be two consultations for one architect — the closed one
+    // and the new one — so every match is checked, not just the first.
+    const availableArchitects = architects.filter(a => {
+      const id = String(a.id || '');
+      return !consultations.some(c =>
+        String(c.architectId || '') === id && c.status !== 'declined' && !isClosed(c));
+    });
+
+    let html = '';
+
+// ── STATE: Active consultations ─────────────────────
+    if (activeCons.length > 0) {
+      const acceptedCons = activeCons.filter(c => ['purchased', 'scheduling', 'confirmed', 'completed', 'converted'].includes(c.status));
+
+      if (acceptedCons.length > 0) {
+        // Only offer scheduling to consultations not yet scheduled. Once
+        // confirmed/completed/converted, the timeline below shows the booked
+        // state — re-offering "Schedule Consultation" invites a duplicate booking.
+        // Booking is in-platform now. A card renders for every accepted
+        // consultation that isn't yet booked; slots load per-card after
+        // paint, because availability is live and must never come from
+        // a cached render.
+        const needsScheduling = acceptedCons.filter(c => c.status === 'purchased' || c.status === 'scheduling');
+        needsScheduling.forEach(c => {
+          html += `<div class="schedule-card" id="sched-${esc(c.architectDealId)}">
+            <h4>${esc(c.architectFirm || c.architectName)}</h4>
+            ${c.architectFirm ? `<div class="arch-name">${esc(c.architectName)}</div>` : ''}
+            <div id="slots-${esc(c.architectDealId)}"><div class="slot-msg">Loading available times…</div></div>
+          </div>`;
+          pendingSlotLoads.push(c.architectDealId);
+        });
+
+        // Already booked — show the confirmed time, plus the single
+        // change lever if they haven't used it. Reschedule is ATOMIC:
+        // the picker reopens in place and the existing booking stands
+        // until they choose something else.
+        acceptedCons.filter(c => c.slotStartAt).forEach(c => {
+          html += `<div class="schedule-card" id="sched-${esc(c.architectDealId)}">
+            <h4>${esc(c.architectFirm || c.architectName)}</h4>
+            ${c.architectFirm ? `<div class="arch-name">${esc(c.architectName)}</div>` : ''}
+            <div id="slots-${esc(c.architectDealId)}">${bookedCardHtml(
+              c.architectDealId, c.slotStartAt, c.slotDateLabel, c.slotTimeLabel,
+              c.slotTimeZone, c.rescheduleCount, 24, c.slotEndAt, c.roomUrl,
+              c.holdStatus
+            )}</div>
+          </div>`;
+        });
+      }
+
+    
+    // ── Pending / revised messaging ────────────────────
+      if (qpoLocked) {
+        // Accepted → scope frozen. No version banner, no resend: the version
+        // story is moot and only confuses. The architect refines scope live.
+        titleEl.textContent = 'Consultations';
+        subtitleEl.textContent = 'An architect has accepted your QPO. Your consultation details are below.';
+      } else if (isRevised) {
+        titleEl.textContent = 'Consultations';
+        subtitleEl.textContent = 'You\'ve updated your project scope. Send the revised QPO to your architects.';
+        html += `<div class="revised-banner">
+          <strong>Your scope has been updated to Version ${generationCount}</strong>
+          Your architects are still reviewing Version ${versionSent}. Send the updated QPO so they have your latest numbers.
+          <br><button class="btn-revise" onclick="sendRevisedQPO()">Send Revised QPO to All Architects</button>
+        </div>`;
+      } else {
+        titleEl.textContent = 'Consultations';
+        const totalSent = consultations.length;
+        subtitleEl.textContent = `Your QPO has been sent to ${totalSent} architect${totalSent > 1 ? 's' : ''}. Architects have 36 hours to review and respond.`;
+      }
+
+      // Where to watch (7 Nov 2026). Shown while any request still waits on
+      // an architect: their acceptance lands here, and email can go to spam.
+      const waiting = activeCons.filter(c => c.status === 'consultation-requested').length;
+      if (!qpoLocked && waiting > 0) {
+        const many = waiting > 1;
+        html += `<div class="watch-note">
+          ${many ? 'Responses from the architects' : 'The architect’s response'} will appear here in your myScopify.
+          <a href="/myscopify">Bookmark ${esc(location.host)}/myscopify</a> so it’s easy to come back to.
+          <span class="mail">We also email from <a href="mailto:hi@scopifyapp.com">hi@scopifyapp.com</a>. Check Spam or Promotions if one doesn’t arrive.</span>
+        </div>`;
+      }
+
+      activeCons.forEach(c => { html += buildTimeline(c); });
+    }
+
+    // ── Declined notices ────────────────────────────────
+    declinedCons.forEach(c => {
+      html += `<div class="decline-card">
+        <div class="timeline-header">
+          <div class="tl-label">Consultation with</div>
+          <div class="tl-name">${esc(c.architectName)}</div>
+          ${c.architectFirm ? `<div class="tl-firm">${esc(c.architectFirm)}</div>` : ''}
+        </div>
+        <div class="decline-notice">
+          <p>This architect is fully committed to existing projects and unable to take on new consultations at this time.</p>
+        </div>
+      </div>`;
+    });
+
+    // ── Closed before a consultation (31 Oct 2026) ──────
+    // Lapsed or "Not right now". The request is over; the outline is not.
+    // One card per request, then one way forward below them.
+    closedCons.forEach(c => {
+      const how = (c.closedHow === 'not-now' || c.notNowAt)
+        ? 'You closed it with “Not right now.”'
+        : 'No time was booked before the scheduling window closed.';
+      html += `<div class="decline-card">
+        <div class="timeline-header">
+          <div class="tl-label">Consultation with</div>
+          <div class="tl-name">${esc(c.architectName)}</div>
+          ${c.architectFirm ? `<div class="tl-firm">${esc(c.architectFirm)}</div>` : ''}
+        </div>
+        <div class="decline-notice">
+          <p>This request has closed.</p>
+          <p>${how} Your outline is still yours.</p>
+        </div>
+      </div>`;
+    });
+    const showReturnBlock = closedCons.length > 0 && activeCons.length === 0 && !anyHiredYet();
+    if (showReturnBlock) html += returnBlockHtml(availableArchitects.length > 0);
+
+       // ── STATE: nothing sent yet ──────────────────────────
+    // Choosing architects happens on send.html. Here the outline's own
+    // two decisions show and the consultation section hides.
+    const nothingSent = activeCons.length === 0 && declinedCons.length === 0 && closedCons.length === 0;
+    document.getElementById('next-moves').style.display = nothingSent ? 'block' : 'none';
+    document.getElementById('cta-row-locked').style.display = nothingSent ? 'none' : 'block';
+    document.getElementById('architect-section').style.display = nothingSent ? 'none' : 'block';
+    if (nothingSent) { container.innerHTML = ''; return; }
+
+    // Everything sent has ended — declined, or closed with "Not right now"
+    // (15 Oct 2026). The default "Ready for a Consultation?" heading was
+    // still showing above the closed cards.
+    if (activeCons.length === 0) {
+      titleEl.textContent = 'Consultations';
+      subtitleEl.textContent = availableArchitects.length > 0 && !anyHiredYet()
+        ? 'None of your consultations are active. You can change your scope, or send your outline again \u2014 to an architect you\u2019ve met here before, or someone new.'
+        : 'None of your consultations are active. You can still change your scope, and we\u2019ll email you when a new architect joins near you.';
+    }
+
+    // Sent, and someone in the area hasn't seen it yet: one quiet door to
+    // send.html, which handles the "more architects" and returning cases.
+    if (availableArchitects.length > 0 && !anyHiredYet() && !showReturnBlock) {
+      html += `<p style="margin:18px 0 0; text-align:center; font-size:14px;">
+        <a href="/send.html?dealId=${encodeURIComponent(currentDealId)}${isReturning ? '&returning=1' : ''}">More architects in your area &rarr;</a></p>`;
+    }
+
+    container.innerHTML = html;
+
+    // Containers exist now — load live availability into each.
+    pendingSlotLoads.forEach(dealId => loadSlots(dealId, false));
+  }
+
+  // ══════════════════════════════════════════════════════════
+  // SCOPIFY TIME — slot picker
+  // ══════════════════════════════════════════════════════════
+  // Availability is read LIVE on every render. It is never cached and
+  // never derived from the consultation payload, because slots are
+  // computed from the architect's days minus everyone's bookings and
+  // can change between page load and click.
+
+  const TZ_SHORT = {
+    'America/New_York': 'ET', 'America/Chicago': 'CT', 'America/Denver': 'MT',
+    'America/Phoenix': 'MST', 'America/Los_Angeles': 'PT',
+    'America/Anchorage': 'AKT', 'Pacific/Honolulu': 'HST',
+  };
+  function tzShort(tz) { return TZ_SHORT[tz] || ''; }
+
+    // ── Funnel stamps (reporting only, 3 Oct 2026) ──────────────
+  // Fire-and-forget to scheduling-event.js. No Content-Type header, so
+  // the body goes as text/plain and the browser sends no preflight;
+  // keepalive so a stamp fired just before the page changes still lands.
+  // Nothing on this page waits for it or reads the answer.
+  function trackScheduling(dealId, step, reason) {
+    try {
+      fetch(`${API_BASE}/scheduling-event`, {
+        method: 'POST',
+        keepalive: true,
+        body: JSON.stringify({ dealId, step, reason: reason || undefined }),
+      }).catch(() => {});
+    } catch (e) { /* a gap in a report, never an error on the page */ }
+  }
+
+  // ── Not right now (3 Oct 2026) ──────────────────────────────
+  // The decision not to book, made on the page with a reason, instead of
+  // letting the window run out or replying to an email. Closing is final
+  // (ruled 3 Oct 2026). Internal values match the qpo_sched_not_now_reason
+  // dropdown in HubSpot and the list in not-right-now.js exactly. The hold
+  // reason names no figure, so it cannot drift from the amount charged.
+  const NOT_NOW_REASONS = [
+    ['not-ready', "I'm not ready to start yet"],
+    ['in-person', "I'd rather meet in person first"],
+    ['hold',      "I don't want to put a hold on my card"],
+    ['times',     "None of the times work for me"],
+    ['other',     'Something else'],
+  ];
+
+  // What Scopify says back when a reason is one the flow can't act on
+  // (3 Oct 2026). Shown under the choices as soon as it's picked, before
+  // they confirm. Meeting at the house first isn't something Scopify can
+  // arrange, so the answer points to what they keep instead.
+  const NOT_NOW_REPLIES = {
+    'in-person': 'You have your QPO in myScopify, where you can print it out for your own use.',
+    // Shown only after the last-chance week — before that, notNowPicked
+    // offers more days or the next week instead (14 Oct 2026).
+    'times': 'That was the last week of times this architect can offer for this request.',
+  };
+
+  function notNowLinkHtml(dealId) {
+    return `<div class="slot-overflow" style="margin-top:14px">
+      <button class="slot-link" onclick="openNotNow('${esc(dealId)}')">Not right now</button>
+    </div>`;
+  }
+
+  // preselect: opens the panel with a reason already chosen. No caller
+  // uses it since 14 Oct 2026 ("None of these work" moves to the next
+  // week now); kept so a reason can be preselected again without rework.
+  function openNotNow(dealId, preselect) {
+    const el = document.getElementById('slots-' + dealId);
+    if (!el) return;
+    const c = activeConsultations.find(x => String(x.architectDealId) === String(dealId)) || {};
+    const who = c.architectFirm || c.architectName || 'this architect';
+    el.innerHTML = `<div class="card-gate">
+      <h4>Not ready to meet?</h4>
+      <p>Tell us why, and we'll close this consultation. Closing is final: this outline can't be sent to ${esc(who)} again.</p>
+      <div class="hire-reasons">
+        ${NOT_NOW_REASONS.map(([v, label]) => `<label><input type="radio" name="nn-${esc(dealId)}" value="${v}" onchange="notNowPicked('${esc(dealId)}', this)"> ${esc(label)}</label>`).join('')}
+      </div>
+      <p class="nn-reply" id="nn-reply-${esc(dealId)}" style="display:none; color: var(--forest); font-weight: 600;"></p>
+      <textarea class="hire-notes" id="nn-note-${esc(dealId)}" maxlength="500" placeholder="Tell us more (optional)" style="display:none"></textarea>
+      <div class="card-err" id="nn-err-${esc(dealId)}"></div>
+      <button class="card-save" id="nn-save-${esc(dealId)}" disabled onclick="submitNotNow('${esc(dealId)}')">Close this consultation</button>
+      <button class="card-back" onclick="loadSlots('${esc(dealId)}', false, true)">Keep scheduling</button>
+    </div>`;
+    if (preselect) {
+      const r = el.querySelector(`input[name="nn-${dealId}"][value="${preselect}"]`);
+      if (r) { r.checked = true; notNowPicked(dealId, r); }
+    }
+  }
+
+  function notNowPicked(dealId, input) {
+    const group = input.closest('.hire-reasons');
+    group.querySelectorAll('label').forEach(l => l.classList.toggle('checked', l.contains(input)));
+    document.getElementById('nn-note-' + dealId).style.display = input.value === 'other' ? 'block' : 'none';
+    const reply = document.getElementById('nn-reply-' + dealId);
+    // "None of the times work" is a scheduling problem, not a decision
+    // not to meet (14 Oct 2026). When the architect has more days, offer
+    // them here — closing is final, and this homeowner may well want to
+    // meet. The close button stays; it just isn't the only way out.
+    const meta = SLOT_META[dealId] || {};
+    if (input.value === 'times' && meta.moreAvailable) {
+      reply.innerHTML = 'Your architect has more days available. ' +
+        '<button class="slot-link" style="font-weight:700" onclick="loadSlots(\'' + esc(dealId) + '\', true)">See more times</button>';
+      reply.style.display = 'block';
+    } else if (input.value === 'times' && meta.nextWeekAvailable) {
+      // No more days this week — offer the next one (14 Oct 2026).
+      reply.innerHTML = (meta.weekOffset > 0
+          ? 'Your architect can show you one more week of times. '
+          : 'Your architect can show you next week\'s times instead. ') +
+        '<button class="slot-link" style="font-weight:700" onclick="openNextWeek(\'' + esc(dealId) + '\')">' +
+        (meta.weekOffset > 0 ? 'See the last week' : 'See next week\'s times') + '</button>';
+      reply.style.display = 'block';
+    } else {
+      reply.textContent = NOT_NOW_REPLIES[input.value] || '';
+      reply.style.display = NOT_NOW_REPLIES[input.value] ? 'block' : 'none';
+    }
+    document.getElementById('nn-save-' + dealId).disabled = false;
+  }
+
+  async function submitNotNow(dealId) {
+    const picked = document.querySelector(`input[name="nn-${dealId}"]:checked`);
+    const errEl = document.getElementById('nn-err-' + dealId);
+    const btn = document.getElementById('nn-save-' + dealId);
+    if (!picked) { errEl.textContent = 'Please choose a reason.'; return; }
+    const noteEl = document.getElementById('nn-note-' + dealId);
+    btn.disabled = true;
+    btn.textContent = 'Closing…';
+    errEl.textContent = '';
+    try {
+      const res = await fetch(`${API_BASE}/not-right-now`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          dealId,
+          reason: picked.value,
+          note: picked.value === 'other' && noteEl ? noteEl.value : '',
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        // Reload rather than repaint: the closed card comes from
+        // get-consultation-status, same as every other card on this page.
+        location.reload();
+        return;
+      }
+      errEl.textContent = data.error || 'Something went wrong. Please try again.';
+    } catch (e) {
+      errEl.textContent = 'Something went wrong. Please try again.';
+    }
+    btn.disabled = false;
+    btn.textContent = 'Close this consultation';
+  }
+
+  // silent (3 Oct 2026): "Keep scheduling" returns here from the Not
+  // right now panel; that is not a new visit, so it records nothing.
+  async function loadSlots(dealId, includeOverflow, silent) {
+    const el = document.getElementById('slots-' + dealId);
+    if (!el) return;
+    el.innerHTML = '<div class="slot-msg">Loading available times…</div>';
+    try {
+      const url = `${API_BASE}/get-slots?dealId=${encodeURIComponent(dealId)}`
+        + (includeOverflow ? '&includeOverflow=true' : '');
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data.success) {
+        el.innerHTML = `<div class="slot-msg warn">${esc(data.error || 'Times are unavailable right now.')}</div>`;
+        return;
+      }
+      renderSlots(dealId, data, includeOverflow);
+      // Funnel stamp. The server ignores booked deals, so the same picker
+      // reopening for a reschedule records nothing.
+      if (!silent) trackScheduling(dealId, includeOverflow ? 'more-days' : 'viewed');
+    } catch (e) {
+      el.innerHTML = '<div class="slot-msg warn">Couldn\'t load available times. Please refresh the page.</div>';
+    }
+  }
+
+  // Whether the architect has overflow days not yet shown, per deal.
+  // Read by the Not-right-now panel (14 Oct 2026): "none of the times
+  // work" is answered with those days instead of closing the consultation.
+  const SLOT_META = {};
+
+  function renderSlots(dealId, data, includeOverflow) {
+    const el = document.getElementById('slots-' + dealId);
+    if (!el) return;
+    // The architect's regular times, remembered from the first render so
+    // an overflow render can tell which slots are NEW (14 Oct 2026).
+    const prevMeta = SLOT_META[dealId] || {};
+    const standing = includeOverflow
+      ? (prevMeta.standing || null)
+      : new Set((data.slots || []).map(sl => sl.startAt));
+    SLOT_META[dealId] = {
+      moreAvailable: !!data.overflowAvailable, standing,
+      // Scheduling week (14 Oct 2026). See openNextWeek.
+      weekOffset: data.weekOffset || 0,
+      nextWeekAvailable: !!data.nextWeekAvailable,
+      weekLabel: data.weekLabel || null,
+      bookBy: data.bookBy || null,
+      timeZone: data.timeZone || null,
+    };
+    const isBooked = !!(activeConsultations.find(x => String(x.architectDealId) === String(dealId)) || {}).slotStartAt;
+    const weekOffset = data.weekOffset || 0;
+
+    const slots = data.slots || [];
+
+    // Two different empties. band.expired means the homeowner ran out
+    // their own window; no slots means the architect has no capacity
+    // left inside it. Saying "no times available" for the first would
+    // blame the architect for the homeowner's delay.
+    if (slots.length === 0) {
+      if (data.band && data.band.expired) {
+        // Replaces "reach out to support" (31 Oct 2026): the way back is in
+        // the app — send the outline again, to this architect or another.
+        el.innerHTML = `<div class="slot-msg warn">The scheduling window for this request has closed. Your outline is still yours \u2014 you can send it again, to this architect or someone new.</div>`
+          + returnBlockHtml(true);
+        return;
+      }
+      const who = esc(data.architect ? data.architect.name : 'This architect');
+      // A full week is no longer a dead end (14 Oct 2026): offer the next
+      // one, or after the last chance, the way out to another architect.
+      let more = '';
+      if (!isBooked) {
+        more = `<div class="slot-overflow">
+          <button class="slot-link" onclick="openNextWeek('${esc(dealId)}')">${data.nextWeekAvailable ? (weekOffset > 0 ? 'See the last week of times' : "See next week's times") : 'Choose a different architect'}</button>
+        </div>`;
+      }
+      el.innerHTML = weekBandHtml(data)
+        + `<div class="slot-msg warn">${who} has no open times left ${weekOffset > 0 ? 'that week' : 'in your window'}. Your other architects are unaffected.</div>`
+        + more;
+      return;
+    }
+
+    // Group by day. Slots arrive sorted by instant, so insertion order
+    // is already chronological — no re-sorting, no day-name ordering.
+    function groupByDay(list) {
+      const days = [];
+      const byDay = {};
+      list.forEach(sl => {
+        if (!byDay[sl.dateLabel]) { byDay[sl.dateLabel] = []; days.push(sl.dateLabel); }
+        byDay[sl.dateLabel].push(sl);
+      });
+      return { days, byDay };
+    }
+
+    // Overflow render: regular times first, then the newly opened ones
+    // under their own heading, so the homeowner can see that asking for
+    // more times found some. Without a remembered baseline (a reschedule
+    // opens straight to overflow) everything renders as one list.
+    const isExtraRender = includeOverflow && standing;
+    const regular = isExtraRender ? slots.filter(sl => standing.has(sl.startAt)) : slots;
+    const extra   = isExtraRender ? slots.filter(sl => !standing.has(sl.startAt)) : [];
+
+    const zone = tzShort(data.timeZone) ? ' ' + tzShort(data.timeZone) : '';
+    let html = `<div class="slot-msg">
+      <p style="margin:0 0 8px"><strong>The consultation starts with a 1-hour video call.</strong><br>Your outline has already told this architect what you want to build and what you want to spend. A virtual call confirms our fit and catches anything that could change your project's direction — which happens often, and is far better found now than after a visit to your house.</br></p>
+      <p style="margin:0">Choose a date and time for a 1-hour virtual call that works for you:</p>
+    </div>`;
+    html += weekBandHtml(data);
+
+    const dayBlocks = list => {
+      const g = groupByDay(list);
+      let out = '';
+      g.days.forEach(day => {
+        out += `<div class="slot-day">
+          <div class="slot-day-label">${esc(day)}</div>
+          <div class="slot-row">`;
+        g.byDay[day].forEach(sl => {
+          out += `<button class="slot-btn" onclick="bookSlot('${esc(dealId)}','${esc(sl.startAt)}',this)">${esc(sl.timeLabel)}${zone}</button>`;
+        });
+        out += `</div></div>`;
+      });
+      return out;
+    };
+
+    html += dayBlocks(regular);
+    if (extra.length) {
+      html += `<div class="slot-found">Additional consultation times found</div>` + dayBlocks(extra);
+    }
+
+    // Overflow is a relief valve, not capacity — offered as a quiet
+    // link so it never competes with the architect's regular times.
+    if (data.overflowAvailable) {
+      html += `<div class="slot-overflow">
+        <button class="slot-link" onclick="loadSlots('${esc(dealId)}', true)">None of these work for me</button>
+      </div>`;
+    } else if (!isBooked) {
+      // Every time this week is on screen. The same words now move to the
+      // next week — twice at most — instead of closing the consultation
+      // (14 Oct 2026). Never on a booked consultation, whose picker this
+      // also is for a reschedule.
+      // "Go back to previous week" (15 Oct 2026): a homeowner in a later
+      // week may find the earlier one works after all. Offered only while
+      // that week still has a bookable time.
+      const backLink = data.prevWeekAvailable
+        ? `<span style="margin:0 10px;color:var(--ink-soft)">·</span><button class="slot-link" id="pw-${esc(dealId)}" onclick="prevWeek('${esc(dealId)}')">Go back to previous week</button>`
+        : '';
+      html += `<div class="slot-overflow">
+        <button class="slot-link" onclick="openNextWeek('${esc(dealId)}')">None of these work for me</button>${backLink}
+        <div class="card-err" id="pw-err-${esc(dealId)}"></div>
+      </div>`;
+    }
+
+    html += `<div class="slot-msg" style="margin-top:16px">
+      <p style="margin:0"><strong>At-home consultations and walk-throughs.</strong><br>
+      If the architect needs to see your home, they'll ask you to pick a time for a walk-through after the call — at no charge.</p>
+    </div>`;
+
+    // Never on a booked consultation, whose picker this also is when it
+    // reopens for a reschedule: bookings can be moved, not cancelled.
+    const consForLink = activeConsultations.find(x => String(x.architectDealId) === String(dealId));
+    if (!(consForLink && consForLink.slotStartAt)) html += notNowLinkHtml(dealId);
+
+    el.innerHTML = html;
+  }
+
+  // ── Scheduling weeks (14 Oct 2026) ──────────────────────────
+  // Week one is the band the architect's acceptance opened. "None of
+  // these work" with every time on screen moves to the NEXT week's times,
+  // then once more to a last-chance week. After that the request ends and
+  // the homeowner sends the outline to a different architect — the
+  // architect's inbox is not a waiting list. next-week.js moves the week
+  // and the deadline; get-slots reads the week back from the deal.
+  function bookByLabel(iso, tz) {
+    if (!iso) return '';
+    try {
+      const d = new Date(iso);
+      const day = new Intl.DateTimeFormat('en-US', { timeZone: tz || undefined, weekday: 'long', month: 'long', day: 'numeric' }).format(d);
+      const time = new Intl.DateTimeFormat('en-US', { timeZone: tz || undefined, hour: 'numeric', minute: '2-digit' }).format(d);
+      return `${day} at ${time}${tzShort(tz) ? ' ' + tzShort(tz) : ''}`;
+    } catch (e) { return ''; }
+  }
+
+  function weekBandHtml(data) {
+    const k = data.weekOffset || 0;
+    if (!k) return '';
+    const by = bookByLabel(data.bookBy, data.timeZone);
+    if (k >= (data.maxWeekOffset || 2)) {
+      return `<div class="slot-week last"><strong>Last chance: week of ${esc(data.weekLabel || '')}</strong>
+        This is the last week of times this architect can offer for this request.${by ? ` Book by ${esc(by)}.` : ''}
+        After that, this request closes and you can send your outline to a different architect.</div>`;
+    }
+    return `<div class="slot-week"><strong>Next week's times</strong>
+      Week of ${esc(data.weekLabel || '')}.${by ? ` Book by ${esc(by)}.` : ''}</div>`;
+  }
+
+  function openNextWeek(dealId) {
+    const el = document.getElementById('slots-' + dealId);
+    if (!el) return;
+    const meta = SLOT_META[dealId] || {};
+    const c = activeConsultations.find(x => String(x.architectDealId) === String(dealId)) || {};
+    const who = c.architectFirm || c.architectName || 'this architect';
+    const id = esc(dealId);
+    // Back returns to the view they came from: in week one that is
+    // usually the list with the additional days already opened.
+    const back = (!meta.weekOffset && !meta.moreAvailable) ? 'true' : 'false';
+    if (meta.nextWeekAvailable) {
+      const first = !meta.weekOffset;
+      el.innerHTML = `<div class="card-gate">
+        <h4>${first ? "See next week's times?" : 'See one more week?'}</h4>
+        <p>${first
+          ? `We'll show you ${esc(who)}'s times for next week instead. The times you saw previously won't be offered again.`
+          : `We'll show you the following week — the last week of times ${esc(who)} can offer for this request. The times you saw previously won't be offered again.`}</p>
+        <div class="card-err" id="nw-err-${id}"></div>
+        <button class="card-save" id="nw-go-${id}" onclick="advanceWeek('${id}')">${first ? "Show next week's times" : 'Show the last week'}</button>
+        <button class="card-back" onclick="loadSlots('${id}', ${back}, true)">Go back to previous times</button>
+      </div>`;
+      return;
+    }
+    // Past the last chance: the only step left is ending the request so
+    // the outline can go to someone else. Recorded with the existing
+    // "None of the times work" reason, so the funnel report reads it.
+    const by = bookByLabel(meta.bookBy, meta.timeZone);
+    el.innerHTML = `<div class="card-gate">
+      <h4>That was the last week of times</h4>
+      <p>${esc(who)} has no other times to offer for this request. You can end it now and send your outline to a different architect${by ? `, or keep these times open until ${esc(by)}` : ''}.</p>
+      <p>Ending is final: this outline can't be sent to ${esc(who)} again.</p>
+      <div class="card-err" id="nw-err-${id}"></div>
+      <button class="card-save" id="nw-end-${id}" onclick="endForTimes('${id}')">End this request</button>
+      <button class="card-back" onclick="loadSlots('${id}', ${back}, true)">Keep these times</button>
+    </div>`;
+  }
+
+  async function advanceWeek(dealId) {
+    const btn = document.getElementById('nw-go-' + dealId);
+    const errEl = document.getElementById('nw-err-' + dealId);
+    const meta = SLOT_META[dealId] || {};
+    if (btn) { btn.disabled = true; btn.textContent = 'Loading…'; }
+    try {
+      const res = await fetch(`${API_BASE}/next-week`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dealId, from: meta.weekOffset || 0 }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        // A fresh week: forget week one's baseline so nothing renders
+        // under "Additional consultation times found".
+        delete SLOT_META[dealId];
+        loadSlots(dealId, false, true);
+        return;
+      }
+      if (errEl) errEl.textContent = data.error || 'Something went wrong. Please try again.';
+    } catch (e) {
+      if (errEl) errEl.textContent = 'Something went wrong. Please try again.';
+    }
+    if (btn) { btn.disabled = false; btn.textContent = 'Try again'; }
+  }
+
+  async function prevWeek(dealId) {
+    const btn = document.getElementById('pw-' + dealId);
+    const errEl = document.getElementById('pw-err-' + dealId);
+    const meta = SLOT_META[dealId] || {};
+    if (btn) { btn.disabled = true; btn.textContent = 'Loading…'; }
+    try {
+      const res = await fetch(`${API_BASE}/next-week`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dealId, from: meta.weekOffset || 0, direction: 'back' }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        delete SLOT_META[dealId];
+        // Back in week one, show every day at once — they've seen them all.
+        loadSlots(dealId, data.weekOffset === 0, true);
+        return;
+      }
+      if (errEl) errEl.textContent = data.error || 'Something went wrong. Please try again.';
+    } catch (e) {
+      if (errEl) errEl.textContent = 'Something went wrong. Please try again.';
+    }
+    if (btn) { btn.disabled = false; btn.textContent = 'Go back to previous week'; }
+  }
+
+  async function endForTimes(dealId) {
+    const btn = document.getElementById('nw-end-' + dealId);
+    const errEl = document.getElementById('nw-err-' + dealId);
+    if (btn) { btn.disabled = true; btn.textContent = 'Ending…'; }
+    try {
+      const res = await fetch(`${API_BASE}/not-right-now`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dealId, reason: 'times', note: '' }),
+      });
+      const data = await res.json();
+      if (data.success) { location.reload(); return; }
+      if (errEl) errEl.textContent = data.error || 'Something went wrong. Please try again.';
+    } catch (e) {
+      if (errEl) errEl.textContent = 'Something went wrong. Please try again.';
+    }
+    if (btn) { btn.disabled = false; btn.textContent = 'End this request'; }
+  }
+
+  // Minutes before the start when the room opens. The pill flips at
+  // this boundary without a page reload — see startPillTicker below.
+  const JOIN_WINDOW_MINUTES = 15;
+
+  // Live state of the join pill for one booking.
+  //   waiting  — more than 15 min out
+  //   live     — inside the window and a room exists
+  //   pending  — inside the window but no room URL yet
+  //   ended    — the slot has passed
+  function joinPillHtml(startAtISO, endAtISO, roomUrl) {
+    const start = startAtISO ? new Date(startAtISO).getTime() : null;
+    if (!start) return '';
+    const end = endAtISO ? new Date(endAtISO).getTime() : start + 60 * 60 * 1000;
+    const now = Date.now();
+
+    if (now > end) {
+      return `<span class="join-pill waiting">This meeting has ended</span>`;
+    }
+    if (now < start - JOIN_WINDOW_MINUTES * 60 * 1000) {
+      return `<span class="join-pill waiting">Link Arrives Here ${JOIN_WINDOW_MINUTES} minutes before meeting</span>`;
+    }
+    if (!roomUrl) {
+      // Inside the window but the room isn't provisioned. Say so rather
+      // than showing a live-looking pill that goes nowhere.
+      return `<span class="join-pill waiting">Preparing your meeting room…</span>`;
+    }
+    return `<a class="join-pill live" href="${esc(roomUrl)}" target="_blank" rel="noopener noreferrer">Join Meeting →</a>`;
+  }
+
+  // Cards are innerHTML strings, so nothing re-renders on its own. Keep
+  // the args and repaint only when the pill's state actually changes —
+  // a homeowner sitting on this page at T-15 should see it go green.
+  const bookedCards = {};
+  let pillTicker = null;
+
+  function startPillTicker() {
+    if (pillTicker) return;
+    pillTicker = setInterval(() => {
+      Object.keys(bookedCards).forEach(dealId => {
+        const a = bookedCards[dealId];
+        const el = document.getElementById('slots-' + dealId);
+        if (!el) { delete bookedCards[dealId]; return; }
+        const next = joinPillHtml(a.startAtISO, a.endAtISO, a.roomUrl);
+        if (next !== a.lastPill) {
+          a.lastPill = next;
+          const holder = el.querySelector('.join-pill-holder');
+          if (holder) holder.innerHTML = next;
+        }
+      });
+    }, 30000);
+  }
+
+  // Single source for the confirmed card. Both render paths use it —
+  // the initial page load and the post-booking repaint — so the two
+  // can't drift apart the way they had started to.
+  // holdStatus added 22 Sep 2026. 'failed' means the day-before
+  // re-authorization of the $199 declined and was never repaired:
+  // get-room.js refuses the homeowner at the door, and two hours before
+  // the slot the sweep releases the hour entirely. So the card says so
+  // loudly, offers the repair, and hides the Join pill — a button that
+  // leads to a refusal is worse than no button.
+  function bookedCardHtml(dealId, startAtISO, dateLabel, timeLabel, timeZone, rescheduleCount, floorHours, endAtISO, roomUrl, holdStatus) {
+    const holdFailed = holdStatus === 'failed';
+    const zone = tzShort(timeZone) ? ' ' + tzShort(timeZone) : '';
+    // Fallback only — book-slot.js sends rescheduleFloorHours on every
+    // response and that value governs. 18 → 24 on 22 Aug 2026 so a
+    // stale fallback cannot promise a change the server will refuse.
+    const floor = floorHours || 24;
+    const used = (rescheduleCount || 0) >= 1;
+
+    // Mirrors the server-side floor in book-slot.js. Client-side is
+    // courtesy only — the endpoint refuses regardless, because a
+    // browser clock is not a fact.
+    const start = startAtISO ? new Date(startAtISO).getTime() : null;
+    const tooLate = start ? (start - Date.now()) / 3600000 < floor : false;
+
+    let note;
+    if (used) {
+      note = `You've used your one change for this consultation, so this time is final.`;
+    } else if (tooLate) {
+      note = `This meeting starts in under ${floor} hours and can no longer be rescheduled.`;
+    } else {
+      note = `You may reschedule up to ${floor} hours before the meeting starts `
+        + `<button class="slot-link" onclick="openReschedule('${esc(dealId)}')">HERE</button>.`;
+    }
+
+    // The pill's place is never left empty on a dead hold — silence at
+    // the door is how someone turns up five minutes early and finds out
+    // then. It says what is wrong and what fixes it.
+    const pill = holdFailed
+      ? `<button class="join-pill blocked" onclick="updateCard('${esc(dealId)}')">Update card to open the room</button>`
+      : joinPillHtml(startAtISO, endAtISO, roomUrl);
+    if (!holdFailed) {
+      bookedCards[dealId] = { startAtISO, endAtISO, roomUrl, lastPill: pill };
+      startPillTicker();
+    } else {
+      delete bookedCards[dealId];
+    }
+
+    const holdBand = holdFailed ? `<div class="hold-band">
+      <div class="hold-band-title">Your card was declined</div>
+      <div class="hold-band-body">The $199 hold for this consultation is no longer in place, and the hold is what opens the meeting room. Update your card and this time stays yours. If it isn't updated, we release the hour two hours before the meeting.</div>
+      <button class="card-save hold-band-btn" onclick="updateCard('${esc(dealId)}')">Update card</button>
+    </div>` : '';
+
+    return `<div class="slot-booked">
+      <div class="booked-head">
+        <div>
+          <div class="when">${esc(dateLabel || '')}</div>
+          <div class="time">${esc(timeLabel || '')}${zone}</div>
+        </div>
+        <div style="text-align: right;">
+          <div class="booked-badge">Virtual Meeting Confirmed</div>
+          <div class="join-pill-holder">${pill}</div>
+        </div>
+      </div>
+      ${holdBand}
+      <div class="note">${note}</div>
+    </div>`;
+  }
+
+  // Reschedule reopens the picker IN PLACE. The existing booking is
+  // untouched until a new time is chosen, so there is no cancelled-
+  // but-not-rebooked state to get stranded in.
+  function openReschedule(dealId) {
+    loadSlots(dealId, true);
+  }
+
+  // ── The $199 hold: card capture ───────────────────────────
+  //
+  // Two phases, and this is the first. Saving the card here does NOT
+  // place the hold — book-slot.js does that, server-side, only after it
+  // has resolved the slot collision. So a homeowner who loses a race to
+  // the same time never had money reserved against a booking they did
+  // not get.
+  //
+  // Stripe Elements mounts the card field inside an iframe served by
+  // Stripe. The number never enters this page's DOM and never reaches
+  // our servers, which is what keeps this SAQ-A rather than SAQ-D.
+  const _cardState = {};   // dealId -> { stripe, elements, card, setupIntentId }
+
+  // mode 'update' (22 Sep 2026): the homeowner already HAS a booking and
+  // is replacing a declined card. Same form, same create-hold-setup call
+  // — that endpoint refuses only when a hold is already authorized,
+  // which by definition this one is not — but on save it calls
+  // replace-hold.js, which re-holds the SAME slot instead of booking a
+  // new one. Fixing a card must never cost them their time.
+  async function openCardGate(dealId, pendingStartAt, mode) {
+    const el = document.getElementById('slots-' + dealId);
+    if (!el) return;
+
+    el.innerHTML = '<div class="slot-msg">One moment…</div>';
+
+    let cfg;
+    try {
+      const res = await fetch(`${API_BASE}/create-hold-setup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dealId }),
+      });
+      cfg = await res.json();
+      if (!cfg.success) throw new Error(cfg.error || 'setup failed');
+    } catch (e) {
+      el.innerHTML = '<div class="slot-msg warn">Couldn\'t start card setup. Please try again.</div>';
+      return;
+    }
+
+    // Read from the server rather than hardcoded, so the figure shown is
+    // the figure charged and the two cannot drift apart.
+    const amount = '$' + Math.round((cfg.amountCents || 19900) / 100);
+
+    el.innerHTML = `
+      <div class="card-gate">
+        <h4>Hold your consultation with a card</h4>
+        <p>
+          We place a <strong>${amount} hold</strong> on your card when your time is
+          confirmed — it is not a payment. Attend your consultation and the hold is
+          released the same day.
+        </p>
+        <p>
+          Bookings can't be cancelled, only moved. If you don't attend, we keep the ${amount}. Your architect is clearing an hour
+          for you; this is how we ask you to mean it. You can move your time once, free
+          of charge, up to <strong>24 hours</strong> before the start of the original meeting.
+        </p>
+        <div id="card-el-${esc(dealId)}" class="card-el"></div>
+        <div id="card-err-${esc(dealId)}" class="card-err"></div>
+        <button id="card-save-${esc(dealId)}" class="card-save">${mode === 'update' ? 'Save card and keep my time' : 'Save card and continue'}</button>
+        <div class="card-fine">
+          Your card is stored securely by Stripe. Scopify never sees or keeps your card
+          number. By continuing you authorise Scopify to place and, where these terms
+          allow, charge the ${amount} hold for this consultation.
+        </div>
+        ${mode === 'update' ? '' : notNowLinkHtml(dealId)}
+      </div>`;
+
+    const stripe = Stripe(cfg.publishableKey);
+    const elements = stripe.elements();
+    const card = elements.create('card', {
+      style: { base: { fontSize: '15px', fontFamily: 'inherit', color: '#1a2b22' } },
+    });
+    card.mount('#card-el-' + dealId);
+    _cardState[dealId] = { stripe, card };
+
+    const errEl = document.getElementById('card-err-' + dealId);
+    card.on('change', ev => { errEl.textContent = ev.error ? ev.error.message : ''; });
+
+    const btn = document.getElementById('card-save-' + dealId);
+    btn.onclick = async () => {
+      btn.disabled = true;
+      btn.textContent = 'Saving…';
+      errEl.textContent = '';
+      if (mode !== 'update') trackScheduling(dealId, 'card-submitted');
+
+      // confirmCardSetup, not confirmCardPayment. This authenticates the
+      // card and saves it; no money is reserved. Any 3DS challenge fires
+      // HERE, while the homeowner is present — an off-session charge
+      // later cannot present one, so clearing it now is what makes the
+      // expired-authorization fallback work at all.
+      const result = await stripe.confirmCardSetup(cfg.clientSecret, {
+        payment_method: { card },
+      });
+
+      if (result.error) {
+        // A typo caught in the card field is not a failure; a decline or a
+        // failed bank check is. Stripe's code pair is the recorded reason.
+        if (mode !== 'update' && result.error.type !== 'validation_error') {
+          trackScheduling(dealId, 'card-failed',
+            [result.error.code, result.error.decline_code].filter(Boolean).join(':') || result.error.type);
+        }
+        errEl.textContent = result.error.message || 'That card could not be saved.';
+        btn.disabled = false;
+        btn.textContent = mode === 'update' ? 'Save card and keep my time' : 'Save card and continue';
+        return;
+      }
+
+      // Saved. The server already recorded the SetupIntent id on the deal
+      // when it opened this form, so nothing about the card needs to be
+      // reported back from the browser — book-slot.js reads it from
+      // HubSpot. A closed tab at this exact moment loses nothing.
+      if (mode === 'update') {
+        btn.textContent = 'Placing hold…';
+        await replaceHold(dealId, errEl, btn);
+      } else if (pendingStartAt) {
+        btn.textContent = 'Booking…';
+        await bookSlot(dealId, pendingStartAt, null);
+      } else {
+        loadSlots(dealId, true);
+      }
+    };
+  }
+
+  // ── Repairing a declined card on a booking that exists ──────
+  function updateCard(dealId) {
+    openCardGate(dealId, null, 'update');
+  }
+
+  async function replaceHold(dealId, errEl, btn) {
+    try {
+      const res = await fetch(`${API_BASE}/replace-hold`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dealId }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        // Reload rather than repaint: the booked card's labels come from
+        // get-consultation-status, and a stale holdStatus on this page is
+        // the one thing that must not survive a successful repair.
+        location.reload();
+        return;
+      }
+      // A declined repair leaves the booking exactly as it was, so the
+      // form stays open for another card.
+      if (errEl) errEl.textContent = data.error || 'That card could not be held. Try a different card.';
+      if (btn) { btn.disabled = false; btn.textContent = 'Save card and keep my time'; }
+    } catch (e) {
+      if (errEl) errEl.textContent = 'Something went wrong. Please try again.';
+      if (btn) { btn.disabled = false; btn.textContent = 'Save card and keep my time'; }
+    }
+  }
+
+  async function bookSlot(dealId, startAt, btn) {
+    const el = document.getElementById('slots-' + dealId);
+    // btn is null when bookSlot is called straight from the card form,
+    // where the slot buttons are no longer on the page.
+    if (btn) {
+      trackScheduling(dealId, 'slot-picked');
+      Array.from(el.querySelectorAll('.slot-btn')).forEach(b => { b.disabled = true; });
+      btn.textContent = 'Booking…';
+    }
+    try {
+      const res = await fetch(`${API_BASE}/book-slot`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dealId, startAt }),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        const b = data.booking || {};
+        el.innerHTML = bookedCardHtml(
+          dealId, b.startAt, b.dateLabel, b.timeLabel, b.timeZone,
+          data.reschedulesRemaining > 0 ? 0 : 1,
+          data.rescheduleFloorHours, b.endAt, null,
+          // book-slot.js places the hold as part of claiming the slot, so
+          // a booking that just succeeded has a live one.
+          'authorized'
+        );
+        // The timeline was painted at load from the pre-booking state.
+        // Bring this consultation up to what book-slot just wrote and
+        // repaint its card, or it keeps saying "book your consultation"
+        // until the page is reloaded.
+        const c = activeConsultations.find(x => String(x.architectDealId) === String(dealId));
+        if (c) {
+          Object.assign(c, {
+            status: 'confirmed',
+            workflowStage: 'scheduled-discovery',
+            stageExpiresAt: null,
+            slotStartAt: b.startAt,
+            slotEndAt: b.endAt,
+            slotDateLabel: b.dateLabel,
+            slotTimeLabel: b.timeLabel,
+            slotTimeZone: b.timeZone,
+          });
+          const tl = document.getElementById('timeline-' + dealId);
+          if (tl) tl.outerHTML = buildTimeline(c);
+        }
+        return;
+      }
+
+      // No card on file, an abandoned setup, or a decline. All three
+      // resolve the same way — open the card form and carry the chosen
+      // time through, so the homeowner picks their slot once rather
+      // than losing it and starting over.
+      if (data.needsCardSetup) {
+        await openCardGate(dealId, startAt);
+        if (data.reason === 'hold-declined') {
+          trackScheduling(dealId, 'card-failed', 'hold-declined' + (data.declineCode ? ':' + data.declineCode : ''));
+          const err = document.getElementById('card-err-' + dealId);
+          if (err) err.textContent = 'That card was declined. Please try a different one.';
+        }
+        return;
+      }
+
+      // A move that lost a race keeps the original booking (15 Oct 2026).
+      // Say so, then reload so the booked card shows that time again.
+      if (data.keptBooking) {
+        el.innerHTML = `<div class="slot-msg warn">${esc(data.error || 'That time was taken a moment ago. Your original time still stands.')}</div>`;
+        setTimeout(() => location.reload(), 3000);
+        return;
+      }
+
+      // Lost a race, or the window moved. The server hands back a
+      // freshly computed list in the error body, so repaint from that
+      // rather than making the homeowner reload and lose their place.
+      if (data.slots) {
+        renderSlots(dealId, data);
+        const note = document.createElement('div');
+        note.className = 'slot-msg warn';
+        note.textContent = data.error || 'That time is no longer available.';
+        el.insertBefore(note, el.firstChild);
+        return;
+      }
+
+      el.innerHTML = `<div class="slot-msg warn">${esc(data.error || 'Something went wrong. Please try again.')}</div>`;
+    } catch (e) {
+      el.innerHTML = '<div class="slot-msg warn">Couldn\'t complete your booking. Please try again.</div>';
+    }
+  }
+
+  function buildArchitectCard(a, selectable) {
+    const safeId = String(a.id || '').trim();
+    const rank = getRank(safeId);
+    const images = (a.portfolioImages || '').split(',').map(s => s.trim()).filter(Boolean);
+    const imgHtml = images.length > 0
+      ? `<div class="architect-thumbs">${images.map(url => `<div class="architect-thumb"><img src="${url}" alt="Portfolio work by ${a.name}"></div>`).join('')}</div>`
+      : '';
+
+    // The id is digits from HubSpot, so no quote-escaping is needed on it —
+    // unlike the address it replaces. The name still needs it.
+    const clickHandler = selectable
+      ? `onclick="toggleRank('${safeId}', '${(a.name || '').replace(/'/g, "\\'")}')"` : '';
+
+    // Firm leads, individual supports. Fall back to the person when a record
+    // carries no company so the card never renders an empty top line.
+    const cardFirm = (a.company || '').trim();
+    const cardPerson = (a.name || '').trim();
+    const cardPrimary = cardFirm || cardPerson;
+    // Town after the person — "Courtney Rombough · Montclair, NJ". Same
+    // line, same height; reads as a byline rather than a data field.
+    const cardPlace = [a.city, a.state].map(s => (s || '').trim()).filter(Boolean).join(', ');
+    const cardSecondary = [cardFirm ? cardPerson : '', cardPlace].filter(Boolean).join(' \u00B7 ');
+
+    return `
+    <div class="architect-card-v2 ${rank > 0 ? 'selected' : ''} ${selectable ? '' : 'no-select'}" ${clickHandler}>
+      ${imgHtml}
+      <div class="architect-card-body">
+        <div class="architect-info">
+          <div class="architect-primary">${esc(cardPrimary)}</div>
+          ${cardSecondary ? `<div class="architect-secondary">${esc(cardSecondary)}</div>` : ''}
+        </div>
+        ${selectable ? `<div class="rank-badge ${rank > 0 ? '' : 'empty'}">${rank > 0 ? rank : '—'}</div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  // ── Ranking logic ──────────────────────────────────────
+  function getRank(id) {
+    const found = rankedArchitects.find(a => a.id === id);
+    return found ? found.rank : 0;
+  }
+
+  function toggleRank(id, name) {
+    const existing = rankedArchitects.findIndex(a => a.id === id);
+    if (existing >= 0) {
+      rankedArchitects.splice(existing, 1);
+      rankedArchitects.forEach((a, i) => { a.rank = i + 1; });
+    } else {
+      rankedArchitects.push({ id, name, rank: rankedArchitects.length + 1 });
+    }
+    renderArchitectSection(activeConsultations, matchedArchitects);
+  }
+
+  // ── Build timeline HTML ────────────────────────────────
+  // Set by renderQPO; nextMove() renders every deadline in the
+  // homeowner's own zone, not the architect's and not Eastern.
+  let homeownerZip = '';
+
+  function buildTimeline(consultation) {
+    // Derive current step: confirmed + underway stage → step 4
+    let currentStep = STATUS_TO_STEP[consultation.status] || 0;
+    if (consultation.status === 'confirmed' && UNDERWAY_STAGES.has(consultation.consultationStage)) {
+      currentStep = 4; // "Consultations underway"
+    }
+    const requestDate = consultation.requestedAt
+      ? new Date(consultation.requestedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })
+      : '';
+    // If any sibling won (this deal archived with reason), gray out
+    const isLostToAnother = consultation.archived && consultation.archiveReason === 'homeowner-chose-another';
+
+    let stepsHtml = '';
+
+    TIMELINE_STEPS.forEach((step, i) => {
+      let dotClass, textClass, lineClass;
+
+      if (i < currentStep) {
+        dotClass = 'done'; textClass = ''; lineClass = 'done';
+      } else if (i === currentStep) {
+        dotClass = 'active'; textClass = ''; lineClass = '';
+      } else {
+        dotClass = 'pending'; textClass = 'pending'; lineClass = '';
+      }
+
+      let subText = '';
+      if (i === 0 && requestDate) {
+        subText = requestDate;
+      } else if (i === currentStep && i === 1) {
+        // Who moves, what, by when — never a countdown (locked 9–10 Sep 2026).
+        const mv = window.StageConfig && StageConfig.nextMove(consultation, 'homeowner', { zip: homeownerZip });
+        subText = mv ? mv.headline : "We'll notify you when they respond";
+      } else if (i === currentStep && i === 2) {
+        const mv = window.StageConfig && StageConfig.nextMove(consultation, 'homeowner', { zip: homeownerZip });
+        subText = consultation.slotStartAt
+          ? `Booked for ${consultation.slotDateLabel || 'your chosen time'}`
+          : (mv && mv.court === 'you' ? mv.headline : 'Choose your time above');
+      } else if (i === currentStep && i >= 3) {
+        // Post-consultation stages: draft, review, final, signature.
+        const mv = window.StageConfig && StageConfig.nextMove(consultation, 'homeowner', { zip: homeownerZip });
+        if (mv) subText = mv.headline;
+      }
+
+      stepsHtml += `
+        <div class="tl-step ${lineClass}">
+          <div class="tl-dot ${dotClass}"></div>
+          <div>
+            <div class="tl-text ${textClass}">${step.label}</div>
+            ${subText ? `<div class="tl-sub">${subText}</div>` : ''}
+          </div>
+        </div>`;
+    });
+
+    // Hiring CTA: show from confirmed onward, but only if no one has been hired yet
+    const showHireCta =
+      !isLostToAnother &&
+      consultation.status !== 'converted' &&
+      !anyHiredYet() &&
+      (consultation.status === 'confirmed' || consultation.status === 'completed');
+
+    const convertedBanner = consultation.status === 'converted'
+      ? `<div style="margin-top:14px; padding:10px 14px; border-radius:8px; background:var(--wash); color:var(--forest); font-size:13px; font-weight:600;">🎉 You hired this architect</div>`
+      : '';
+
+    const lostBanner = isLostToAnother
+      ? `<div style="margin-top:14px; padding:10px 14px; border-radius:8px; background:#f5f1e8; color:#888; font-size:13px;">You selected another architect for this project.</div>`
+      : '';
+
+    const hireCtaHtml = showHireCta
+      ? `<button class="btn-hire" onclick="openHireModal('${consultation.architectDealId}', '${esc(consultation.architectName).replace(/'/g, "\\'")}')">I hired this architect</button>`
+      : '';
+
+    return `
+      <div class="timeline-card ${isLostToAnother ? 'timeline-lost' : ''}" id="timeline-${consultation.architectDealId}">
+        <div class="timeline-header">
+          <div class="tl-label">Consultation with</div>
+          <div class="tl-name">${esc(consultation.architectName)}</div>
+          ${consultation.architectFirm ? `<div class="tl-firm">${esc(consultation.architectFirm)}</div>` : ''}
+        </div>
+        ${stepsHtml}
+        ${convertedBanner}
+        ${lostBanner}
+        ${hireCtaHtml}
+      </div>`;
+  }
+
+  // Has the homeowner already picked a winner across any sibling?
+  function anyHiredYet() {
+    return activeConsultations.some(c => c.status === 'converted' || (c.archived && c.archiveReason === 'homeowner-chose-another'));
+  }
+
+  // ── Escape HTML ──────────────────────────────────────
+  function esc(str) {
+    const d = document.createElement('div');
+    d.textContent = str || '';
+    return d.innerHTML;
+  }
+
+// ── Hire modal ──────────────────────────────────────
+  let pendingHireDealId = null;
+
+  function openHireModal(architectDealId, architectName) {
+    pendingHireDealId = architectDealId;
+    document.getElementById('hire-modal-name').textContent = architectName;
+    // Reset state
+    document.querySelectorAll('#hire-reasons-list input[type="checkbox"]').forEach(cb => {
+      cb.checked = false;
+      cb.parentElement.classList.remove('checked');
+    });
+    document.getElementById('hire-notes').value = '';
+    document.getElementById('hire-error').classList.remove('show');
+    document.getElementById('hire-modal').classList.add('active');
+  }
+
+  function closeHireModal() {
+    document.getElementById('hire-modal').classList.remove('active');
+    pendingHireDealId = null;
+    const btn = document.getElementById('btn-confirm-hire');
+    btn.disabled = false;
+    btn.textContent = 'Confirm';
+  }
+
+  // Checkbox visual toggle
+  document.addEventListener('change', (e) => {
+    if (e.target.matches('#hire-reasons-list input[type="checkbox"]')) {
+      e.target.parentElement.classList.toggle('checked', e.target.checked);
+    }
+  });
+
+  // City field autofill cleanup: browsers often suggest "Montclair, NJ" as a
+  // single entry for the city input (because autocomplete="address-level2" is
+  // grouped with state/ZIP). Strip anything after the first comma so the
+  // field always holds a clean city name.
+  document.addEventListener('blur', (e) => {
+    if (e.target.id === 'city') {
+      e.target.value = e.target.value.split(',')[0].trim();
+    }
+  }, true); // capture phase — `blur` does not bubble
+
+  async function confirmHire() {
+    if (!pendingHireDealId) return;
+
+    const selected = Array.from(document.querySelectorAll('#hire-reasons-list input[type="checkbox"]:checked'))
+      .map(cb => cb.value);
+
+    if (selected.length === 0) {
+      document.getElementById('hire-error').classList.add('show');
+      return;
+    }
+
+    const notes = document.getElementById('hire-notes').value.trim();
+    const btn = document.getElementById('btn-confirm-hire');
+    btn.disabled = true;
+    btn.textContent = 'Submitting…';
+
+    try {
+      const res = await fetch(`${API_BASE}/update-qpo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          dealId: pendingHireDealId,
+          action: 'homeowner-hired',
+          data: { hiringReasons: selected, hiringNotes: notes },
+        }),
+      });
+      const result = await res.json();
+      if (!res.ok || !result.success) throw new Error(result.error || 'Something went wrong');
+
+      closeHireModal();
+      await loadQPO(currentDealId); // Refresh — will re-render with all-other cards grayed
+    } catch (err) {
+      console.error('Hire submission failed:', err);
+      btn.disabled = false;
+      btn.textContent = 'Confirm';
+      alert('Something went wrong. Please try again.');
+    }
+  }
+
+  // ── The way back after a closed request (31 Oct 2026) ──
+  // A fresh outline goes straight to send.html, where the same architect
+  // is selectable again. One priced more than 90 days ago is updated first
+  // (send-qpo.js refuses it otherwise), so the architect never accepts on
+  // stale costs. No support address anywhere: the way back is in the app.
+  function returnBlockHtml(anyoneAvailable) {
+    if (outlineIsStale()) {
+      return `<div class="schedule-card" style="margin-top:12px;">
+        <p style="margin:0 0 12px; font-size:14px; color:var(--ink); line-height:1.55; text-wrap:balance;">Costs have moved since your outline was priced in ${esc(pricedLabel())}. Update it, then send it again.</p>
+        <button class="btn btn-redo" onclick="handleRedo()">\u21bb Update my outline</button>
+      </div>`;
+    }
+    if (!anyoneAvailable) return '';
+    return `<div style="margin-top:12px;">
+      <a class="btn" href="/send.html?dealId=${encodeURIComponent(currentDealId)}&returning=1" style="text-align:center; text-decoration:none; background:var(--forest); color:#fff;">Send my outline to architects \u2192</a>
+    </div>`;
+  }
+
+  // ── CTAs ─────────────────────────────────────────────
+  function handleRedo() {
+    if (qpoLocked) return;
+    window.location.href = `/?dealId=${currentDealId}`;
+  }
+
+  // Grey out + disable Change Scope once an architect has accepted.
+  function applyScopeLock() {
+    if (!qpoLocked) return;
+    // Two Change Scope buttons now: one in the pre-send moves row, one in
+    // the post-send row. Lock whichever exist.
+    ['btn-change-scope', 'btn-change-scope-2'].forEach(function (id) {
+      const btn = document.getElementById(id);
+      if (btn) {
+        btn.disabled = true;
+        btn.style.opacity = '0.45';
+        btn.style.cursor = 'not-allowed';
+      }
+    });
+    const note = document.getElementById('scope-lock-note');
+    if (note) note.style.display = 'block';
+  }
+
+  // ── House questions ──────────────────────────────────────────────
+  // Held in one object rather than read off the DOM at submit time so the
+  // conditional walk-out row can react as the foundation answer changes.
+  //
+  // VOCABULARY IS THE CALCULATOR'S, deliberately. numStories, homeType and
+  // foundationType are the same keys, carrying the same values, that the
+  // v1 calculator wrote into propertyInfo — '2story', 'fullBasement' and
+  // so on. New records therefore compare directly against old ones instead
+  // of forking the vocabulary at the point the questions moved.
+  //
+  // homeType is COMPOSED from two questions: floors gives the count, shape
+  // gives the form, and they join as '2story' / '1.5split' / '2bilevel'.
+  // One field on the record, two questions on the screen, because "2.5
+  // storey split-level" is not a thing a homeowner can pick off a list
+  // without being taught the list first.
+  let houseQ = { floors: '', shape: '', foundation: '', walkout: 'no' };
+
+  // Only these two make a walk-out a real question.
+  const BASEMENT_FOUNDATIONS = ['fullBasement', 'partialCombo'];
+
+  function syncWalkout() {
+    const on = BASEMENT_FOUNDATIONS.indexOf(houseQ.foundation) !== -1;
+    document.getElementById('hq-walkout').classList.toggle('on', on);
+    // Reset when it stops applying, so a slab answer cannot ship a stale
+    // 'yes' left behind by an earlier click.
+    if (!on) { houseQ.walkout = 'no'; paintGroup('walkout'); }
+  }
+
+  function paintGroup(group) {
+    document.querySelectorAll('.hq-opt[data-hq="' + group + '"]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.val === houseQ[group]));
+    });
+  }
+
+  // Delegated: the buttons are inside a modal that is in the DOM from load,
+  // so one listener at document level outlives any re-render.
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest ? e.target.closest('.hq-opt') : null;
+    if (!b) return;
+    const group = b.dataset.hq;
+    houseQ[group] = b.dataset.val;
+    paintGroup(group);
+    const block = document.getElementById('hq-' + group);
+    if (block) block.classList.remove('hq-err');
+    if (group === 'foundation') syncWalkout();
+  });
+
+  // Shape of the object written to qpo_form_data.propertyInfo. Every key the
+  // calculator used is present even when empty, so old and new records are
+  // the same shape and a renderer never has to test which era it is reading.
+  function buildPropertyInfo() {
+    const n = function (id) {
+      const v = document.getElementById(id).value.trim();
+      return v === '' ? '' : String(Math.max(0, parseInt(v, 10) || 0));
+    };
+    return {
+      numStories: houseQ.floors,
+      homeType: houseQ.floors && houseQ.shape
+        ? houseQ.floors + (houseQ.shape === 'story' ? 'story' : houseQ.shape)
+        : '',
+      foundationType: houseQ.foundation,
+      walkOutBasement: houseQ.walkout,
+      bedrooms: n('hq-bedrooms'),
+      fullBathrooms: n('hq-fullbaths'),
+      halfBathrooms: n('hq-halfbaths'),
+      constructionType: '',
+      listingUrl: document.getElementById('hq-listing').value.trim(),
+    };
+  }
+
+  // Returns the id of the first unanswered block, or null. Ordered top to
+  // bottom so the error lands on the field nearest the top of the scroll.
+  function firstMissingHouseAnswer() {
+    if (!houseQ.floors) return 'hq-floors';
+    if (!houseQ.shape) return 'hq-shape';
+    if (!houseQ.foundation) return 'hq-foundation';
+    return null;
+  }
+
+  function openAddressModal() {
+    if (rankedArchitects.length === 0) return;
+
+    // Firm name, not the individual's. A person's name stacked directly above
+    // the address fields reads as a caption for them — "whose address is this?"
+    // rankedArchitects only carries {email, name, rank}, so the firm comes from
+    // matchedArchitects, the same lookup confirmSendAll uses. Falls back to the
+    // person's name when a record has no company.
+    const listHtml = rankedArchitects
+      .sort((a, b) => a.rank - b.rank)
+      .map(a => {
+        const match = matchedArchitects.find(m => String(m.id || '') === String(a.id || ''));
+        const label = (match && match.company) ? match.company : a.name;
+        return `<div style="display:flex; align-items:center; gap:10px; padding:6px 0; font-size:14px;">
+        <span style="width:24px; height:24px; border-radius:50%; background:var(--forest); color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${a.rank}</span>
+        <span style="color:#333;">${esc(label)}</span>
+      </div>`;
+      })
+      .join('');
+    document.getElementById('modal-arch-list').innerHTML = listHtml;
+
+    if (savedAddress) document.getElementById('street-address').value = savedAddress;
+    if (savedCity) document.getElementById('city').value = savedCity;
+
+    // Re-opening after a failed send, or sending to a second batch, should
+    // not make anyone answer twice.
+    ['floors', 'shape', 'foundation', 'walkout'].forEach(paintGroup);
+    syncWalkout();
+
+    termsAcknowledgedAt = null;
+    document.getElementById('address-modal').classList.add('active');
+    if (!savedAddress) document.getElementById('street-address').focus();
+  }
+
+  function closeAddressModal() {
+    document.getElementById('address-modal').classList.remove('active');
+    const btn = document.getElementById('btn-confirm-send');
+    btn.disabled = false;
+    btn.textContent = 'Send QPO';
+  }
+
+  async function confirmSendAll() {
+    const address = document.getElementById('street-address').value.trim();
+    const city = document.getElementById('city').value.split(',')[0].trim();
+    if (!address) { document.getElementById('street-address').style.borderColor = '#c0392b'; return; }
+    if (!city) { document.getElementById('city').style.borderColor = '#c0392b'; return; }
+
+    const missing = firstMissingHouseAnswer();
+    if (missing) {
+      const el = document.getElementById(missing);
+      el.classList.add('hq-err');
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    const btn = document.getElementById('btn-confirm-send');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+
+    // Stamped here, not earlier: it only means anything if the send lands.
+    // send-qpo.js persists it alongside the routing expiry.
+    termsAcknowledgedAt = new Date().toISOString();
+
+    try {
+      const res = await fetch(`${API_BASE}/send-qpo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          dealId: currentDealId,
+          address: address,
+          city: city,
+          architects: rankedArchitects.sort((a, b) => a.rank - b.rank),
+          // idRequested omitted on purpose: send-qpo falls back to the deal's
+          // qpo_id_requested, which generate-report derives from the goal chip.
+          termsAcknowledgedAt: termsAcknowledgedAt,
+          // Written to qpo_form_data.propertyInfo on the source deal and
+          // carried onto every clone. NOT qpo_property_info, which is a flat
+          // v1 string that nothing writes any more.
+          propertyInfo: buildPropertyInfo(),
+        })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        savedAddress = address;
+        savedCity = city;
+        versionSent = generationCount;
+
+        for (const created of (data.created || [])) {
+          const arch = matchedArchitects.find(a => String(a.id || '') === String(created.architectId || ''));
+          activeConsultations.push({
+            architectDealId: created.architectDealId,
+            architectId: created.architectId || null,
+            architectName: created.name || (arch && arch.company) || 'Your architect',
+            architectFirm: arch?.company || '',
+            status: 'consultation-requested',
+            requestedAt: new Date().toISOString(),
+            expiresAt: data.expiresAt || null,
+            rank: created.rank,
+            schedulingUrl: '',
+          });
+        }
+
+        rankedArchitects = [];
+        closeAddressModal();
+        renderArchitectSection(activeConsultations, matchedArchitects);
+
+      } else {
+        alert(data.error || 'Something went wrong. Please try again.');
+        btn.disabled = false;
+        btn.textContent = 'Send QPO';
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Unable to send. Please check your connection and try again.');
+      btn.disabled = false;
+      btn.textContent = 'Send QPO';
+    }
+  }
+
+  // ── Send Revised QPO ──────────────────────────────────
+  async function sendRevisedQPO() {
+    const btn = event.target;
+    btn.disabled = true;
+    btn.textContent = 'Sending updates…';
+
+    try {
+      const res = await fetch(`${API_BASE}/send-revised-qpo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sourceDealId: currentDealId })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        versionSent = generationCount;
+        renderArchitectSection(activeConsultations, matchedArchitects);
+      } else {
+        alert(data.error || 'Something went wrong. Please try again.');
+        btn.disabled = false;
+        btn.textContent = 'Send Revised QPO to All Architects';
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Unable to send. Please try again.');
+      btn.disabled = false;
+      btn.textContent = 'Send Revised QPO to All Architects';
+    }
+  }
+
+  document.getElementById('address-modal').addEventListener('click', function(e) { if (e.target === this) closeAddressModal(); });
+  document.getElementById('street-address').addEventListener('keydown', function(e) { if (e.key === 'Enter') confirmSendAll(); });
+  document.getElementById('login-email').addEventListener('keydown', function(e) { if (e.key === 'Enter') document.getElementById('login-phone4').focus(); });
+  document.getElementById('login-phone4').addEventListener('keydown', function(e) { if (e.key === 'Enter') handleLogin(); });
+
+  // ── Sticky identity band ──────────────────────────────
+  // The sentinel sits one pixel above the bar. When it leaves the top of
+  // the viewport the bar is stuck, and the band styling comes on.
+  (function () {
+    var sentinel = document.getElementById('info-sentinel');
+    var bar = document.getElementById('info-bar');
+    if (!sentinel || !bar || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (entries) {
+      bar.classList.toggle('stuck', !entries[0].isIntersecting);
+    }, { threshold: 0 }).observe(sentinel);
+  })();
+
+  // ── QPO bookmark prompt ───────────────────────────────
+  // Bookmark prompt removed 11 Aug 2026. Both functions are kept as
+  // no-ops because the markup that called them is gone but an inline
+  // onclick elsewhere would throw if the name vanished.
+  function showQpoBookmark() {}
+  function dismissQpoBookmark() {}
+</script>
+<!-- The legal footer, absent from this page until 1 Sep 2026 — the sign-in
+     gate had nothing at the bottom at all.
+
+     data-contact="hi" throughout, unlike myScopify. That page carries a
+     gate AND a dashboard and switches address when someone crosses into
+     their account. /qpo is one surface on the near side of that line: a
+     homeowner reading their own outline before choosing an architect has
+     no relationship to support yet. hi@ is the front door and this is
+     still the doorstep. -->
+<script src="/privacy-footer.js" defer></script>
+</body>
+</html>

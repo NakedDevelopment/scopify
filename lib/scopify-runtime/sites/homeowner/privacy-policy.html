@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy Notice — Scopify</title>
+<meta name="description" content="How Scopify collects, uses and shares information about homeowners and architects — including exactly what an architect can see about a homeowner, and when.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#F7F6F1;
+    --wash-blush:rgba(226,186,176,.32);
+    --wash-sage:rgba(176,208,188,.34);
+    --card:#FFFFFF;
+    --ink:#17241D;
+    --ink-soft:#63756B;
+    --forest:#1B3B2C;
+    --leaf:#3E8E68;
+    --wash:#EAF3ED;
+    --line:#DFE7E1;
+    --amber:#8A6B1E;
+    --amber-bg:#FCF6E6;
+    --r:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--ground);scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{font-family:Inter,system-ui,-apple-system,sans-serif;background:transparent;
+    color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background-image:
+      radial-gradient(66% 66% at 12% 6%, var(--wash-blush), transparent 72%),
+      radial-gradient(72% 72% at 86% 78%, var(--wash-sage), transparent 72%)}
+
+  .bar{display:flex;align-items:center;gap:18px;padding:16px 28px;background:transparent;
+    border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:11px;font-weight:700;font-size:22.5px;
+    color:var(--forest);letter-spacing:-.02em;text-decoration:none}
+  .logo .regmark{font-size:16.875px;line-height:1;position:relative;top:-.26em;
+    text-decoration:none;letter-spacing:0}
+  .homelink{margin-left:auto;display:inline-flex;align-items:center;gap:6px;
+    padding:7px 15px;border:1px solid #cbd8cf;border-radius:999px;
+    background:rgba(255,255,255,.75);color:#1a3d28;font-size:12.5px;font-weight:600;
+    text-decoration:none;white-space:nowrap}
+  .homelink:hover{border-color:#1a3d28;background:#fff}
+
+  .container{max-width:760px;margin:0 auto;padding:8px 20px 96px}
+  .header{padding:44px 0 8px}
+  .eyebrow{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;
+    font-size:15px;color:var(--leaf);letter-spacing:.01em;margin-bottom:10px}
+  h1{font-size:38px;font-weight:700;letter-spacing:-.025em;color:var(--forest);
+    line-height:1.15;text-wrap:balance}
+  .updated{margin-top:12px;font-size:13.5px;color:var(--ink-soft)}
+
+  .lede{margin:28px 0 8px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r);padding:26px 28px}
+  .lede h2{font-size:17px;font-weight:700;color:var(--forest);margin-bottom:12px;letter-spacing:-.01em}
+  .lede p{font-size:15px;color:var(--ink);margin-bottom:12px;text-wrap:pretty}
+  .lede p:last-child{margin-bottom:0}
+
+  h2.sec{font-size:22px;font-weight:700;color:var(--forest);letter-spacing:-.02em;
+    margin:52px 0 6px;scroll-margin-top:20px;text-wrap:balance}
+  h2.sec .num{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;
+    color:var(--leaf);margin-right:10px;font-size:20px}
+  h3{font-size:15.5px;font-weight:700;color:var(--forest);margin:26px 0 8px}
+  p{font-size:15px;margin:12px 0;color:var(--ink);text-wrap:pretty}
+  ul{margin:12px 0 12px 22px}
+  li{font-size:15px;margin:7px 0;color:var(--ink)}
+  a{color:#1f6b4a;text-decoration:underline;text-underline-offset:2px}
+  a:hover{color:var(--forest)}
+  strong{font-weight:650}
+  .caps{font-size:14px;line-height:1.65}
+  :focus-visible{outline:2.5px solid var(--leaf);outline-offset:3px;border-radius:3px}
+
+  table{width:100%;border-collapse:collapse;margin:18px 0;background:var(--card);
+    border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  th{text-align:left;font-size:12px;font-weight:700;text-transform:uppercase;
+    letter-spacing:.05em;color:var(--ink-soft);padding:12px 14px;
+    background:var(--wash);border-bottom:1px solid var(--line)}
+  td{font-size:14px;padding:12px 14px;border-bottom:1px solid var(--line);
+    vertical-align:top;color:var(--ink)}
+  tr:last-child td{border-bottom:none}
+
+  .yes{color:var(--leaf);font-weight:700}
+  .no{color:#9B2C2C;font-weight:700}
+
+  .note{background:var(--amber-bg);border-left:3px solid var(--amber);
+    border-radius:0 8px 8px 0;padding:16px 20px;margin:20px 0}
+  .note p{margin:0;font-size:14.5px;color:#5c4a15}
+
+  .toc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    padding:22px 26px;margin:32px 0}
+  .toc h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--ink-soft);margin-bottom:12px}
+  .toc ol{margin:0;padding-left:20px}
+  .toc li{font-size:14px;margin:5px 0}
+
+  .addr{font-size:14.5px;line-height:1.7;color:var(--ink)}
+
+  footer{border-top:1px solid var(--line);margin-top:60px;padding:26px 0 0;
+    font-size:13px;color:var(--ink-soft);display:flex;gap:18px;flex-wrap:wrap}
+
+  @media (max-width:600px){
+    h1{font-size:29px}
+    h2.sec{font-size:19px}
+    .container{padding:8px 16px 72px}
+    .lede{padding:20px}
+    table{display:block;overflow-x:auto}
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <a class="logo" href="/"><span>Scopify<span class="regmark">&reg;</span></span></a>
+  <a class="homelink" href="/">Back home</a>
+</div>
+
+<div class="container">
+
+  <div class="header">
+    <div class="eyebrow">Scopify LLC</div>
+    <h1>Privacy Notice</h1>
+    <div class="updated">Last updated 30 September 2026</div>
+  </div>
+
+  <div class="lede">
+    <h2>The short version</h2>
+    <p>Homeowners tell us about their home and the project they are considering. We turn that into a Qualified Project Outline — a scoped, priced summary — which the homeowner may send to up to three architects they select.</p>
+    <p><strong>Architects do not learn a homeowner's identity until the two have actually met.</strong> Before the first consultation, an architect sees the homeowner's first name and last initial, ZIP code and project — not the street address. The homeowner's email address and phone number are released only once the homeowner signs that architect's contract.</p>
+    <p>We do not sell personal information. We do run a Google advertising tag on our public marketing pages, which several state laws treat as "targeted advertising" — see Sections 8 and 11.</p>
+  </div>
+
+  <div class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#s1">Who we are</a></li>
+      <li><a href="#s2">Information people give us</a></li>
+      <li><a href="#s3">Information collected automatically</a></li>
+      <li><a href="#s4">What we do not collect</a></li>
+      <li><a href="#s5">How we use information</a></li>
+      <li><a href="#s6">What architects see, and when</a></li>
+      <li><a href="#s7">Who else we share with</a></li>
+      <li><a href="#s8">Advertising and analytics</a></li>
+      <li><a href="#s9">Cookies and browser storage</a></li>
+      <li><a href="#s10">How long we keep information</a></li>
+      <li><a href="#s11">Privacy rights</a></li>
+      <li><a href="#s12">Security</a></li>
+      <li><a href="#s13">Children</a></li>
+      <li><a href="#s14">Changes to this notice</a></li>
+      <li><a href="#s15">Contact us</a></li>
+    </ol>
+  </div>
+
+  <h2 class="sec" id="s1"><span class="num">01</span>Who we are</h2>
+  <p>Scopify LLC ("Scopify", "we", "us") is a New Jersey limited liability company at 251 Park Street, Montclair, NJ 07043. This notice covers <strong>scopifyapp.com</strong> and its subdomains, including the project calculator, the homeowner's project dashboard, the consultation rooms, and Scopify OS, the architect dashboard at os.scopifyapp.com (together, the "Services").</p>
+  <p>Scopify serves two groups of people, and this notice distinguishes them where it matters: <strong>homeowners</strong>, who build project outlines, and <strong>architects and other Service Providers</strong>, who receive them. Homeowners use the Services under our <a href="https://app.scopifyapp.com/terms-and-conditions">Terms &amp; Conditions</a>; architects under our <a href="https://os.scopifyapp.com/architect-terms">Architect Terms</a>.</p>
+
+  <h2 class="sec" id="s2"><span class="num">02</span>Information people give us</h2>
+
+  <h3>From homeowners</h3>
+  <ul>
+    <li><strong>Contact details</strong> — full name, email address and mobile phone number. These are used to sign the homeowner in and to send reminders. They are released to an architect only once the homeowner signs that architect's contract (Section 6).</li>
+    <li><strong>Property details</strong> — street address, city, state and ZIP code.</li>
+    <li><strong>Project brief</strong> — home type, construction type, number of stories, bedrooms and bathrooms, foundation type, the rooms and features under consideration, planned additions and upgrades, and the homeowner's project goals in their own words.</li>
+    <li><strong>Consultation records</strong> — booking times, whether the homeowner and the architect joined, and any rescheduling.</li>
+    <li><strong>Contract activity</strong> — comments left on a draft contract, the name of any co-signer, the homeowner's electronic signature, and, if a project is closed out, the reason given.</li>
+  </ul>
+
+  <h3>From architects and other Service Providers</h3>
+  <ul>
+    <li><strong>Firm and contact details</strong> — name, firm name, email, phone, business address, website and the ZIP-code prefixes served.</li>
+    <li><strong>Professional licence details</strong> — the state or states of licensure and the licence or registration number.</li>
+    <li><strong>Profile content</strong> — profile and portfolio photographs, fee rate, project types, availability, and the contract language the firm supplies.</li>
+    <li><strong>Account credentials</strong> — the password for Scopify OS.</li>
+    <li><strong>Billing details</strong> — handled by Stripe. We store a reference to the card and the billing statements, not the card number.</li>
+  </ul>
+
+  <h3>Payment information</h3>
+  <p>Card payments — homeowners' consultation holds and architects' statements — are processed by <strong>Stripe</strong>. Card numbers never reach our servers. Stripe's privacy policy is at <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer">stripe.com/privacy</a>.</p>
+
+  <h2 class="sec" id="s3"><span class="num">03</span>Information collected automatically</h2>
+  <p>When anyone visits the Services, our hosting provider receives standard technical information: IP address, browser type and version, device and operating system, referring page, the pages visited, and timestamps. On our public marketing pages, this also includes the advertising identifiers described in Section 8.</p>
+  <p>Our pages load typefaces from Google Fonts, which means Google receives the visitor's IP address when a page loads. Scopify OS loads its JavaScript framework from Cloudflare's public CDN, with the same effect.</p>
+
+  <h2 class="sec" id="s4"><span class="num">04</span>What we do not collect</h2>
+  <p>Worth stating plainly, because privacy notices assembled from templates often claim otherwise:</p>
+  <table>
+    <thead><tr><th style="width:62%">Category</th><th>Collected</th></tr></thead>
+    <tbody>
+      <tr><td>Video or audio recordings of consultations</td><td class="no">No</td></tr>
+      <tr><td>Transcripts of consultations</td><td class="no">No</td></tr>
+      <tr><td>Precise device location or GPS</td><td class="no">No</td></tr>
+      <tr><td>Device contacts, text messages, photo library or push notifications</td><td class="no">No</td></tr>
+      <tr><td>Social media account connections</td><td class="no">No</td></tr>
+      <tr><td>Financial account details, income, or credit information</td><td class="no">No</td></tr>
+      <tr><td>Race, ethnicity, religion, health, sexual orientation, or other sensitive categories</td><td class="no">No</td></tr>
+      <tr><td>Card or bank numbers on our own servers</td><td class="no">No</td></tr>
+    </tbody>
+  </table>
+  <p>Consultations run on Daily.co video rooms with recording disabled at the platform level. Joining one uses the camera and microphone of whatever device joins — a computer or a phone — through the browser's own permission prompt, only while the person is in the room. Video and audio pass between the participants and are not stored. We recommend joining from a computer for the best experience. There is no Scopify mobile application. If a future version of the Services changes any of this, we will update this notice before the change takes effect.</p>
+
+  <h2 class="sec" id="s5"><span class="num">05</span>How we use information</h2>
+  <ul>
+    <li>To build a homeowner's Qualified Project Outline and calculate local construction cost ranges.</li>
+    <li>To match homeowners with architects who serve their area, and to deliver each outline only to the architects the homeowner selects.</li>
+    <li>To show architects' profiles and portfolios to homeowners in their service area.</li>
+    <li>To schedule consultations, create video rooms, and send reminders.</li>
+    <li>To generate and manage the contract documents between a homeowner and an architect.</li>
+    <li>To process homeowners' holds and architects' billing statements.</li>
+    <li>To send transactional email about projects and accounts. Operational emails are copied to hi@scopifyapp.com so we can help when something goes wrong.</li>
+    <li>To measure how well our advertising works, and to improve the Services.</li>
+    <li>To keep the Services secure, prevent fraud, and comply with law.</li>
+  </ul>
+
+  <h2 class="sec" id="s6"><span class="num">06</span>What architects see, and when</h2>
+  <p>This is the part of the Services most likely to concern homeowners, so here it is in full.</p>
+  <p>When a homeowner sends an outline, it goes to <strong>up to three architects the homeowner chooses</strong>, all at the same time. Nothing is routed to an architect the homeowner did not select, and no architect can be added to an outline after it is sent.</p>
+  <p>A homeowner's identity stays closed until they have actually held a consultation with that architect. Until then, the architect sees the project but not the person. Contact details follow only once the homeowner signs the architect's contract.</p>
+
+  <table>
+    <thead>
+      <tr><th style="width:40%">Information</th><th>Before the consultation</th><th>After the consultation</th><th>After the contract is signed</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>First name and last initial</td><td class="yes">Shown</td><td class="yes">Shown</td><td class="yes">Shown</td></tr>
+      <tr><td>Full name</td><td class="no">Hidden</td><td class="yes">Shown</td><td class="yes">Shown</td></tr>
+      <tr><td>ZIP code</td><td class="yes">Shown</td><td class="yes">Shown</td><td class="yes">Shown</td></tr>
+      <tr><td>Street address, city, state</td><td class="no">Hidden</td><td class="yes">Shown</td><td class="yes">Shown</td></tr>
+      <tr><td>Email address</td><td class="no">Hidden</td><td class="no">Hidden</td><td class="yes">Shown</td></tr>
+      <tr><td>Phone number</td><td class="no">Hidden</td><td class="no">Hidden</td><td class="yes">Shown</td></tr>
+      <tr><td>Project scope, goals, line items and cost</td><td class="yes">Shown</td><td class="yes">Shown</td><td class="yes">Shown</td></tr>
+    </tbody>
+  </table>
+
+  <p>Until the contract is signed, architects and homeowners communicate through the platform. <strong>A homeowner's email address and phone number are released only to the architect whose contract they sign</strong>, never to the others they met.</p>
+  <p>Architects are independent professionals and independent businesses, not our employees or agents. Once a homeowner's details are released to an architect, the architect is responsible for handling them under their own privacy practices and applicable law. The <a href="https://os.scopifyapp.com/architect-terms">Architect Terms</a> require architects to use homeowner information only to serve that project, and prohibit adding homeowners to marketing lists, selling their details, or contacting them about anything else.</p>
+  <p>If a homeowner closes out a project, the record of their conversation with each architect is kept rather than deleted, and remains visible in the homeowner's dashboard. Homeowners can ask us to delete it; see Section 11.</p>
+
+  <h3>What homeowners see about architects</h3>
+  <p>When an architect is shown to a homeowner as a match, the homeowner sees the architect's name, firm, profile and portfolio photographs. The homeowner sees the architect's contract once it is issued.</p>
+
+  <div class="note">
+    <p><strong>Lenders.</strong> If we make loan officers available in a homeowner's dashboard, the outline is only ever sent to one at the homeowner's instruction. We are not paid by lenders, we do not take referral fees, and their ordering is never purchasable.</p>
+  </div>
+
+  <h2 class="sec" id="s7"><span class="num">07</span>Who else we share with</h2>
+  <p>Beyond the sharing between homeowners and architects described in Section 6, we share information with a small set of technology vendors who process it on our instructions and under contract, for the purposes below and nothing else.</p>
+  <table>
+    <thead><tr><th style="width:26%">Provider</th><th style="width:38%">What they do for us</th><th>What they receive</th></tr></thead>
+    <tbody>
+      <tr><td><strong>HubSpot</strong></td><td>Customer records — our system of record</td><td>Contact details, property and firm details, project briefs, and project history</td></tr>
+      <tr><td><strong>Stripe</strong></td><td>Payments, holds and billing statements</td><td>Name, email, and the card details entered on Stripe's form</td></tr>
+      <tr><td><strong>Daily.co</strong></td><td>Video consultation rooms</td><td>Display name and connection data. Recording is disabled</td></tr>
+      <tr><td><strong>Netlify</strong></td><td>Website hosting and application functions</td><td>Technical request data, including IP address</td></tr>
+      <tr><td><strong>Google Workspace</strong></td><td>Sending transactional email</td><td>Email address and message contents</td></tr>
+    </tbody>
+  </table>
+  <p>These vendors may not use the information for their own purposes. We may also disclose information where the law requires it, to enforce our terms, to protect the rights and safety of people using the Services, or in connection with a merger, financing or sale of the business — in which case this notice continues to apply to information already collected until people are told otherwise.</p>
+
+  <h2 class="sec" id="s8"><span class="num">08</span>Advertising and analytics</h2>
+  <p>We advertise on Google to reach homeowners. On our <strong>public marketing pages</strong> we use the Google Ads conversion tag. It sets a cookie and transmits online identifiers and the visitor's IP address to Google. Its only purpose is to tell Google which advertising clicks led to a project outline, so that our own advertising is spent well. We do not run Google Analytics or any other analytics tag.</p>
+  <p>We do not run advertising or analytics tags on any page reached after signing in — a homeowner's outline, dashboard, contract and revision pages, the consultation rooms, or Scopify OS.</p>
+  <p>We have configured Google Ads to <strong>disable ad personalization and Google signals</strong>. That means we use this data to measure whether our own advertising works, not to build advertising audiences or follow anyone around the internet.</p>
+  <p>Several state privacy laws nevertheless treat advertising technology of this kind as "targeted advertising" or as a "sale" or "share" of personal information, regardless of how it is configured. So, to be unambiguous: <strong>we do not sell personal information for money</strong>, and we honour the Global Privacy Control signal as described in Section 11.</p>
+  <p>Conversions we measure after a consultation are reported to Google from our server using a click identifier captured when the homeowner first arrived. That report does not include a name, email address or phone number.</p>
+
+  <h2 class="sec" id="s9"><span class="num">09</span>Cookies and browser storage</h2>
+  <p>Scopify does not set its own advertising or tracking cookies. On our marketing pages, the Google Ads tag sets a cookie of its own, as described above.</p>
+  <p>Architects signing in to Scopify OS have a session stored in their browser's local storage so they are not asked to sign in on every page. Homeowners sign in with an email address and the last four digits of the phone number on file; there is no homeowner password and no persistent login cookie.</p>
+  <p>Most browsers can block or delete cookies in their settings. Blocking them does not prevent anyone from using the Services.</p>
+
+  <h2 class="sec" id="s10"><span class="num">10</span>How long we keep information</h2>
+  <p>We keep project and account records for as long as the account is open, and afterwards only as long as needed for the purpose we collected them, or as tax, accounting and other legal obligations require.</p>
+  <p>Executed contracts and the records supporting them are retained longer, because they document an agreement between a homeowner and an architect that either may need to rely on. Architects' billing statements are retained as accounting records.</p>
+  <p>When we no longer have a legitimate need for information, we delete it or remove its connection to the person. Where deletion is not immediately possible — for example in backups — we isolate the information from further use until deletion is.</p>
+
+  <h2 class="sec" id="s11"><span class="num">11</span>Privacy rights</h2>
+  <p>Depending on where they live — including New Jersey, California, Colorado, Connecticut, Delaware, Florida, Indiana, Iowa, Kentucky, Maryland, Minnesota, Montana, Nebraska, New Hampshire, Oregon, Rhode Island, Tennessee, Texas, Utah and Virginia — homeowners and architects may have the right to:</p>
+  <ul>
+    <li>Know whether we process personal information about them, and get access to it.</li>
+    <li>Obtain a copy of the information they gave us, in a portable format.</li>
+    <li>Correct information that is inaccurate.</li>
+    <li>Delete information we hold about them.</li>
+    <li>Opt out of targeted advertising.</li>
+    <li>Not be treated differently for exercising any of these rights.</li>
+    <li>Appeal, if we decline a request.</li>
+  </ul>
+
+  <h3>Opting out of advertising</h3>
+  <p>We honour the <strong>Global Privacy Control</strong> signal. If a browser or extension sends GPC, our advertising tag does not load at all and nothing further is needed. Brave and DuckDuckGo send GPC by default; most other browsers offer it as a setting or an extension. Anyone whose browser does not send GPC can use the request process below.</p>
+
+  <h3>Making a request</h3>
+  <p>Email <a href="mailto:hi@scopifyapp.com">hi@scopifyapp.com</a> with the email address used with Scopify and a description of the request. We respond within 45 days, and will say so if we need a further 45.</p>
+  <p>We need to be confident a request is genuine before we act on it, particularly for deletion, so we may ask for confirmation of details we already hold. Requests may be made through an authorised agent, in which case we will ask for written proof of their authority.</p>
+  <p>A declined request may be appealed by replying to our decision. If the appeal is denied, a complaint may be made to the relevant state attorney general. New Jersey residents may contact the New Jersey Division of Consumer Affairs.</p>
+
+  <h3>California residents</h3>
+  <p>In the twelve months before the date above, we collected the categories of information described in Sections 2 and 3 — identifiers, customer records, commercial information, internet activity, and inferences we draw to match homeowners with architects — for the purposes in Section 5, and disclosed them as described in Sections 6, 7 and 8. We have not sold personal information for monetary consideration. Under California Civil Code &sect;1798.83, California residents may request details of any personal information disclosed for third parties' direct marketing by writing to us at the address below.</p>
+
+  <h2 class="sec" id="s12"><span class="num">12</span>Security</h2>
+  <p>We use appropriate technical and organisational measures to protect information, including encryption in transit, access controls on our systems, and processing payments through a specialist provider so card details never reach us. Photographs uploaded to the Services are stripped of embedded metadata, including any GPS coordinates, in the browser before they are sent.</p>
+  <p>No system is perfectly secure. We cannot guarantee that a determined attacker will never defeat our safeguards, and transmission over the internet carries risk. If a breach affects someone's information, we will notify them as the law requires.</p>
+
+  <h2 class="sec" id="s13"><span class="num">13</span>Children</h2>
+  <p>The Services are for adults aged 18 or over who own or are responsible for a home, and for the professionals who serve them. We do not knowingly collect information from anyone under 18. Anyone who believes a minor has given us information can email us and we will delete it.</p>
+
+  <h2 class="sec" id="s14"><span class="num">14</span>Changes to this notice</h2>
+  <p>We will update this notice when the Services change. The date at the top always reflects the current version. If a change materially affects how we handle someone's information, we will tell them directly — by email or a prominent notice — before it takes effect, not after.</p>
+
+  <h2 class="sec" id="s15"><span class="num">15</span>Contact us</h2>
+  <p class="addr">
+    <strong>Scopify LLC</strong><br>
+    251 Park Street<br>
+    Montclair, NJ 07043<br>
+    United States<br><br>
+    Email: <a href="mailto:hi@scopifyapp.com">hi@scopifyapp.com</a><br>
+    Phone: <a href="tel:+12017544044">(201) 754-4044</a>
+  </p>
+
+  <footer>
+    <a href="/terms-and-conditions">Terms &amp; Conditions</a>
+    <a href="https://os.scopifyapp.com/architect-terms">Architect Terms</a>
+    <a href="/privacy-policy">Privacy Notice</a>
+    <span>&copy; 2026 Scopify LLC</span>
+  </footer>
+
+</div>
+</body>
+</html>

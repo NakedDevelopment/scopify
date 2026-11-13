@@ -1,0 +1,26 @@
+kind = "web"
+previewPath = "/architect/"
+title = "Scopify · Architect"
+description = "Scopify OS architect portal, kept separate from the homeowner site and migrated with its original interface and workflows."
+version = "1.0.0"
+id = "artifacts/scopify-architect"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/architect" ]
+localPort = 24874
+
+[services.development]
+run = "pnpm --filter @workspace/scopify-architect run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/scopify-architect", "run", "build" ]
+run = ["node", "artifacts/scopify-architect/server.mjs"]
+
+[services.production.health.startup]
+path = "/architect/healthz"
+
+[services.env]
+PORT = "24874"
+BASE_PATH = "/architect/"

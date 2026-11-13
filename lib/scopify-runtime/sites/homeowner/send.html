@@ -1,0 +1,1509 @@
+<!-- ══════════════════════════════════════════════════════════════
+  CHANGES FROM CURRENT VERSION:
+  1. New CSS: .architect-card-v2.selected, .rank-badge, .btn-send-all, .schedule-card
+  2. Modal updated for multi-architect (shows ranked list, single address entry)
+  3. New state vars: rankedArchitects[], allResolved
+  4. New function: toggleRank() — tap-to-rank architect selection
+  5. renderArchitectSection() — shows selectable cards OR scheduling links
+  6. confirmSendAll() replaces confirmSend() — sends architects[] array
+  7. loadQPO() reads allResolved from get-consultation-status response
+  8. buildTimeline() shows days remaining + scheduling context
+  9. All existing login, deal picker, floorTag, bookmark logic preserved
+══════════════════════════════════════════════════════════════ -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<title>Send Your Outline to Architects — Scopify</title>
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon32.png?v=2">
+  <link rel="apple-touch-icon" href="/appletouchicon.png?v=2">
+ 
+  <!-- ── No advertising or analytics tags on this page ──────────────
+       qpo.html is authenticated: it is the homeowner's project outline.
+       Privacy Notice §8 states plainly that no advertising or analytics
+       tags run on pages reached after signing in.
+
+       Removed August 2026: Google Analytics (G-S777EJVB8W), the Google
+       Ads tag (AW-18174552550, which here ran WITHOUT google_signals or
+       ad-personalisation disabled), and the Meta Pixel (776850361615225)
+       with its <noscript> beacon. None of them fired a conversion event
+       — only config and PageView — so nothing measurable was lost.
+
+       DO NOT ADD A TAG HERE. loadQPO() rewrites the URL to ?dealId=<id>
+       via history.replaceState. Any tag that transmits page URL, which
+       is nearly all of them by default, therefore hands a HubSpot deal
+       ID identifying one homeowner's project to a third party, joined
+       to their cookies and IP address.
+
+       Consultation conversions are reported to Google server-side from
+       the stored GCLID, which is why no browser tag is needed here. -->
+  
+  <style>
+    /* ── Design tokens, shared with the calculator ──────────────────
+       qpo.html previously hard-coded 48 hex values. These are the same
+       tokens index.html uses; changing one here changes it everywhere on
+       this page. Keep the two files in step. */
+    :root{
+      --ground:#F7F6F1;
+      --wash-blush:rgba(226,186,176,.32);
+      --wash-sage:rgba(176,208,188,.34);
+      --card:#FFFFFF;
+      --ink:#17241D;
+      --ink-soft:#63756B;
+      --forest:#1B3B2C;
+      --leaf:#3E8E68;
+      --wash:#EAF3ED;
+      --line:#DFE7E1;
+      --amber:#8A6B1E;
+      --amber-bg:#FCF6E6;
+      --red:#9B2C2C;
+      --red-bg:#FCEFEF;
+      --r:14px;
+      /* Defaults; the loader below overwrites these on every page load. */
+      --b1x:12%; --b1y:6%;  --b1r:66%;
+      --b2x:86%; --b2y:78%; --b2r:72%;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--ground); }
+    body { font-family: Inter, system-ui, -apple-system, sans-serif; background: transparent;
+      color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    /* Same blobby ground as the calculator, held still while the page scrolls. */
+    /* Two large blobs, placed from custom properties so the positions can
+       be randomised per load. Radii are a percentage of the viewport. */
+    body::before { content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+      background-image:
+        radial-gradient(var(--b1r) var(--b1r) at var(--b1x) var(--b1y), var(--wash-blush), transparent 72%),
+        radial-gradient(var(--b2r) var(--b2r) at var(--b2x) var(--b2y), var(--wash-sage),  transparent 72%); }
+    /* Header band, matching index.html. Transparent so the ground wash
+       runs through it. */
+    /* Back Home. The header bar is a flex row, so margin-left:auto pins this
+       to the right edge without a spacer element. Hidden on myScopify — it
+       IS home, and a link to the page you are on is noise. */
+    .homelink { margin-left:auto; display:inline-flex; align-items:center; gap:6px;
+      padding:7px 15px; border:1px solid #cbd8cf; border-radius:999px;
+      background:rgba(255,255,255,.75); color:#1a3d28; font-family:inherit;
+      font-size:12.5px; font-weight:600; text-decoration:none; white-space:nowrap; }
+    .homelink:hover { border-color:#1a3d28; background:#fff; }
+    @media print { .homelink { display:none; } }
+    .bar{display:flex;align-items:center;gap:18px;padding:16px 28px;background:transparent;
+      border-bottom:1px solid var(--line);flex-wrap:wrap}
+    .logo{display:flex;align-items:center;gap:11px;font-weight:700;font-size:22.5px;
+      color:var(--forest);letter-spacing:-.02em}
+    .logo .mk{width:35px;height:35px;border-radius:10px;display:block;flex:0 0 auto}
+
+    .container { max-width: 720px; margin: 0 auto; padding: 8px 20px 80px; background: transparent; }
+
+    .header { text-align: center; padding: 32px 0 24px; }
+    .header h1 { font-size: 30px; font-weight: 700; letter-spacing:-.02em; color: var(--forest); margin-bottom: 4px; }
+    .header .subtitle { font-size: 14px; color: var(--ink-soft); }
+
+    /* Sits as a card in the column, then becomes a full-width band once it
+       sticks — a floating rounded card reads as another content card and
+       gets lost among them. 50% is of the containing block and the
+       container is centred, so `50% - 50vw` reaches the viewport edge
+       whatever the window width. */
+    #info-sentinel { height: 1px; margin-bottom: -1px; }
+    .info-bar { background: var(--card); border-radius: var(--r); padding: 14px 20px;
+      margin-bottom: 20px; font-size: 14px; color: var(--ink); border: 1px solid var(--line);
+      position: sticky; top: 0; z-index: 40;
+      transition: border-radius .18s ease, padding .18s ease, background .18s ease; }
+    .info-inner { display: flex; flex-wrap: wrap; gap: 12px 24px; width: 100%; }
+    /* Solid white, and flush left at 28px so Name lines up under the
+       Scopify wordmark rather than floating in from the column. */
+    /* --sbw is the scrollbar width, measured in <head>. 100vw INCLUDES the
+       scrollbar gutter while a centred container is laid out in the width
+       without it, so a bare 100vw overhangs the content area by ~15px and
+       trips a horizontal scrollbar. Subtracting --sbw makes the band land
+       exactly on the content edges. overflow-x:hidden would also hide it,
+       but it makes body a scroll container and breaks position:sticky. */
+    .info-bar.stuck { margin-left: calc(50% - 50vw + (var(--sbw, 0px) / 2));
+      width: calc(100vw - var(--sbw, 0px)); border-radius: 0;
+      border-left: 0; border-right: 0; border-top: 0;
+      padding: 14px 28px; background: #fff; }
+    .info-bar.stuck .info-inner { max-width: none; margin: 0; }
+    @media (prefers-reduced-motion: reduce) { .info-bar { transition: none; } }
+    .info-bar strong { color: var(--ink); }
+
+    .scope-card { background: #fff; border-radius: var(--r); padding: 20px; margin-bottom: 20px; border: 1px solid var(--line); }
+    .scope-card h2 { font-size: 15px; font-weight: 700; color: var(--forest); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .scope-card p { font-size: 15px; color: var(--ink); }
+
+    .section { background: #fff; border-radius: var(--r); margin-bottom: 16px; overflow: hidden; border: 1px solid var(--line); }
+    .section-header { padding: 12px 20px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .section-header.renovations { background: #D9E7F5; color: #1E3A5F; }
+    .section-header.additions   { background: #D7EBDD; color: var(--forest); }
+    .section-header.upgrades    { background: var(--amber-bg); color: var(--amber); }
+    .section-header.demolition  { background: var(--line); color: var(--ink-soft); }
+
+    .section-header.premium-addons { background: var(--line); color: var(--ink-soft); }
+    .section-subtitle { padding: 12px 20px 10px; font-size: 13px; color: var(--ink-soft); font-style: italic; line-height: 1.5; border-bottom: 1px solid var(--line); }
+    .line-item.section-subtotal { background: var(--wash); }
+    .line-item.section-subtotal .label, .line-item.section-subtotal .value { font-weight: 700; color: var(--ink); }
+
+    .line-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 20px; font-size: 15px; border-bottom: 1px solid var(--line); }
+    .line-item:last-child { border-bottom: none; }
+    .line-item .label { color: var(--ink); }
+    .line-item .value { font-weight: 600; color: var(--ink); }
+    .item-spec { display: block; font-size: 13px; color: var(--ink-soft); margin-top: 4px; line-height: 1.45; }
+    /* v2 only: what the room actually contains. Quieter than .item-spec —
+       a deviation from the baseline is news, a room's contents are reference. */
+    .item-contents { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 3px; line-height: 1.45; }
+    .band-note { display: block; margin-top: 6px; font-weight: 400; font-style: italic; font-size: 13px; text-transform: none; letter-spacing: normal; line-height: 1.5; opacity: 0.8; text-wrap: balance; }
+    .empty-section { padding: 12px 20px; font-size: 14px; color: var(--ink-soft); font-style: italic; }
+
+    .total-card { background: var(--forest); color: #fff; border: none; border-radius: var(--r); padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 32px; }
+    .total-card .total-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: rgba(255,255,255,.72); }
+    .total-card .total-value { font-size: 30px; font-weight: 700; letter-spacing:-.02em; color: #fff; }
+    
+    /* The two pills read as a pair: low end then high end, 10px apart,
+       with the explanatory notes tucked under them. */
+    .total-card.low-end  { margin-bottom: 10px; }
+    .total-card.high-end { margin-bottom: 14px; }
+    /* Left-ranged, not centred — these are read, not glanced at. */
+    .cost-note { max-width: 620px; margin: 0 0 14px; padding: 0 2px;
+      font-size: 13px; font-style: italic; color: var(--ink-soft);
+      line-height: 1.6; text-align: left; text-wrap: pretty; }
+    .cost-note:last-of-type { margin-bottom: 22px; }
+    
+    .gen-badge { text-align: center; font-size: 13px; color: var(--ink-soft); margin-bottom: 10px; }
+
+    .cta-row { margin-bottom: 32px; }
+    .btn { padding: 15px 22px; border-radius: 99px; font-size: 16px; font-weight: 700; text-align: center; cursor: pointer; border: none; transition: opacity 0.15s; display: block; width: 100%; }
+    .btn:hover { opacity: 0.88; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-redo { background: var(--forest); color: #fff; border: none; }
+
+    /* ── Architect section ──────────────────────────── */
+    .architect-section { margin-bottom: 32px; }
+    .architect-section h2 { font-size: 16px; font-weight: 700; color: var(--forest); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .architect-section .arch-subtitle { font-size: 13px; color: var(--ink-soft); margin-bottom: 16px; }
+
+    .architect-card-v2 { background: #fff; border-radius: var(--r); margin-bottom: 12px; overflow: hidden; border: 1px solid var(--line); cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; border: 2px solid transparent; }
+    .architect-card-v2.selected { border-color: var(--forest); box-shadow: 0 0 0 1px var(--forest), 0 2px 8px rgba(0,229,255,0.15); }
+    .architect-card-v2.no-select { cursor: default; }
+    .architect-thumbs { display: flex; gap: 4px; padding: 4px 4px 0 4px; background: #fff; }
+    .architect-thumb { flex: 1; height: 140px; overflow: hidden; border-radius: 6px; }
+    .architect-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .architect-card-body { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .architect-info { flex: 1; min-width: 0; }
+    .architect-primary { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .architect-secondary { font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+
+    .rank-badge { width: 32px; height: 32px; border-radius: 50%; background: var(--forest); color: #fff; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .rank-badge.empty { background: var(--line); color: var(--ink-soft); font-size: 12px; font-weight: 600; }
+    /* 21 Sep 2026: Scopify ranks, the homeowner chooses. The number on the
+       left is Scopify's fit order and never moves; the check on the right
+       is the homeowner's selection. */
+    .fit-num { width: 30px; height: 30px; border-radius: 50%; background: var(--forest); color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .pick-check { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line); color: transparent; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .architect-card-v2.selected .pick-check { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .architect-fit { font-size: 12.5px; color: var(--ink-soft); margin-top: 6px; line-height: 1.45; }
+    .architect-fit b { color: var(--forest); font-weight: 700; }
+
+    .btn-send-all { background: var(--forest); color: #fff; border: none; padding: 16px 20px; border-radius: var(--r); font-size: 16px; font-weight: 700; cursor: pointer; transition: opacity 0.15s; width: 100%; margin-top: 16px; }
+    .btn-send-all:hover { opacity: 0.88; }
+        .send-reassure { font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); text-align: center; text-wrap: balance; margin: 20px 0 0; }
+    .send-reassure b { color: var(--ink); font-weight: 700; }
+    .btn-send-all:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-send-synopsis { flex-shrink: 0; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; background: var(--forest); color: #fff; border: none; cursor: pointer; transition: opacity 0.15s; white-space: nowrap; }
+    .btn-send-synopsis:hover { opacity: 0.88; }
+    .btn-send-synopsis:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .no-architects { background: #fff; border-radius: var(--r); padding: 20px; text-align: center; font-size: 14px; color: var(--ink-soft); border: 1px solid var(--line); }
+    .no-architects p { margin: 0 0 12px; line-height: 1.5; }
+    .no-architects p:last-child { margin-bottom: 0; }
+    .no-architects a { color: var(--forest, #1E3A2B); font-weight: 600; }
+
+    /* ── Scheduling link cards ─────────────────────── */
+    .schedule-card { background: var(--wash); border: 1px solid var(--forest); border-radius: var(--r); padding: 20px; margin-bottom: 12px; }
+    /* Firm leads, architect name sits under it — matches the
+       consultation timeline card, where the practice is the bold line. */
+    .schedule-card h4 { font-size: 17px; font-weight: 700; color: var(--forest); margin-bottom: 2px; text-wrap: balance; }
+    .schedule-card .arch-name { font-size: 13px; color: var(--ink-soft); margin-bottom: 12px; }
+    .btn-schedule { display: inline-block; padding: 10px 20px; background: var(--forest); color: #fff; font-size: 14px; font-weight: 700; border-radius: 8px; text-decoration: none; transition: opacity 0.15s; }
+    .btn-schedule:hover { opacity: 0.88; }
+
+    /* ── Scopify Time: slot picker ───────────────────────── */
+    .slot-msg { font-size: 13px; color: var(--ink-soft); padding: 8px 0; line-height: 1.5; }
+    .slot-msg.warn { color: var(--amber); }
+    .slot-day { margin-top: 14px; }
+    .slot-day-label { font-size: 12px; font-weight: 700; color: var(--forest); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+    .slot-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .slot-btn { padding: 10px 16px; background: #fff; border: 1px solid var(--forest); color: var(--forest); font-size: 14px; font-weight: 700; border-radius: 8px; cursor: pointer; transition: background 0.15s, color 0.15s; font-family: inherit; }
+    .slot-btn:hover { background: var(--forest); color: #fff; }
+    .slot-btn:disabled { opacity: 0.45; cursor: not-allowed; background: #fff; color: var(--forest); }
+    .slot-overflow { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--ink-soft); }
+    .slot-link { background: none; border: none; padding: 0; font-size: 13px; color: var(--forest); text-decoration: underline; cursor: pointer; font-family: inherit; }
+    .slot-booked { background: #fff; border: 1px solid var(--forest); border-radius: 8px; padding: 16px 18px; margin-top: 10px; }
+    .booked-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .booked-badge { font-size: 15px; font-weight: 700; color: var(--forest); text-align: right; text-wrap: balance; }
+    .slot-booked .when { font-size: 17px; font-weight: 700; color: var(--forest); }
+    .slot-booked .time { font-size: 14px; color: var(--forest); margin-top: 2px; }
+    .slot-booked .note { font-size: 13px; color: var(--ink); margin-top: 18px; line-height: 1.6; }
+    .slot-booked .note .slot-link { font-weight: 700; font-size: 13px; }
+    /* Join pill. Gray until the room is live, light green once it is —
+       the colour change IS the notification, so it has to be unmissable
+       without being a button that does nothing for three days. */
+    .join-pill { display: inline-block; margin-top: 8px; padding: 9px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; text-align: center; text-decoration: none; }
+    .join-pill.waiting { background: var(--line); border: 1px solid var(--line); color: var(--ink-soft); cursor: default; }
+    .join-pill.live { background: var(--wash); border: 1px solid var(--forest); color: var(--forest); font-weight: 700; cursor: pointer; }
+    .join-pill.live:hover { background: var(--wash); }
+
+    /* ── Timeline ─────────────────────────────────────── */
+    .timeline-card { background: #fff; border-radius: var(--r); padding: 20px; margin-bottom: 12px; border: 1px solid var(--line); }
+    .timeline-header { margin-bottom: 16px; }
+    .timeline-header .tl-label { font-size: 12px; color: var(--ink-soft); margin-bottom: 2px; }
+    .timeline-header .tl-name { font-size: 13px; color: var(--ink-soft); }
+    .timeline-header .tl-firm { font-size: 16px; font-weight: 700; color: var(--ink); }
+
+    .tl-step { display: flex; align-items: flex-start; gap: 12px; padding-bottom: 20px; position: relative; }
+    .tl-step:last-child { padding-bottom: 0; }
+    .tl-step::before { content: ''; position: absolute; left: 6.5px; top: 18px; bottom: 0; width: 2px; background: var(--line); }
+    .tl-step:last-child::before { display: none; }
+    .tl-step.done::before { background: var(--leaf); }
+
+    .tl-dot { width: 15px; height: 15px; border-radius: 50%; flex-shrink: 0; margin-top: 2px; }
+    .tl-dot.done { background: var(--leaf); }
+    .tl-dot.active { background: var(--leaf); animation: pulse-dot 2s ease-in-out infinite; }
+    .tl-dot.pending { background: var(--line); border: 2px solid var(--line); }
+
+    @keyframes pulse-dot { 0%, 100% { box-shadow: 0 0 0 0 rgba(29,158,117,0.5); } 50% { box-shadow: 0 0 0 7px rgba(29,158,117,0); } }
+
+    .tl-text { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .tl-text.pending { color: var(--ink-soft); font-weight: 400; }
+    .tl-sub { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+
+    /* ── Decline notice ───────────────────────────────── */
+    .decline-card { background: #fff; border-radius: var(--r); padding: 20px; margin-bottom: 12px; border: 1px solid var(--line); }
+    .decline-notice { background: var(--amber-bg); border-radius: 8px; padding: 14px 16px; margin-top: 12px; }
+    .decline-notice p { font-size: 14px; color: var(--amber); margin: 0; }
+    .decline-notice p:first-child { font-weight: 600; margin-bottom: 4px; }
+    .decline-notice p:last-child { font-size: 13px; color: var(--amber); }
+
+    /* ── Revised QPO banner ────────────────────────────── */
+    .revised-banner { background: var(--wash); border: 1px solid var(--forest); border-radius: var(--r); padding: 16px 20px; margin-bottom: 20px; font-size: 14px; color: var(--forest); text-align: center; }
+    .revised-banner strong { display: block; margin-bottom: 4px; }
+    .btn-revise { background: var(--forest); color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: opacity 0.15s; }
+    .btn-revise:hover { opacity: 0.88; }
+    .btn-revise:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Hire CTA + lost state ────────────────────────── */
+    .btn-hire { margin-top: 14px; width: 100%; padding: 12px 16px; background: var(--forest); color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity 0.15s; }
+    .btn-hire:hover { opacity: 0.9; }
+    .timeline-lost { opacity: 0.55; filter: grayscale(0.3); }
+    .timeline-lost .btn-hire { display: none; }
+
+    /* ── Hire modal (extends .modal) ─────────────────── */
+    .hire-reasons { display: grid; gap: 8px; margin-bottom: 14px; }
+    .hire-reasons label { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 14px; color: var(--ink); cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+    .hire-reasons label:hover { border-color: var(--forest); background: var(--wash); }
+    .hire-reasons input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--forest); flex-shrink: 0; }
+    .hire-reasons label.checked { border-color: var(--forest); background: var(--wash); }
+    .hire-notes { width: 100%; padding: 12px 14px; border: 2px solid var(--line); border-radius: 8px; font-size: 14px; min-height: 80px; resize: vertical; font-family: inherit; margin-bottom: 6px; outline: none; }
+    .hire-notes:focus { border-color: var(--forest); }
+    .hire-error { font-size: 13px; color: var(--red); margin-bottom: 10px; display: none; }
+    .hire-error.show { display: block; }
+
+    /* ── Modal ──────────────────────────────────────── */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; justify-content: center; align-items: center; }
+    .modal-overlay.active { display: flex; }
+    .modal { background: #fff; border-radius: 14px; padding: 32px 28px; max-width: 440px; width: 90%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+    .modal h3 { font-size: 18px; color: var(--forest); margin-bottom: 8px; }
+    .modal p { font-size: 14px; color: var(--ink-soft); margin-bottom: 20px; }
+    .modal .modal-architect-name { font-weight: 700; color: var(--forest); }
+    .modal input { width: 100%; padding: 14px 16px; border: 2px solid var(--line); border-radius: 8px; font-size: 15px; margin-bottom: 16px; outline: none; transition: border-color 0.15s; }
+    .modal input:focus { border-color: var(--forest); }
+    .modal-buttons { display: flex; gap: 10px; }
+    .modal-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink-soft); margin-bottom: 7px; }
+    .modal h3 + .modal-label { margin-top: 18px; }
+    .modal p.modal-why { margin-bottom: 10px; }
+    .modal p.modal-note { font-size: 12.5px; margin: 2px 0 18px; }
+
+    /* ── House questions ──────────────────────────────────────────────
+       Segmented buttons, not <select> or radios. Three reasons: one tap
+       instead of tap-scroll-tap on a phone, every option visible so the
+       question answers itself, and no native control to fight.
+
+       .hq-opt is a <button>, NOT an <input> — `.modal input {width:100%}`
+       above would stretch a radio across the dialog. Anything added here
+       that IS an input must override that width explicitly, as .hq-num
+       and .hq-link do.
+
+       The card art these replaced was cut on beta feedback: the drawings
+       asked a homeowner to match their house to a cross-section, which is
+       an architect's way of seeing. Words are slower to read and faster
+       to answer. */
+    .hq { margin-bottom: 16px; }
+    .hq-q { font-size: 13.5px; color: var(--forest); font-weight: 600; margin-bottom: 7px; }
+    .hq-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .hq-opt { padding: 9px 14px; border: 2px solid var(--line); border-radius: 8px;
+      background: #fff; font: inherit; font-size: 14px; color: var(--ink-soft);
+      cursor: pointer; transition: border-color .15s, background .15s, color .15s; }
+    .hq-opt:hover { border-color: var(--forest); color: var(--forest); }
+    .hq-opt[aria-pressed="true"] { border-color: var(--forest); background: var(--forest); color: #fff; font-weight: 600; }
+    .hq-err .hq-opt { border-color: #c0392b; }
+    .hq-nums { display: flex; gap: 10px; }
+    .hq-num-wrap { flex: 1; }
+    .hq-num-lab { font-size: 11.5px; color: var(--ink-soft); margin-bottom: 5px; }
+    .modal input.hq-num { width: 100%; margin-bottom: 0; padding: 11px 12px; font-size: 15px; text-align: center; }
+    .modal input.hq-link { margin-bottom: 6px; font-size: 14px; padding: 12px 14px; }
+    .hq-hint { font-size: 12px; color: var(--ink-soft); line-height: 1.5; margin: 0 0 16px; }
+    /* Hidden until the foundation answer makes it a real question. Asking a
+       slab owner about a walk-out basement invites a wrong answer. */
+    #hq-walkout { display: none; }
+    #hq-walkout.on { display: block; }
+    /* ── Timeline note (shown above the selectable architect cards) ──── */
+    #arch-timeline-note { display: none; font-size: 13px; line-height: 1.55; color: var(--forest); background: #f4f7f4; border-radius: 8px; padding: 11px 14px; margin-bottom: 16px; }
+    #arch-timeline-note b { font-weight: 700; }
+    .modal-buttons .btn { font-size: 15px; padding: 12px 16px; flex: 1; }
+
+    .state-message { text-align: center; padding: 80px 20px; font-size: 16px; color: var(--ink-soft); }
+    .state-message.error { color: var(--red); }
+
+    /* ── Login screen ──────────────────────────────────── */
+    .login-screen { max-width: 400px; margin: 0 auto; padding: 60px 0 40px; }
+    .login-screen h1 { font-size: 26px; font-weight: 700; letter-spacing:-.02em; color: var(--forest); text-align: center; margin-bottom: 6px; }
+    .login-screen .login-sub { font-size: 14px; color: var(--ink-soft); text-align: center; margin-bottom: 28px; }
+    .login-screen label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
+    .login-screen input { width: 100%; padding: 14px 16px; border: 2px solid var(--forest); border-radius: 8px; font-size: 16px; background: #fff; color: var(--ink); margin-bottom: 16px; outline: none; transition: border-color 0.15s; }
+    .login-screen input:focus { border-color: var(--forest); }
+    .login-screen .login-error { background: var(--red-bg); border: 1px solid var(--red); border-radius: 8px; padding: 12px 16px; font-size: 14px; color: var(--red); margin-bottom: 16px; display: none; }
+    .login-screen .btn-login { width: 100%; padding: 14px; border-radius: 8px; font-size: 16px; font-weight: 700; background: var(--forest); color: #fff; border: none; cursor: pointer; transition: opacity 0.15s; }
+    .login-screen .btn-login:hover { opacity: 0.88; }
+    .login-screen .btn-login:disabled { opacity: 0.5; cursor: not-allowed; }
+    .login-screen .login-footer { text-align: center; margin-top: 20px; font-size: 13px; color: var(--ink-soft); }
+    .login-screen .login-footer a { color: var(--forest); text-decoration: none; }
+
+    /* ── Deal picker ───────────────────────────────────── */
+    .deal-picker { max-width: 500px; margin: 0 auto; padding: 40px 0; }
+    .deal-picker h2 { font-size: 22px; font-weight: 700; letter-spacing:-.02em; color: var(--forest); text-align: center; margin-bottom: 4px; }
+    .deal-picker .pick-sub { font-size: 14px; color: var(--ink-soft); text-align: center; margin-bottom: 20px; }
+    .deal-card { background: #fff; border-radius: var(--r); padding: 16px 20px; margin-bottom: 12px; cursor: pointer; border: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; transition: box-shadow 0.15s; }
+    .deal-card:hover { box-shadow: 0 3px 12px rgba(0,0,0,0.12); }
+    .deal-card .deal-info { flex: 1; }
+    .deal-card .deal-zip { font-size: 14px; color: var(--ink-soft); }
+    .deal-card .deal-cost { font-size: 18px; font-weight: 700; color: var(--forest); }
+    .deal-card .deal-date { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+    .deal-card .deal-arrow { font-size: 20px; color: var(--line); margin-left: 12px; }
+
+    .footer { text-align: center; font-size: 12px; color: var(--ink-soft); padding: 20px 0; }
+    .footer a { color: var(--forest); text-decoration: none; }
+    /* ── Sending interstitial (30 Oct 2026) ──────────────────────────
+       The Generate interstitial from index.html, reused for the send.
+       It stays up until HubSpot's search index actually returns the new
+       consultation (the index lags writes by seconds to minutes), so
+       qpo.html opens on the timeline instead of the pre-send view.
+       Keep the mark, keyframes and timings identical to index.html. */
+    .snd{--gen-cycle:4.4s;--brass:#C9A868;position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      padding:32px 20px;text-align:center;
+      background:radial-gradient(70% 55% at 50% 38%,rgba(201,176,122,.16),rgba(201,176,122,0) 70%),
+                 linear-gradient(180deg,#f8f9f7 0%,#eef2ef 100%)}
+    .snd .gen-mark{width:min(46vw,220px);height:auto;overflow:visible}
+    .snd .gen-mark .g-fill{fill:url(#sndForest);opacity:0;animation:sndFill var(--gen-cycle) ease-in-out infinite}
+    .snd .gen-mark .g-stroke{fill:none;stroke:url(#sndBrass);stroke-width:22;stroke-linecap:butt;stroke-linejoin:round;
+      stroke-dasharray:var(--len);stroke-dashoffset:var(--len);
+      animation:sndDraw var(--gen-cycle) cubic-bezier(.45,.05,.2,1) infinite}
+    .snd .gen-mark .g-pip{fill:var(--forest);opacity:0;transform-origin:245px 255px;animation:sndPip 2.4s ease-in-out infinite}
+    .snd .gen-mark .g-pip:nth-child(5){animation-delay:.8s}
+    .snd .gen-mark .g-pip:nth-child(6){animation-delay:1.6s}
+    .snd .gen-mark.settled .g-stroke{animation:none;stroke-dashoffset:0}
+    .snd .gen-mark.settled .g-fill{animation:none;opacity:.22;transition:opacity .6s}
+    .snd .gen-mark.settled .g-pip{transform-box:fill-box;transform-origin:center;animation:sndLaunch .9s cubic-bezier(.2,.7,.3,1) forwards}
+    .snd .gen-mark.settled .g-pip:nth-child(5){animation-delay:.08s}
+    .snd .gen-mark.settled .g-pip:nth-child(6){animation-delay:.16s}
+    @keyframes sndDraw{0%{stroke-dashoffset:var(--len);opacity:1}59%{stroke-dashoffset:0;opacity:1}82%{stroke-dashoffset:0;opacity:1}96%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:var(--len);opacity:0}}
+    @keyframes sndFill{0%,52%{opacity:0}66%{opacity:.22}82%{opacity:.22}96%,100%{opacity:0}}
+    @keyframes sndPip{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.9;transform:scale(1.15)}}
+    @keyframes sndLaunch{0%{opacity:1;transform:translate(0,0) scale(1)}30%{opacity:1;transform:translate(calc(var(--dx)*.15),calc(var(--dy)*.15)) scale(1.4)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
+    .snd .gen-kicker{margin:34px 0 10px;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--forest)}
+    .snd .gen-kicker::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--brass);margin-right:8px;vertical-align:1px}
+    .snd .gen-head{margin:0;font-size:clamp(28px,4.6vw,40px);line-height:1.15;letter-spacing:-.03em;color:var(--forest);min-height:1.2em;text-wrap:balance}
+    .snd .gen-sub{margin:12px auto 0;max-width:520px;color:var(--ink-soft);font-size:16px;min-height:1.4em;text-wrap:balance}
+    .snd .gen-head,.snd .gen-sub{transition:opacity .35s ease}
+    .snd .gen-swap{opacity:0}
+    .snd .gen-bar{width:min(72vw,380px);height:5px;border-radius:999px;background:var(--line);margin:30px auto 12px;overflow:hidden}
+    .snd .gen-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--forest),#2f6b4e);transition:width 2.4s cubic-bezier(.3,.6,.4,1)}
+    .snd .gen-dots{display:flex;gap:6px;justify-content:center}
+    .snd .gen-dots b{width:6px;height:6px;border-radius:999px;background:var(--line);transition:background .3s,width .3s}
+    .snd .gen-dots b.on{background:var(--forest);width:20px}
+    .snd .gen-note{margin:22px 0 0;font-size:13px;color:var(--ink-soft)}
+    .snd .gen-skip{display:inline-block;margin-top:10px;font-size:13px;color:var(--forest);text-decoration:underline;visibility:hidden}
+    .snd .gen-skip.on{visibility:visible}
+    /* Sent state (7 Nov 2026): the screen stops and points the homeowner at
+       myScopify as the place to watch. Scrolls on short phones; the mark
+       shrinks so the card fits above the fold. */
+    .snd{overflow-y:auto;justify-content:safe center}
+    .snd .gen-mark.settled{width:min(26vw,110px);transition:width .5s ease}
+    .snd-watch{margin:22px auto 0;max-width:480px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);
+      border-radius:var(--r);padding:18px 20px;box-shadow:0 2px 10px rgba(27,59,44,.06);opacity:0;transform:translateY(6px);
+      transition:opacity .45s ease,transform .45s ease}
+    .snd-watch.on{opacity:1;transform:none}
+    .snd-watch h3{margin:0 0 6px;font-size:17px;line-height:1.3;color:var(--forest);text-wrap:balance}
+    .snd-watch p{margin:0 0 10px;font-size:14px;line-height:1.55;color:var(--ink-soft)}
+    .snd-watch .bm{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:4px 0 10px;padding:10px 12px;
+      background:var(--wash);border-radius:10px;font-size:14px;color:var(--forest)}
+    .snd-watch .bm b{font-weight:700;word-break:break-all}
+    .snd-watch .bm button{margin-left:auto;padding:6px 12px;border-radius:999px;border:1px solid var(--forest);background:#fff;
+      color:var(--forest);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+    .snd-watch .small{font-size:13px}
+    .snd-watch .mail{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+    .snd-watch .mail a{color:var(--forest);font-weight:700}
+    .snd .snd-go{display:inline-block;margin-top:16px;padding:12px 22px;border-radius:999px;background:var(--forest);color:#fff;
+      font-size:15px;font-weight:700;text-decoration:none}
+    @media (prefers-reduced-motion:reduce){
+      .snd .gen-mark .g-stroke{animation:none;stroke-dashoffset:0}
+      .snd .gen-mark .g-fill{animation:none;opacity:.22}
+      .snd .gen-mark .g-pip{animation:none;opacity:.6}
+      .snd .gen-bar i{transition:none}}
+  </style>
+<script>
+/* Ground wash: two large blobs, repositioned on every load. Each is
+   confined to its own diagonal half so they can never stack on top of
+   each other and leave one corner of the page flat. */
+(function () {
+  var r = function (lo, hi) { return lo + Math.random() * (hi - lo); };
+  var flip = Math.random() < 0.5;
+  var a = { x: r(-10, 38), y: r(-8, 34) };        // upper-left region
+  var b = { x: r(62, 108), y: r(58, 104) };       // lower-right region
+  if (flip) { a.x = r(62, 108); b.x = r(-10, 38); }   // mirror horizontally
+  var s = document.documentElement.style;
+  s.setProperty('--b1x', a.x.toFixed(1) + '%');
+  s.setProperty('--b1y', a.y.toFixed(1) + '%');
+  s.setProperty('--b1r', r(55, 76).toFixed(0) + '%');
+  s.setProperty('--b2x', b.x.toFixed(1) + '%');
+  s.setProperty('--b2y', b.y.toFixed(1) + '%');
+  s.setProperty('--b2r', r(60, 80).toFixed(0) + '%');
+})();
+
+/* Scrollbar width, for any full-bleed element that has to line up with
+   centred content. Re-measured on resize because it changes when a
+   scrollbar appears or disappears. */
+(function () {
+  var set = function () {
+    var sbw = window.innerWidth - document.documentElement.clientWidth;
+    document.documentElement.style.setProperty('--sbw', (sbw > 0 ? sbw : 0) + 'px');
+  };
+  set();
+  window.addEventListener('resize', set);
+  window.addEventListener('load', set);
+})();
+</script>
+    <!-- Stripe Elements. Loaded from js.stripe.com and nowhere else —
+         self-hosting it breaks PCI SAQ-A eligibility, because the card
+         fields have to be served by Stripe to stay out of our DOM. The
+         card number never touches this page or our servers. -->
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+      .card-gate { border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 10px 0; background: #fff; }
+      .card-gate h4 { font-size: 14px; margin: 0 0 6px; color: var(--forest); }
+      .card-gate p { font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; margin: 0 0 10px; text-wrap: balance; }
+      .card-el { padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+      .card-err { font-size: 12.5px; color: #a33; margin-top: 8px; min-height: 0; }
+      .card-save { margin-top: 12px; width: 100%; padding: 12px; background: var(--forest); color: #fff;
+                   border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+      .card-save[disabled] { background: var(--line); color: var(--ink-soft); cursor: default; }
+      .card-fine { font-size: 11.5px; color: var(--ink-soft); line-height: 1.5; margin-top: 10px; text-wrap: balance; }
+    
+    /* send.html — gate card */
+    .gate-card { background: var(--card); border-radius: var(--r); padding: 30px 34px 26px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 30px rgba(20,40,28,.06); margin-bottom: 30px; }
+    .gate-eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--leaf); margin-bottom: 8px; }
+    .gate-card h2 { margin: 0 0 16px; font-size: 26px; line-height: 1.2; letter-spacing: -.01em; color: var(--forest); }
+    .gate-lead { font-size: 17px; line-height: 1.55; color: var(--ink); margin: 0 0 12px; }
+    .gate-body { font-size: 15px; line-height: 1.6; color: var(--ink-soft); margin: 0 0 24px; }
+
+    .arc { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 0 0 20px; }
+    .arc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 18px; background: var(--wash); border-bottom: 1px solid var(--line); }
+    .arc-title { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--forest); }
+    .arc-total { font-size: 13px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+    .arc-steps { list-style: none; margin: 0; padding: 4px 0; counter-reset: step; }
+    .arc-steps li { display: grid; grid-template-columns: 92px 1fr 64px; align-items: center; gap: 12px; padding: 9px 18px; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+    .arc-steps li:last-child { border-bottom: 0; }
+    .arc-steps .who { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; text-align: center; }
+    .arc-steps li.you  .who { background: var(--forest); color: #fff; }
+    .arc-steps li.arch .who { background: #fff; color: var(--forest); border: 1px solid var(--forest); }
+    .arc-steps li.both .who { background: var(--wash); color: var(--ink-soft); }
+    .arc-steps .what { color: var(--ink); line-height: 1.4; }
+    .arc-steps .when { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--forest); text-align: right; white-space: nowrap; }
+    .arc-foot { padding: 10px 18px 12px; font-size: 12.5px; color: var(--ink-soft); background: var(--ground); border-top: 1px solid var(--line); }
+
+
+    #arch-section-title { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--forest); }
+    @media (max-width: 560px) {
+      .gate-card { padding: 22px 18px; }
+      .gate-card h2 { font-size: 22px; }
+      .arc-steps li { grid-template-columns: 78px 1fr 56px; font-size: 13.5px; padding: 8px 12px; }
+    }
+    </style>
+</head>
+
+<body data-tab="projects">
+<div class="bar">
+    <div class="logo"><img class="mk" src="data:image/png;base64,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" alt=""><span>Scopify&#174;</span></div>
+  </div>
+
+<div class="container">
+  <div id="loading" class="loading">Loading your outline…</div>
+  <div id="error" class="error" style="display:none;"></div>
+
+  <div id="send-page" style="display:none;">
+
+    <!-- ── Gate ──────────────────────────────────────────── -->
+    <div class="card gate-card" id="gate-copy">
+      <div class="gate-eyebrow" id="gate-eyebrow">One step before your architects see this</div>
+      <h2 id="gate-title">Before sending your Project Outline to architects</h2>
+
+      <p class="gate-lead">You've done the hardest part: a defined scope and a realistic budget, the two cornerstones of any successful project. Most homeowners never lay either one before calling an architect.</p>
+      <p class="gate-body" id="gate-why">That's why the architects on Scopify want to meet you. They're no longer interested in unscoped inquiries — an outline like this is what they say yes to. The slot each one offers you below is a measure of their commitment, and of the value of their time.</p>
+
+      <div class="arc">
+        <div class="arc-head">
+          <div class="arc-title">The process has deadlines on both sides</div>
+          <div class="arc-total">~10 business days total</div>
+        </div>
+        <ol class="arc-steps">
+          <li class="you"><span class="who">You</span><span class="what">pick a consultation time</span><span class="when">36 hrs</span></li>
+          <li class="both"><span class="who">Both</span><span class="what">meet — video, and on site if the architect deems it necessary</span><span class="when">&nbsp;</span></li>
+          <li class="arch"><span class="who">Architect</span><span class="what">sends your draft agreement</span><span class="when">48 hrs</span></li>
+          <li class="you"><span class="who">You</span><span class="what">review and comment — then it issues as final</span><span class="when">72 hrs</span></li>
+          <li class="arch"><span class="who">Architect</span><span class="what">answers your comments and issues the final</span><span class="when">24 hrs</span></li>
+          <li class="you"><span class="who">You</span><span class="what">sign</span><span class="when">36 hrs</span></li>
+        </ol>
+        <div class="arc-foot">Every window is business hours, and every window closes on its own — theirs and yours.</div>
+      </div>
+
+      <p class="gate-body">When you book a time, we place a <strong>$199 hold</strong> on your card. It's not a payment: attend and it's released the same day. Bookings can't be cancelled, but you can move your time once, up to 24 hours before.</p>
+
+    </div>
+
+    <!-- ── Architects ────────────────────────────────────── -->
+    <div class="architect-section" id="architect-section">
+      <h2 id="arch-section-title">Architects for You</h2>
+      <div class="arch-subtitle" id="arch-section-subtitle"></div>
+      <div id="architect-list"></div>
+    </div>
+
+    <p style="margin:18px 0 0;"><a href="#" id="back-link">&larr; Back to your outline</a></p>
+  </div>
+</div>
+
+<!-- Address Modal (verbatim from qpo.html) -->
+<div class="modal-overlay" id="address-modal">
+  <div class="modal">
+    <h3>Request Your Free Consultation</h3>
+    <div class="modal-label">Sending to</div>
+    <div id="modal-arch-list" style="margin-bottom: 18px;"></div>
+    <p class="modal-why" id="modal-why-address">Enter your address so your architects can research your property.</p>
+    <div class="modal-label">Your project address</div>
+    <input type="text" id="street-address" placeholder="123 Main Street, Apt 2B" autocomplete="street-address">
+    <input type="text" id="city" placeholder="City (e.g. Montclair)" autocomplete="address-level2">
+
+    <div class="modal-label" style="margin-top:20px;">About the house</div>
+    <p class="modal-why">A few basics so your architect arrives already knowing what they are looking at.</p>
+
+    <div class="hq" id="hq-floors">
+      <div class="hq-q">How many floors?</div>
+      <div class="hq-row">
+        <button type="button" class="hq-opt" data-hq="floors" data-val="1" aria-pressed="false">1</button>
+        <button type="button" class="hq-opt" data-hq="floors" data-val="1.5" aria-pressed="false">1.5</button>
+        <button type="button" class="hq-opt" data-hq="floors" data-val="2" aria-pressed="false">2</button>
+        <button type="button" class="hq-opt" data-hq="floors" data-val="2.5" aria-pressed="false">2.5</button>
+        <button type="button" class="hq-opt" data-hq="floors" data-val="3" aria-pressed="false">3+</button>
+      </div>
+    </div>
+
+    <div class="hq" id="hq-shape">
+      <div class="hq-q">Is it a split-level or bi-level?</div>
+      <div class="hq-row">
+        <button type="button" class="hq-opt" data-hq="shape" data-val="story" aria-pressed="false">Neither</button>
+        <button type="button" class="hq-opt" data-hq="shape" data-val="split" aria-pressed="false">Split-level</button>
+        <button type="button" class="hq-opt" data-hq="shape" data-val="bilevel" aria-pressed="false">Bi-level</button>
+      </div>
+    </div>
+
+    <div class="hq" id="hq-foundation">
+      <div class="hq-q">What is the house sitting on?</div>
+      <div class="hq-row">
+        <button type="button" class="hq-opt" data-hq="foundation" data-val="slab" aria-pressed="false">Slab</button>
+        <button type="button" class="hq-opt" data-hq="foundation" data-val="crawlspace" aria-pressed="false">Crawlspace</button>
+        <button type="button" class="hq-opt" data-hq="foundation" data-val="fullBasement" aria-pressed="false">Basement</button>
+        <button type="button" class="hq-opt" data-hq="foundation" data-val="partialCombo" aria-pressed="false">A combination</button>
+      </div>
+    </div>
+
+    <div class="hq" id="hq-walkout">
+      <div class="hq-q">Is any of the basement a walk-out?</div>
+      <div class="hq-row">
+        <button type="button" class="hq-opt" data-hq="walkout" data-val="no" aria-pressed="true">No</button>
+        <button type="button" class="hq-opt" data-hq="walkout" data-val="yes" aria-pressed="false">Yes</button>
+      </div>
+    </div>
+
+    <div class="hq">
+      <div class="hq-q">Rooms today</div>
+      <div class="hq-nums">
+        <div class="hq-num-wrap">
+          <div class="hq-num-lab">Bedrooms</div>
+          <input type="number" class="hq-num" id="hq-bedrooms" min="0" max="30" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="hq-num-wrap">
+          <div class="hq-num-lab">Full baths</div>
+          <input type="number" class="hq-num" id="hq-fullbaths" min="0" max="30" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="hq-num-wrap">
+          <div class="hq-num-lab">Half baths</div>
+          <input type="number" class="hq-num" id="hq-halfbaths" min="0" max="30" inputmode="numeric" placeholder="0">
+        </div>
+      </div>
+    </div>
+
+    <div class="hq">
+      <div class="hq-q">Listing or public record <span style="font-weight:400; color:var(--ink-soft);">(optional)</span></div>
+      <input type="url" class="hq-link" id="hq-listing" placeholder="Zillow, Redfin, Realtor.com, or your county assessor">
+      <p class="hq-hint">A link saves the architect a search. Nothing is pulled from the page &mdash; they open it themselves.</p>
+    </div>
+
+    <p class="modal-note">Your consultation is held online. Have a survey, existing drawings, or photos?
+      You will be able to add them in myScopify any time before your consultation.</p>
+    <div class="modal-buttons">
+      <button class="btn" onclick="closeAddressModal()" style="flex:1; background:#f0f0f0; color:#333; font-size:15px; padding:12px 16px;">Cancel</button>
+      <button class="btn btn-send-all" id="btn-confirm-send" onclick="confirmSendAll()" style="flex:1; font-size:15px; padding:12px 16px;">Send My Outline</button>
+    </div>
+  </div>
+</div>
+
+<script src="/stage-config.js?v=2026-09-17a"></script>
+<script src="/homeowner-session.js"></script>
+<script src="/myscopify-shell.js"></script>
+<script>
+  const API_BASE = 'https://pre-alpha-scopify-backend.netlify.app/.netlify/functions';
+
+
+  let currentDealId = null;
+  let pendingDealId = null;
+  let savedAddress = '';
+  let savedCity = '';
+  let generationCount = 1;
+  let versionSent = null;
+  let activeConsultations = [];
+  let matchedArchitects = [];
+  let matchFunnel = null;          // { inArea, takesRefinish, available, refinishOnly } from match-architects
+  // White Label (30 Oct 2026). match-architects decides; this page only
+  // renders. matchType 'host' = the outline belongs to one architect (it
+  // started on their own site), so the page is a single send to them and
+  // never names anyone else. blocked = a send is not allowed right now
+  // (an arc is live); blockedMessage is the server's own sentence.
+  let matchType = '';
+  let matchHost = null;            // { firm }
+  let matchBlocked = false;
+  let matchBlockedMsg = '';
+  let rankedArchitects = [];     // { id, name, rank }
+  let termsAcknowledgedAt = null;
+  let qpoProps = {};
+
+  // ── Session (one door: myScopify) ─────────────────────
+  (async function init() {
+    const params = new URLSearchParams(location.search);
+    pendingDealId = params.get('dealId');
+    if (!pendingDealId) { location.replace('/myscopify'); return; }
+    document.getElementById('back-link').href = '/qpo.html?dealId=' + encodeURIComponent(pendingDealId);
+
+    const s = ScopifySession.read();
+    if (!s) { bounce(); return; }
+    const ok = await validate(s.email, s.last4);
+    if (!ok) { bounce(); return; }
+    currentDealId = pendingDealId;
+    ScopifySession.startIdleWatch({ held: () => !!document.querySelector('.modal-overlay.active') });
+    await loadForSend(currentDealId);
+  })();
+
+  function bounce() {
+    location.replace('/myscopify?next=' + encodeURIComponent(location.pathname + location.search));
+  }
+
+  // Same index-lag allowance as qpo.html: retry while the session is fresh.
+  async function validate(email, last4) {
+    const s = ScopifySession.read();
+    const fresh = !!(s && s.at && (Date.now() - Number(s.at)) < 2 * 60 * 1000);
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const res = await fetch(`${API_BASE}/homeowner-login`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, phoneLast4: last4 })
+        });
+        const data = await res.json();
+        if (data && data.success) return true;
+      } catch (e) { console.error(e); }
+      if (fresh && attempt < 4) { await new Promise(r => setTimeout(r, 1500 * (attempt + 1))); continue; }
+      ScopifySession.clear();
+      return false;
+    }
+  }
+
+  // ── Load ──────────────────────────────────────────────
+  async function loadForSend(dealId) {
+    try {
+      const res = await fetch(`${API_BASE}/get-qpo?dealId=${dealId}`);
+      const data = await res.json();
+      if (!data.success) { showError('This outline was not found.'); return; }
+      const p = data.properties;
+      qpoProps = p;
+      generationCount = parseInt(p.qpo_generation_count) || 1;
+      versionSent = p.qpo_version_sent ? parseInt(p.qpo_version_sent) : null;
+      savedAddress = p.qpo_homeowner_address || '';
+      savedCity = p.homeowner_city || '';
+
+      let consultations = [];
+      try {
+        const sr = await fetch(`${API_BASE}/get-consultation-status?dealId=${dealId}`);
+        const sd = await sr.json();
+        if (sd.success) consultations = sd.consultations || [];
+      } catch (e) { console.error('status', e); }
+      activeConsultations = consultations;
+
+      let architects = [];
+      const zip = p.qpo_homeowner_zip || '';
+      if (zip) {
+        try {
+          const email = encodeURIComponent(p.qpo_homeowner_email || '');
+          const ar = await fetch(`${API_BASE}/match-architects?zip=${zip}&email=${email}&dealId=${encodeURIComponent(dealId)}`);
+          const ad = await ar.json();
+          if (ad.success && ad.architects) architects = ad.architects;
+          matchFunnel = (ad.success && ad.funnel) || null;
+          matchType = (ad.success && ad.matchType) || '';
+          matchHost = (ad.success && ad.host) || null;
+          matchBlocked = !!(ad.success && ad.blocked);
+          matchBlockedMsg = (ad.success && ad.blockedMessage) || '';
+        } catch (e) { console.error('match', e); }
+      }
+      matchedArchitects = architects;
+
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('send-page').style.display = 'block';
+      applyHostCopy();
+      renderSend();
+    } catch (err) {
+      console.error(err);
+      showError('Unable to load your outline. Please check your connection and try again.');
+    }
+  }
+
+  function showError(msg) {
+    document.getElementById('loading').style.display = 'none';
+    const el = document.getElementById('error');
+    el.textContent = msg; el.style.display = 'block';
+  }
+
+  // About waiting lives on qpo.html only (16 Sep 2026). A homeowner who has
+  // just clicked "See available architects" has already read it.
+  // Dollar amounts round to $10 on every homeowner surface.
+  function fmt(n) { return '$' + (Math.round(Number(n) / 10) * 10).toLocaleString('en-US'); }
+
+  // Re-price rule (31 Oct 2026). Same 90 days as send-qpo.js, read from
+  // qpo_form_data.generatedAt. v1 records carry no stamp and are not held.
+  const REPRICE_AFTER_DAYS = 90;
+  function outlinePricedAt() {
+    try {
+      const t = Date.parse((JSON.parse((qpoProps && qpoProps.qpo_form_data) || '{}') || {}).generatedAt);
+      return Number.isFinite(t) ? t : null;
+    } catch (e) { return null; }
+  }
+  function outlineIsStale() {
+    const t = outlinePricedAt();
+    return t !== null && (Date.now() - t) / 86400000 > REPRICE_AFTER_DAYS;
+  }
+  function pricedLabel() {
+    const t = outlinePricedAt();
+    return t === null ? '' : new Date(t).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  }
+
+  // ── Render ────────────────────────────────────────────
+  function renderSend() {
+    const container = document.getElementById('architect-list');
+    const titleEl = document.getElementById('arch-section-title');
+    const subtitleEl = document.getElementById('arch-section-subtitle');
+    const isReturning = new URLSearchParams(location.search).get('returning') === '1';
+
+    // Closed before any consultation (31 Oct 2026) — lapsed, or "Not right
+    // now" — is history, not a live request. Such an architect can be sent
+    // to again; it reaches them as a new request they accept or decline.
+    // Every consultation is checked, not the first match: after a return
+    // there are two for one architect.
+    const isClosed = c => !!(c.closed || c.notNowAt);
+    const activeCons = activeConsultations.filter(c => c.status !== 'declined' && !isClosed(c));
+    const available = matchedArchitects.filter(a => {
+      const id = String(a.id || '');
+      return !activeConsultations.some(c =>
+        String(c.architectId || '') === id && c.status !== 'declined' && !isClosed(c));
+    });
+
+    // Nothing to decide here: everyone's already been sent to. The project
+    // view owns the consultations.
+    if (available.length === 0 && activeCons.length > 0) {
+      location.replace('/qpo.html?dealId=' + encodeURIComponent(currentDealId));
+      return;
+    }
+
+    let html = '';
+    const isHost = matchType === 'host';
+    const hostFirm = esc((matchHost && matchHost.firm) || 'your architect');
+
+    // A send isn't allowed right now. The server says why, in one sentence
+    // that never names another firm on a White Label outline.
+    if (matchBlocked) {
+      // Nothing to send, so the pre-send gate has nothing to introduce.
+      const gate = document.getElementById('gate-copy');
+      if (gate) gate.style.display = 'none';
+      titleEl.textContent = 'Your outline';
+      subtitleEl.textContent = '';
+      container.innerHTML = `<div class="no-architects">
+        <p>${esc(matchBlockedMsg || 'This outline can\u2019t be sent right now.')}</p>
+        <p><a href="/myscopify#projects">Go to myScopify \u2192</a></p>
+      </div>`;
+      return;
+    }
+
+    // Priced too long ago to send (31 Oct 2026). send-qpo.js refuses an
+    // outline older than 90 days; say so here, before the homeowner picks
+    // architects and fills in the house questions for nothing.
+    if (outlineIsStale()) {
+      const gate = document.getElementById('gate-copy');
+      if (gate) gate.style.display = 'none';
+      titleEl.textContent = 'Update your outline first';
+      subtitleEl.textContent = '';
+      container.innerHTML = `<div class="no-architects">
+        <p>Costs have moved since your outline was priced in ${esc(pricedLabel())}. Update it, then send it \u2014 architects see today\u2019s numbers, and so do you.</p>
+        <p><a class="btn-send-all" style="display:block; text-align:center; text-decoration:none;" href="/?dealId=${encodeURIComponent(currentDealId)}">\u21bb Update my outline</a></p>
+      </div>`;
+      return;
+    }
+
+    // White Label, host not available (paused, or no longer serving this
+    // ZIP). Never suggests other architects.
+    if (isHost && available.length === 0) {
+      titleEl.textContent = 'Your outline';
+      subtitleEl.textContent = '';
+      container.innerHTML = `<div class="no-architects">
+        <p>${hostFirm} isn\u2019t taking new outlines right now. Your outline is saved in myProjects.</p>
+      </div>`;
+      return;
+    }
+
+    // White Label: one architect, preselected. No number badge, no choosing.
+    if (isHost) {
+      const h = available[0];
+      const hid = String(h.id || '').trim();
+      if (!rankedArchitects.length) rankedArchitects = [{ id: hid, name: h.name || '', rank: 1 }];
+      titleEl.textContent = 'Send your outline to ' + ((matchHost && matchHost.firm) || h.company || h.name || 'your architect');
+      subtitleEl.textContent = 'You\u2019ll meet first on an orientation video call, then at your home as needed.';
+      html += buildArchitectCard(h, false, 0);
+      html += `<button class="btn-send-all" id="btn-send-all" onclick="openAddressModal()">Send to ${hostFirm} \u2192</button>
+      <p class="send-reassure">${hostFirm} holds a consultation slot for you. Once they accept, you have 36 business hours to book your video call \u2014 so send when you\u2019re ready to meet.</p>`;
+      container.innerHTML = html;
+      return;
+    }
+
+    if (available.length === 0) {
+      // match-architects reports which gate went to zero: inArea → nobody
+      // serves the zip (or everyone's been seen); takesRefinish → the QPO is
+      // refinish-only and nobody nearby takes that; available → below every
+      // local minimum. Fall back to the area sentence if the funnel is absent.
+      const f = matchFunnel || {};
+      const zipTxt = esc(qpoProps.qpo_homeowner_zip || 'your area');
+      titleEl.textContent = isReturning ? 'Nobody new yet' : 'No architects yet';
+      subtitleEl.textContent = '';
+      if (f.refinishOnly) {
+        // Refinish-only regardless of inArea: the next step is the same
+        // whether nobody serves the zip or nobody takes refinish work.
+        titleEl.textContent = 'Architects for You';
+        subtitleEl.textContent = 'The architect(s) below are ready to take a look.';
+        html = `<div class="no-architects">
+          <p>At this time there are no architects available in your area who service Replacement / Refinishing projects only. However, please go to your <a href="/myscopify#projects">myProjects</a> tab in myScopify to find a list of interior designers who can assist you.</p>
+        </div>`;
+      } else if (f.takesRefinish > 0 && f.available === 0) {
+        titleEl.textContent = 'Not quite the right size yet';
+        html = `<div class="no-architects">
+          <p>Every architect serving ${zipTxt} has a minimum project size, and your outline sits just under all of them right now.</p>
+          <p><strong>What to do next:</strong> if there is more you have been considering — another room, an addition you have put off — change your scope and see where it lands. Otherwise take the outline to a contractor directly; your cost range is on it. We will email you the day an architect who takes projects at this size joins in ${zipTxt}.</p>
+        </div>`;
+      } else {
+        html = isReturning
+          ? `<div class="no-architects">Every architect in your area has already seen this outline. Your Project Outline stays exactly as it is, and we'll email you when someone new joins near you.</div>`
+          : `<div class="no-architects">No Scopify architects serve ${zipTxt} yet. Your outline is saved in myProjects, and we'll email you when one does.</div>`;
+      }
+      container.innerHTML = html;
+      return;
+    }
+
+    titleEl.textContent = activeCons.length > 0
+      ? 'More architects in your area'
+      // Returning (31 Oct 2026): the list can include an architect whose
+      // earlier request closed, so "another architect" would be wrong.
+      : (isReturning ? 'Send your outline again'
+        // Not "Top": the ranking is fit to these goals, not a judgment of
+        // the architects (15 Oct 2026).
+        : (available.length > 1 ? 'Architects in your area who can support your goals' : 'Architect in your area who can support your goals'));
+    subtitleEl.textContent = available.length > 1
+      // The heading already says "support your goals" and each card shows
+      // "Shares your goals", so the subtitle only says what to do (15 Oct 2026).
+      // "Meet" spelled out (15 Oct 2026): video first, the house only if needed.
+      ? 'Ranked by closest fit. Choose the ones you\u2019d like to meet \u2014 first on an orientation video call, then at your home as needed. Each receives your outline at the same time.'
+      : 'Select this architect to send your outline. You\u2019ll meet first on an orientation video call, then at your home as needed.';
+
+    available.forEach((a, i) => { html += buildArchitectCard(a, true, i + 1); });
+
+    html += `<button class="btn-send-all" id="btn-send-all" onclick="openAddressModal()" ${rankedArchitects.length === 0 ? 'disabled' : ''}>
+      ${rankedArchitects.length === 0
+        ? (available.length > 1 ? 'Select architects above' : 'Select the architect above')
+        : `Send to ${rankedArchitects.length} Architect${rankedArchitects.length > 1 ? 's' : ''} \u2192`}
+    </button>
+    <p class="send-reassure">Each architect you send to holds a consultation slot for you. Once they accept, you have 36 business hours to book your video call \u2014 so send when you\u2019re ready to meet.</p>`;
+
+    container.innerHTML = html;
+  }
+
+  // White Label: the gate and the address modal speak about the one firm.
+  function applyHostCopy() {
+    if (matchType !== 'host') return;
+    const firm = (matchHost && matchHost.firm) || 'your architect';
+    const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    set('gate-eyebrow', 'One step before ' + firm + ' sees this');
+    set('gate-title', 'Before sending your Project Outline to ' + firm);
+    set('gate-why', 'That\u2019s why ' + firm + ' wants to meet you. An outline like this is what they say yes to. ' +
+      'The consultation slot they hold for you is a measure of their commitment, and of the value of their time.');
+    set('modal-why-address', 'Enter your address so ' + firm + ' can research your property.');
+    document.title = 'Send Your Outline to ' + firm;
+  }
+
+  // ── Architect cards + ranking (verbatim from qpo.html) ─
+  function buildArchitectCard(a, selectable, position) {
+    const safeId = String(a.id || '').trim();
+    const rank = getRank(safeId);
+    const images = (a.portfolioImages || '').split(',').map(s => s.trim()).filter(Boolean);
+    const imgHtml = images.length > 0
+      ? `<div class="architect-thumbs">${images.map(url => `<div class="architect-thumb"><img src="${url}" alt="Portfolio work by ${a.name}"></div>`).join('')}</div>`
+      : '';
+
+    // The id is digits from HubSpot, so no quote-escaping is needed on it —
+    // unlike the address it replaces. The name still needs it.
+    const clickHandler = selectable
+      ? `onclick="toggleRank('${safeId}', '${(a.name || '').replace(/'/g, "\\'")}')"` : '';
+
+    // Firm leads, individual supports. Fall back to the person when a record
+    // carries no company so the card never renders an empty top line.
+    const cardFirm = (a.company || '').trim();
+    const cardPerson = (a.name || '').trim();
+    const cardPrimary = cardFirm || cardPerson;
+    // Town after the person — "Courtney Rombough · Montclair, NJ". Same
+    // line, same height; reads as a byline rather than a data field.
+    const cardPlace = [a.city, a.state].map(s => (s || '').trim()).filter(Boolean).join(', ');
+    const cardSecondary = [cardFirm ? cardPerson : '', cardPlace].filter(Boolean).join(' \u00B7 ');
+
+    // Fit: the homeowner's goals this architect's aspirations share.
+    // Named, not scored — the number badge carries the order, and a
+    // percentage reads as a grade (decided 21 Sep 2026).
+    const matched = Array.isArray(a.matchedGoals) ? a.matchedGoals : [];
+    const fitHtml = matched.length > 0
+      ? `<div class="architect-fit"><b>Shares your goals:</b> ${matched.map(g => esc(GOAL_LABELS[g] || g)).join(' \u00B7 ')}</div>`
+      : '';
+
+    return `
+    <div class="architect-card-v2 ${rank > 0 ? 'selected' : ''} ${selectable ? '' : 'no-select'}" ${clickHandler}>
+      ${imgHtml}
+      <div class="architect-card-body">
+        ${position ? `<div class="fit-num">${position}</div>` : ''}
+        <div class="architect-info">
+          <div class="architect-primary">${esc(cardPrimary)}</div>
+          ${cardSecondary ? `<div class="architect-secondary">${esc(cardSecondary)}</div>` : ''}
+          ${fitHtml}
+        </div>
+        ${selectable ? `<div class="pick-check" aria-hidden="true">\u2713</div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  // ── Ranking logic ──────────────────────────────────────
+  function getRank(id) {
+    const found = rankedArchitects.find(a => a.id === id);
+    return found ? found.rank : 0;
+  }
+
+  // Homeowner chooses; Scopify ranks. rank = the card's position in fit
+  // order (match-architects sorts by goals shared, ties broken fairly),
+  // so qpo_architect_rank records Scopify's order, not tapping order.
+  function toggleRank(id, name) {
+    const existing = rankedArchitects.findIndex(a => a.id === id);
+    if (existing >= 0) {
+      rankedArchitects.splice(existing, 1);
+    } else {
+      const fitRank = matchedArchitects.findIndex(a => String(a.id || '').trim() === id) + 1;
+      rankedArchitects.push({ id, name, rank: fitRank || rankedArchitects.length + 1 });
+    }
+    renderSend();
+  }
+
+  // Homeowner-facing goal wording, copied from GOAL_TAGS in index.html.
+  // Keep the two in step if a label changes.
+  const GOAL_LABELS = {
+    'old-charm-character':   'Old-house charm and character',
+    'historic-preservation': 'Meets my town\u2019s historic preservation rules',
+    'open-concept-living':   'Open-concept living areas',
+    'ample-natural-light':   'Ample natural light',
+    'built-ins-millwork':    'Built-ins and custom millwork',
+    'interior-design':       'Help with finishes and interiors',
+    'energy-efficiency':     'Energy efficiency',
+    'mobility-access':       'Design that works with mobility challenges',
+    'growing-family':        'Room for a growing family',
+    'office-study':          'Dedicated office or study space',
+    'indoor-outdoor':        'Strong indoor\u2013outdoor connection',
+    'gathering-spaces':      'Room to gather and entertain',
+    'working-kitchen':       'A kitchen that fits cooks and company',
+    'multigenerational':     'Space for parents or adult kids to live with us',
+    'sense-of-place':        'Fits its setting and neighborhood',
+  };
+
+  // ── Build timeline HTML ────────────────────────────────
+
+  function esc(str) {
+    const d = document.createElement('div');
+    d.textContent = str || '';
+    return d.innerHTML;
+  }
+
+// ── Hire modal ──────────────────────────────────────
+  let pendingHireDealId = null;
+
+
+  // ── Address modal + send (verbatim from qpo.html) ─────
+  let houseQ = { floors: '', shape: '', foundation: '', walkout: 'no' };
+
+  // Only these two make a walk-out a real question.
+  const BASEMENT_FOUNDATIONS = ['fullBasement', 'partialCombo'];
+
+  function syncWalkout() {
+    const on = BASEMENT_FOUNDATIONS.indexOf(houseQ.foundation) !== -1;
+    document.getElementById('hq-walkout').classList.toggle('on', on);
+    // Reset when it stops applying, so a slab answer cannot ship a stale
+    // 'yes' left behind by an earlier click.
+    if (!on) { houseQ.walkout = 'no'; paintGroup('walkout'); }
+  }
+
+  function paintGroup(group) {
+    document.querySelectorAll('.hq-opt[data-hq="' + group + '"]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.val === houseQ[group]));
+    });
+  }
+
+  // Delegated: the buttons are inside a modal that is in the DOM from load,
+  // so one listener at document level outlives any re-render.
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest ? e.target.closest('.hq-opt') : null;
+    if (!b) return;
+    const group = b.dataset.hq;
+    houseQ[group] = b.dataset.val;
+    paintGroup(group);
+    const block = document.getElementById('hq-' + group);
+    if (block) block.classList.remove('hq-err');
+    if (group === 'foundation') syncWalkout();
+  });
+
+  // Shape of the object written to qpo_form_data.propertyInfo. Every key the
+  // calculator used is present even when empty, so old and new records are
+  // the same shape and a renderer never has to test which era it is reading.
+  function buildPropertyInfo() {
+    const n = function (id) {
+      const v = document.getElementById(id).value.trim();
+      return v === '' ? '' : String(Math.max(0, parseInt(v, 10) || 0));
+    };
+    return {
+      numStories: houseQ.floors,
+      homeType: houseQ.floors && houseQ.shape
+        ? houseQ.floors + (houseQ.shape === 'story' ? 'story' : houseQ.shape)
+        : '',
+      foundationType: houseQ.foundation,
+      walkOutBasement: houseQ.walkout,
+      bedrooms: n('hq-bedrooms'),
+      fullBathrooms: n('hq-fullbaths'),
+      halfBathrooms: n('hq-halfbaths'),
+      constructionType: '',
+      listingUrl: document.getElementById('hq-listing').value.trim(),
+    };
+  }
+
+  // Returns the id of the first unanswered block, or null. Ordered top to
+  // bottom so the error lands on the field nearest the top of the scroll.
+  function firstMissingHouseAnswer() {
+    if (!houseQ.floors) return 'hq-floors';
+    if (!houseQ.shape) return 'hq-shape';
+    if (!houseQ.foundation) return 'hq-foundation';
+    return null;
+  }
+
+  function openAddressModal() {
+    if (rankedArchitects.length === 0) return;
+
+    // Firm name, not the individual's. A person's name stacked directly above
+    // the address fields reads as a caption for them — "whose address is this?"
+    // rankedArchitects only carries {email, name, rank}, so the firm comes from
+    // matchedArchitects, the same lookup confirmSendAll uses. Falls back to the
+    // person's name when a record has no company.
+    const listHtml = rankedArchitects
+      .sort((a, b) => a.rank - b.rank)
+      .map(a => {
+        const match = matchedArchitects.find(m => String(m.id || '') === String(a.id || ''));
+        const label = (match && match.company) ? match.company : a.name;
+        return `<div style="display:flex; align-items:center; gap:10px; padding:6px 0; font-size:14px;">
+        <span style="width:24px; height:24px; border-radius:50%; background:var(--forest); color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${a.rank}</span>
+        <span style="color:#333;">${esc(label)}</span>
+      </div>`;
+      })
+      .join('');
+    document.getElementById('modal-arch-list').innerHTML = listHtml;
+
+    if (savedAddress) document.getElementById('street-address').value = savedAddress;
+    if (savedCity) document.getElementById('city').value = savedCity;
+
+    // Re-opening after a failed send, or sending to a second batch, should
+    // not make anyone answer twice.
+    ['floors', 'shape', 'foundation', 'walkout'].forEach(paintGroup);
+    syncWalkout();
+
+    termsAcknowledgedAt = null;
+    document.getElementById('address-modal').classList.add('active');
+    if (!savedAddress) document.getElementById('street-address').focus();
+  }
+
+  function closeAddressModal() {
+    document.getElementById('address-modal').classList.remove('active');
+    const btn = document.getElementById('btn-confirm-send');
+    btn.disabled = false;
+    btn.textContent = 'Send QPO';
+  }
+
+  // ── Sending interstitial (30 Oct 2026) ────────────────────────
+  // Opens on Send and stays up until HubSpot's search index returns the
+  // new consultation(s), so qpo.html lands on the timeline. Captions are
+  // timed; the bar creeps to 66% on its own and only a confirmed send
+  // completes it. If the index is still behind after SND_CAP_MS the page
+  // opens anyway: the handoff in sessionStorage lets qpo.html draw the
+  // "Request sent" card and keep checking in the background.
+  const SND = { timers: [], step: 0, poll: null, gone: false, openedAt: 0, firms: [] };
+  const SND_STEP_MS = 2500;      // same rhythm as Generate
+  const SND_MIN_MS  = 6000;      // all three working captions get read
+  const SND_CAP_MS  = 20000;     // after the send returns, stop waiting on the index
+  const SND_READ_MS = 10000;     // the final "Sent" line stays up this long (10 s, 30 Oct 2026)
+  const JUST_SENT_KEY = 'scopifyJustSent';
+
+  function sndWho() {
+    const f = SND.firms;
+    return f.length === 1 ? f[0] : `${f.length} architects`;
+  }
+
+  function sndSteps() {
+    const list = SND.firms.length === 1 ? SND.firms[0] : SND.firms.join(' · ');
+    return [
+      ['Delivering your outline', `To ${list}`],
+      ['Starting their response clock', 'Business hours only, in your time zone'],
+      ['Letting them know it’s arrived', 'An email goes out the moment it lands'],
+    ];
+  }
+
+  function sndOpen(firms) {
+    SND.firms = firms.length ? firms : ['the architect'];
+    SND.gone = false; SND.openedAt = Date.now();
+    const st = sndSteps();
+    const el = document.createElement('div');
+    el.className = 'snd'; el.id = 'snd'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    el.innerHTML =
+      '<svg class="gen-mark" id="snd-mark" viewBox="100 100 290 310" aria-hidden="true">' +
+        '<defs>' +
+          '<linearGradient id="sndBrass" x1="0" y1="0" x2="0.03" y2="1">' +
+            '<stop offset="0" stop-color="#F6E7C4"/><stop offset=".46" stop-color="#E4CC96"/>' +
+            '<stop offset=".78" stop-color="#DCC08A"/><stop offset="1" stop-color="#C9A868"/></linearGradient>' +
+          '<linearGradient id="sndForest" x1="0" y1="0" x2="0.35" y2="1">' +
+            '<stop offset="0" stop-color="#5A8C69"/><stop offset=".45" stop-color="#2C5A40"/>' +
+            '<stop offset="1" stop-color="#15301F"/></linearGradient>' +
+        '</defs>' +
+        '<path class="g-fill" d="M128 388V240L256 128l93 79v181H128z"/>' +
+        '<path class="g-stroke" id="snd-stroke" d="M128 388V240L250 133q6-5 12 0l81 69q6 5 6 12v6q0 12-12 12h-61a13 13 0 0 0 0 26h61q12 0 12 12v94q0 12-12 12H222q-12 0-12-12v-48q0-12 12-12h62q12 0 12-12v-10"/>' +
+        '<circle class="g-pip" cx="256" cy="112" r="5" style="--dx:10px;--dy:-260px"/>' +
+        '<circle class="g-pip" cx="366" cy="300" r="5" style="--dx:300px;--dy:120px"/>' +
+        '<circle class="g-pip" cx="112" cy="392" r="5" style="--dx:-300px;--dy:160px"/>' +
+      '</svg>' +
+      '<div class="gen-kicker" id="snd-kicker">Sending your outline</div>' +
+      '<h1 class="gen-head" id="snd-head"></h1>' +
+      '<p class="gen-sub" id="snd-sub"></p>' +
+      '<div class="gen-bar"><i id="snd-bar"></i></div>' +
+      '<div class="gen-dots" id="snd-dots"><b class="on"></b><b></b><b></b><b></b></div>' +
+      '<p class="gen-note" id="snd-note">This usually takes a few seconds. Please keep this page open.</p>' +
+      '<a class="gen-skip" id="snd-skip" href="#">Go to my project now</a>';
+    document.body.appendChild(el);
+    document.getElementById('snd-head').textContent = st[0][0];
+    document.getElementById('snd-sub').textContent = st[0][1];
+    const mark = document.getElementById('snd-mark'), path = document.getElementById('snd-stroke');
+    try { mark.style.setProperty('--len', path.getTotalLength()); } catch (e) { mark.style.setProperty('--len', 1400); }
+    requestAnimationFrame(() => sndShow(0));
+    for (let n = 1; n < 3; n++) SND.timers.push(setTimeout(() => sndShow(n), n * SND_STEP_MS));
+  }
+
+  // n = 0..2 working captions; n = 3 is the final line, passed in as [head, sub].
+  function sndShow(n, finalLine) {
+    const head = document.getElementById('snd-head'), sub = document.getElementById('snd-sub');
+    const bar = document.getElementById('snd-bar'), dots = document.getElementById('snd-dots');
+    if (!head) return;
+    SND.step = n;
+    const line = finalLine || sndSteps()[n];
+    head.classList.add('gen-swap'); sub.classList.add('gen-swap');
+    setTimeout(() => {
+      if (!document.getElementById('snd-head')) return;
+      head.textContent = line[0]; sub.textContent = line[1];
+      head.classList.remove('gen-swap'); sub.classList.remove('gen-swap');
+    }, 350);
+    for (let k = 0; k < dots.children.length; k++) dots.children[k].classList.toggle('on', k <= n);
+    if (n < 3) bar.style.width = (22 + n * 22) + '%';
+  }
+
+  function sndClose() {
+    SND.timers.forEach(clearTimeout); SND.timers = [];
+    clearTimeout(SND.poll);
+    const el = document.getElementById('snd');
+    if (el) el.remove();
+  }
+
+  // Where to watch (7 Nov 2026). Homeowners treated email as the channel and
+  // missed the architect's answer when it went to spam (Sarah Rudbart, Gmail).
+  // myScopify is where an acceptance shows and where booking happens, so it is
+  // named as the place to watch, with email second. The link follows the site
+  // the homeowner is on, so a White Label subdomain keeps its own door.
+  function sndWatch(dest, go) {
+    const one = SND.firms.length === 1;
+    const url = location.host + '/myscopify';
+    const card = document.createElement('div');
+    card.className = 'snd-watch'; card.id = 'snd-watch';
+    card.innerHTML =
+      '<h3>' + (one ? 'Watch for the architect’s response in your myScopify'
+                    : 'Watch for responses from the architects in your myScopify') + '</h3>' +
+      '<p>' + (one ? 'The architect reviews your outline and signals their acceptance there.'
+                   : 'Each architect reviews your outline and signals their acceptance there.') +
+        ' That’s also where you’ll pick a consultation time.</p>' +
+      '<div class="bm"><span>Bookmark <b>' + url + '</b></span><button type="button" id="snd-copy">Copy link</button></div>' +
+      '<p class="small">Sign in any time with your email and the last 4 digits of your phone.<br>On a phone: tap Share, then Add to Home Screen.</p>' +
+      '<p class="mail">We’ll also email you from <a href="mailto:hi@scopifyapp.com">hi@scopifyapp.com</a>. ' +
+        'Add it to your contacts, and check Spam or Promotions if an update doesn’t arrive.</p>';
+    const host = document.getElementById('snd');
+    if (!host) return;
+    host.appendChild(card);
+    const btn = document.createElement('a');
+    btn.className = 'snd-go'; btn.href = dest; btn.textContent = 'Go to my project →';
+    btn.addEventListener('click', (e) => { e.preventDefault(); go(); });
+    host.appendChild(btn);
+    requestAnimationFrame(() => card.classList.add('on'));
+    const copy = document.getElementById('snd-copy');
+    copy.addEventListener('click', async () => {
+      const full = location.origin + '/myscopify';
+      let ok = false;
+      try { await navigator.clipboard.writeText(full); ok = true; } catch (e) {
+        try {
+          const t = document.createElement('textarea'); t.value = full; document.body.appendChild(t);
+          t.select(); ok = document.execCommand('copy'); t.remove();
+        } catch (e2) { ok = false; }
+      }
+      copy.textContent = ok ? 'Copied' : full;
+      if (ok) setTimeout(() => { copy.textContent = 'Copy link'; }, 2500);
+    });
+  }
+
+  // The send landed. Wait for the index, then show the deadline and go.
+  function sndConfirm(createdIds, expiresAt) {
+    const dest = '/qpo.html?dealId=' + encodeURIComponent(currentDealId);
+    const sentAt = Date.now();
+    const go = () => { if (!SND.gone) { SND.gone = true; location.href = dest; } };
+
+    const skip = document.getElementById('snd-skip');
+    if (skip) {
+      skip.href = dest;
+      skip.addEventListener('click', (e) => { e.preventDefault(); go(); });
+      SND.timers.push(setTimeout(() => skip.classList.add('on'), 8000));
+    }
+
+    const finish = () => {
+      if (SND.gone) return;
+      clearTimeout(SND.poll);
+      const wait = Math.max(0, SND_MIN_MS - (Date.now() - SND.openedAt));
+      SND.timers.push(setTimeout(() => {
+        SND.timers.forEach(clearTimeout); SND.timers = [];
+        let by = '';
+        try {
+          const SC = window.StageConfig;
+          const zip = qpoProps.qpo_homeowner_zip || '';
+          const tz = SC && SC.timeZoneForZip ? SC.timeZoneForZip(zip) : undefined;
+          by = SC && SC.formatDeadline ? SC.formatDeadline(expiresAt, tz) : '';
+        } catch (e) { by = ''; }
+        const who = sndWho();
+        const they = SND.firms.length === 1 ? 'They have' : 'Each has';
+        sndShow(3, [
+          `Sent to ${who}`,
+          by ? `${they} until ${by} to respond.` : `The architect${SND.firms.length === 1 ? '' : 's'} will respond soon.`,
+        ]);
+        const mark = document.getElementById('snd-mark'), bar = document.getElementById('snd-bar');
+        const kicker = document.getElementById('snd-kicker'), note = document.getElementById('snd-note');
+        if (kicker) kicker.textContent = 'Sent';
+        if (note) note.remove();
+        const skipNow = document.getElementById('snd-skip');
+        if (skipNow) skipNow.remove();
+        if (mark) mark.classList.add('settled');
+        if (bar) { bar.style.transition = 'width .6s ease'; bar.style.width = '100%'; }
+        sndWatch(dest, go);
+        // No auto-advance any more (7 Nov 2026). The screen now carries the
+        // myScopify bookmark and the spam note, which take a tap to act on;
+        // moving on after 10 s would pull it away mid-read. SND_READ_MS stays
+        // as the fallback for a card that fails to render.
+        if (!document.getElementById('snd-watch')) setTimeout(go, SND_READ_MS);
+      }, wait));
+    };
+
+    const check = async () => {
+      if (SND.gone) return;
+      try {
+        const r = await fetch(`${API_BASE}/get-consultation-status?dealId=${encodeURIComponent(currentDealId)}`);
+        const d = await r.json();
+        if (d.success) {
+          const have = new Set((d.consultations || []).map(c => String(c.architectDealId || '')));
+          if (createdIds.every(id => have.has(id))) { finish(); return; }
+        }
+      } catch (e) { console.error('send confirm poll', e); }
+      if (Date.now() - sentAt >= SND_CAP_MS) { finish(); return; }
+      SND.poll = setTimeout(check, 2000);
+    };
+    check();
+  }
+
+  async function confirmSendAll() {
+    const address = document.getElementById('street-address').value.trim();
+    const city = document.getElementById('city').value.split(',')[0].trim();
+    if (!address) { document.getElementById('street-address').style.borderColor = '#c0392b'; return; }
+    if (!city) { document.getElementById('city').style.borderColor = '#c0392b'; return; }
+
+    const missing = firstMissingHouseAnswer();
+    if (missing) {
+      const el = document.getElementById(missing);
+      el.classList.add('hq-err');
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    const btn = document.getElementById('btn-confirm-send');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+
+    // Firm labels for the interstitial, read before rankedArchitects is
+    // cleared. Same lookup the modal list uses: company, else the person.
+    const sendingTo = rankedArchitects.slice().sort((a, b) => a.rank - b.rank).map(a => {
+      const m = matchedArchitects.find(x => String(x.id || '') === String(a.id || ''));
+      return (m && m.company) ? m.company : a.name;
+    });
+    sndOpen(sendingTo);
+
+    // Stamped here, not earlier: it only means anything if the send lands.
+    // send-qpo.js persists it alongside the routing expiry.
+    termsAcknowledgedAt = new Date().toISOString();
+
+    try {
+      const res = await fetch(`${API_BASE}/send-qpo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          dealId: currentDealId,
+          address: address,
+          city: city,
+          architects: rankedArchitects.sort((a, b) => a.rank - b.rank),
+          // idRequested omitted on purpose: send-qpo falls back to the deal's
+          // qpo_id_requested, which generate-report derives from the goal chip.
+          termsAcknowledgedAt: termsAcknowledgedAt,
+          // Written to qpo_form_data.propertyInfo on the source deal and
+          // carried onto every clone. NOT qpo_property_info, which is a flat
+          // v1 string that nothing writes any more.
+          propertyInfo: buildPropertyInfo(),
+        })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        savedAddress = address;
+        savedCity = city;
+        versionSent = generationCount;
+
+        const justSent = [];
+        for (const created of (data.created || [])) {
+          const arch = matchedArchitects.find(a => String(a.id || '') === String(created.architectId || ''));
+          justSent.push({
+            architectDealId: created.architectDealId,
+            architectId: created.architectId || null,
+            architectName: created.name || (arch && arch.company) || 'Your architect',
+            architectFirm: arch?.company || '',
+            status: 'consultation-requested',
+            requestedAt: new Date().toISOString(),
+            expiresAt: data.expiresAt || null,
+            rank: created.rank,
+            schedulingUrl: '',
+          });
+          activeConsultations.push({
+            architectDealId: created.architectDealId,
+            architectId: created.architectId || null,
+            architectName: created.name || (arch && arch.company) || 'Your architect',
+            architectFirm: arch?.company || '',
+            status: 'consultation-requested',
+            requestedAt: new Date().toISOString(),
+            expiresAt: data.expiresAt || null,
+            rank: created.rank,
+            schedulingUrl: '',
+          });
+        }
+
+        rankedArchitects = [];
+        closeAddressModal();
+
+        // Handoff for qpo.html: if HubSpot's index is still behind when the
+        // page opens, it draws these cards itself and keeps checking.
+        try {
+          sessionStorage.setItem(JUST_SENT_KEY, JSON.stringify({
+            dealId: String(currentDealId), at: Date.now(), consultations: justSent,
+          }));
+        } catch (e) { /* private mode: qpo.html just loads without the bridge */ }
+
+        // Send is one-way. The project view owns everything from here —
+        // once the index can show it.
+        sndConfirm(justSent.map(c => String(c.architectDealId)), data.expiresAt);
+
+      } else {
+        sndClose();
+        // REPRICE_REQUIRED carries a sentence in `message`; the code itself
+        // is not for reading.
+        alert(data.message || data.error || 'Something went wrong. Please try again.');
+        btn.disabled = false;
+        btn.textContent = 'Send QPO';
+      }
+    } catch (err) {
+      console.error(err);
+      sndClose();
+      alert('Unable to send. Please check your connection and try again.');
+      btn.disabled = false;
+      btn.textContent = 'Send QPO';
+    }
+  }
+
+  // ── Send Revised QPO ──────────────────────────────────
+
+  document.getElementById('address-modal').addEventListener('click', function(e) { if (e.target === this) closeAddressModal(); });
+  document.getElementById('street-address').addEventListener('keydown', function(e) { if (e.key === 'Enter') confirmSendAll(); });
+</script>
+<script src="/privacy-footer.js" defer></script>
+</body>
+</html>

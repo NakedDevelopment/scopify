@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architect Terms — Scopify</title>
+<meta name="description" content="The agreement between architects and Scopify LLC for Scopify OS — fees, billing, consultations, and what you and we each owe the other.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#F7F6F1;
+    --wash-blush:rgba(226,186,176,.32);
+    --wash-sage:rgba(176,208,188,.34);
+    --card:#FFFFFF;
+    --ink:#17241D;
+    --ink-soft:#63756B;
+    --forest:#1B3B2C;
+    --leaf:#3E8E68;
+    --wash:#EAF3ED;
+    --line:#DFE7E1;
+    --amber:#8A6B1E;
+    --amber-bg:#FCF6E6;
+    --r:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--ground);scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{font-family:Inter,system-ui,-apple-system,sans-serif;background:transparent;
+    color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background-image:
+      radial-gradient(66% 66% at 12% 6%, var(--wash-blush), transparent 72%),
+      radial-gradient(72% 72% at 86% 78%, var(--wash-sage), transparent 72%)}
+
+  .bar{display:flex;align-items:center;gap:18px;padding:16px 28px;background:transparent;
+    border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:11px;font-weight:700;font-size:22.5px;
+    color:var(--forest);letter-spacing:-.02em;text-decoration:none}
+  .logo .regmark{font-size:16.875px;line-height:1;position:relative;top:-.26em;
+    text-decoration:none;letter-spacing:0}
+  .homelink{margin-left:auto;display:inline-flex;align-items:center;gap:6px;
+    padding:7px 15px;border:1px solid #cbd8cf;border-radius:999px;
+    background:rgba(255,255,255,.75);color:#1a3d28;font-size:12.5px;font-weight:600;
+    text-decoration:none;white-space:nowrap}
+  .homelink:hover{border-color:#1a3d28;background:#fff}
+
+  .container{max-width:760px;margin:0 auto;padding:8px 20px 96px}
+  .header{padding:44px 0 8px}
+  .eyebrow{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;
+    font-size:15px;color:var(--leaf);letter-spacing:.01em;margin-bottom:10px}
+  h1{font-size:38px;font-weight:700;letter-spacing:-.025em;color:var(--forest);
+    line-height:1.15;text-wrap:balance}
+  .updated{margin-top:12px;font-size:13.5px;color:var(--ink-soft)}
+
+  .lede{margin:28px 0 8px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r);padding:26px 28px}
+  .lede h2{font-size:17px;font-weight:700;color:var(--forest);margin-bottom:12px;letter-spacing:-.01em}
+  .lede p{font-size:15px;color:var(--ink);margin-bottom:12px;text-wrap:pretty}
+  .lede p:last-child{margin-bottom:0}
+
+  h2.sec{font-size:22px;font-weight:700;color:var(--forest);letter-spacing:-.02em;
+    margin:52px 0 6px;scroll-margin-top:20px;text-wrap:balance}
+  h2.sec .num{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;
+    color:var(--leaf);margin-right:10px;font-size:20px}
+  h3{font-size:15.5px;font-weight:700;color:var(--forest);margin:26px 0 8px}
+  p{font-size:15px;margin:12px 0;color:var(--ink);text-wrap:pretty}
+  ul{margin:12px 0 12px 22px}
+  li{font-size:15px;margin:7px 0;color:var(--ink)}
+  a{color:#1f6b4a;text-decoration:underline;text-underline-offset:2px}
+  a:hover{color:var(--forest)}
+  strong{font-weight:650}
+  .caps{font-size:14px;line-height:1.65}
+  :focus-visible{outline:2.5px solid var(--leaf);outline-offset:3px;border-radius:3px}
+
+  table{width:100%;border-collapse:collapse;margin:18px 0;background:var(--card);
+    border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  th{text-align:left;font-size:12px;font-weight:700;text-transform:uppercase;
+    letter-spacing:.05em;color:var(--ink-soft);padding:12px 14px;
+    background:var(--wash);border-bottom:1px solid var(--line)}
+  td{font-size:14px;padding:12px 14px;border-bottom:1px solid var(--line);
+    vertical-align:top;color:var(--ink)}
+  tr:last-child td{border-bottom:none}
+
+  .note{background:var(--amber-bg);border-left:3px solid var(--amber);
+    border-radius:0 8px 8px 0;padding:16px 20px;margin:20px 0}
+  .note p{margin:0;font-size:14.5px;color:#5c4a15}
+
+  .toc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    padding:22px 26px;margin:32px 0}
+  .toc h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--ink-soft);margin-bottom:12px}
+  .toc ol{margin:0;padding-left:20px}
+  .toc li{font-size:14px;margin:5px 0}
+
+  .addr{font-size:14.5px;line-height:1.7;color:var(--ink)}
+
+  footer{border-top:1px solid var(--line);margin-top:60px;padding:26px 0 0;
+    font-size:13px;color:var(--ink-soft);display:flex;gap:18px;flex-wrap:wrap}
+
+  @media (max-width:600px){
+    h1{font-size:29px}
+    h2.sec{font-size:19px}
+    .container{padding:8px 16px 72px}
+    .lede{padding:20px}
+    table{display:block;overflow-x:auto}
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <a class="logo" href="/"><span>Scopify<span class="regmark">&reg;</span></span></a>
+  <a class="homelink" href="/">Back to Scopify OS</a>
+</div>
+
+<div class="container">
+
+  <div class="header">
+    <div class="eyebrow">Scopify OS</div>
+    <h1>Architect Terms</h1>
+    <div class="updated">Last updated 30 September 2026</div>
+  </div>
+
+  <div class="lede">
+    <h2>The short version</h2>
+    <p>Scopify sends you homeowners who have already scoped and priced their project, and Scopify OS carries each one from outline to signed contract. You run your practice; we run the platform. We are <strong>not</strong> a party to your contract with the homeowner, and we do not supervise your professional work.</p>
+    <p>You pay <strong>$99 per 30-day cycle</strong>, starting with your first consultation held, and <strong>$399 for each consultation held</strong>. Everything is billed on one statement at the close of each cycle.</p>
+    <p>Full terms follow. They include an <strong>arbitration agreement and a waiver of class actions</strong> in Section 20, which affects how disputes between you and Scopify are resolved.</p>
+  </div>
+
+  <div class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#s1">Agreement to these terms</a></li>
+      <li><a href="#s2">What Scopify is — and is not</a></li>
+      <li><a href="#s3">Who may use Scopify OS</a></li>
+      <li><a href="#s4">Your account</a></li>
+      <li><a href="#s5">Your licence</a></li>
+      <li><a href="#s6">How projects reach you</a></li>
+      <li><a href="#s7">Consultations</a></li>
+      <li><a href="#s8">Fees and billing</a></li>
+      <li><a href="#s9">Your obligations</a></li>
+      <li><a href="#s10">The contract you issue</a></li>
+      <li><a href="#s11">Your content and profile</a></li>
+      <li><a href="#s12">Acceptable use</a></li>
+      <li><a href="#s13">Our intellectual property</a></li>
+      <li><a href="#s14">Third-party services</a></li>
+      <li><a href="#s15">Privacy and homeowner information</a></li>
+      <li><a href="#s16">Electronic signatures and communications</a></li>
+      <li><a href="#s17">Disclaimers</a></li>
+      <li><a href="#s18">Limitation of liability</a></li>
+      <li><a href="#s19">Indemnification</a></li>
+      <li><a href="#s20">Governing law and disputes</a></li>
+      <li><a href="#s21">Suspension and termination</a></li>
+      <li><a href="#s22">Changes to the Services and these terms</a></li>
+      <li><a href="#s23">General</a></li>
+      <li><a href="#s24">Contact us</a></li>
+    </ol>
+  </div>
+
+  <h2 class="sec" id="s1"><span class="num">01</span>Agreement to these terms</h2>
+  <p>These Architect Terms are an agreement between you and <strong>Scopify LLC</strong>, a New Jersey limited liability company at 251 Park Street, Montclair, NJ 07043 ("Scopify", "we", "us"). They cover your use of Scopify OS at os.scopifyapp.com, the consultation rooms, and the other parts of scopifyapp.com you use as a professional (the "Services").</p>
+  <p>"You" means the architect or other building professional who holds the account, and the firm on whose behalf they act. If you accept these terms for a firm, you confirm that you have authority to bind it. Homeowners use the Services under our separate <a href="https://app.scopifyapp.com/terms-and-conditions">Terms &amp; Conditions</a>.</p>
+  <p>By creating an account or using the Services you agree to these terms. If you do not agree, do not use the Services.</p>
+
+  <h2 class="sec" id="s2"><span class="num">02</span>What Scopify is — and is not</h2>
+  <p>Homeowners use Scopify to describe their home and what they are considering. We turn that into a <strong>Qualified Project Outline</strong> ("QPO") — a scoped, market-priced summary of the work — and the homeowner sends it to architects they select. Scopify OS is where you receive QPOs, hold consultations, issue your contract and track your pipeline.</p>
+
+  <h3>You are an independent business</h3>
+  <p>You are not our employee, agent, partner or joint venturer, and we do not supervise, direct or warrant your professional services. The judgement, advice, drawings and services you provide to a homeowner are yours alone. Scopify does not provide architectural, engineering, legal or financial services, and nothing in the Services is professional advice to you.</p>
+
+  <h3>What our cost figure means</h3>
+  <p>The construction figures in a QPO are estimates produced from regional construction cost data and the homeowner's information. They are a <strong>prediction, not a bid</strong>. Neither you nor any contractor is bound by them, and we do not guarantee that a project can be built for them.</p>
+
+  <div class="note">
+    <p>The order in which architects are shown to homeowners cannot be bought. No one pays for placement, priority or a better position in matching.</p>
+  </div>
+
+  <h2 class="sec" id="s3"><span class="num">03</span>Who may use Scopify OS</h2>
+  <p>You must be at least 18, practise in the United States, and hold every licence and registration your jurisdiction requires for the services you offer. The information you give us — licence details, service area, firm details and profile — must be true, and you must keep it current. We check that licence details and a service area are stated before you appear in matching; that is a records check, not an endorsement.</p>
+
+  <h2 class="sec" id="s4"><span class="num">04</span>Your account</h2>
+  <p>You sign in to Scopify OS with your email and a password. Keep the password confidential, do not share your account, and tell us immediately if you think it has been compromised. You are responsible for activity under your account.</p>
+
+  <h2 class="sec" id="s5"><span class="num">05</span>Your licence</h2>
+  <p>Subject to these terms, we grant you a non-exclusive, non-transferable, revocable licence to use the Services <strong>in and for your professional practice</strong>. This is a commercial licence: using Scopify to win and serve clients is exactly what it is for.</p>
+
+  <h2 class="sec" id="s6"><span class="num">06</span>How projects reach you</h2>
+  <ul>
+    <li>Your profile starts <strong>paused</strong>. Nothing reaches you until you switch it on, and you can pause again at any time.</li>
+    <li>Homeowners are matched to architects by how closely your aspirations fit their goals, and by service area and availability. A homeowner may send a QPO to <strong>up to three architects</strong>, who receive it at the same time and review it in parallel.</li>
+    <li>We do not promise any number of QPOs, consultations or signed contracts.</li>
+    <li>A homeowner's identity is disclosed to you once you have held a consultation with them. Their contact details reach you <strong>only once they sign your contract</strong>.</li>
+  </ul>
+
+  <h3>Time windows</h3>
+  <p>Each step — reviewing a QPO, scheduling, and the contract review — runs on a published window, shown in your dashboard wherever a clock is running. Windows are fixed and do not pause or extend on request, for you or for the homeowner. If a window expires, that step closes.</p>
+
+  <h2 class="sec" id="s7"><span class="num">07</span>Consultations</h2>
+  <p>Homeowners book consultations only in the times you publish as available. Consultations are held in a video room we provide; you and the homeowner join in your browser. <strong>Consultations are not recorded.</strong></p>
+  <p>When a homeowner books, we place a $199 hold on their card, so that the time you reserve is taken seriously. That hold is between us and the homeowner.</p>
+  <table>
+    <thead><tr><th style="width:44%">What happens</th><th>For you</th></tr></thead>
+    <tbody>
+      <tr><td>Consultation takes place (both attend)</td><td>A consultation held, billed at $399 (Section 8).</td></tr>
+      <tr><td>You release the booking <strong>24 hours or more</strong> before it starts</td><td>No charge for your first release in a billing cycle; $199 for any further release in the same cycle.</td></tr>
+      <tr><td>Less than 24 hours before it starts</td><td>The booking can no longer be released.</td></tr>
+      <tr><td>You do not attend</td><td>$199, added to your next statement.</td></tr>
+      <tr><td>The homeowner does not attend</td><td>Not billed to you, and your next statement carries a $149 credit.</td></tr>
+    </tbody>
+  </table>
+  <p>The 24-hour floor is applied strictly and without exception, so that it means the same thing for everyone.</p>
+
+  <h2 class="sec" id="s8"><span class="num">08</span>Fees and billing</h2>
+  <table>
+    <thead><tr><th style="width:34%">Charge</th><th>Terms</th></tr></thead>
+    <tbody>
+      <tr><td><strong>$99 per 30-day cycle</strong></td><td>Your Scopify OS subscription: the dashboard and membership of the matching pool. Your billing cycle starts with your first consultation held, and the $99 is billed at the close of every cycle from then on, whether or not a consultation takes place in it, until you close your account.</td></tr>
+      <tr><td><strong>$399 per consultation held</strong></td><td>A consultation that both you and the homeowner attend. Billed at the close of the cycle in which it takes place.</td></tr>
+      <tr><td><strong>$199 missed consultation</strong></td><td>When you do not attend a consultation you accepted, or release a second booking in the same cycle (Section 7).</td></tr>
+      <tr><td><strong>$149 courtesy credit</strong></td><td>When a homeowner does not attend. A credit larger than a statement carries forward to the next one. Credits are never paid out in cash.</td></tr>
+    </tbody>
+  </table>
+  <p>Any introductory terms we offer you in writing, such as free consultations, apply on top of these and are shown in your dashboard for as long as they last.</p>
+
+  <h3>Billing</h3>
+  <ul>
+    <li><strong>Card on file.</strong> You must keep a payment card on file before you accept a consultation. You authorise us to charge it for each statement.</li>
+    <li><strong>Statements.</strong> Everything is billed in arrears at the close of each 30-day cycle, on one statement, which you can view in your dashboard.</li>
+    <li><strong>Unpaid statements.</strong> If a charge fails we will retry it and tell you. If a statement remains unpaid once retries are exhausted, accepting new consultations is paused until it is paid or your card is replaced. Consultations already under way are not affected.</li>
+    <li><strong>Closing your account.</strong> Your final statement carries the $99 prorated to the day you close, together with anything else owed for that cycle.</li>
+  </ul>
+  <p>Fees are exclusive of tax, are stated in US dollars, and are non-refundable once charged, except where we have made an error — tell us and we will fix it. We may change fees on <strong>30 days' notice</strong> by email; continuing to use the Services after that means you accept the new fees.</p>
+
+  <h2 class="sec" id="s9"><span class="num">09</span>Your obligations</h2>
+  <ul>
+    <li>Hold and maintain every licence, registration and insurance your jurisdiction requires, and keep those details accurate with us.</li>
+    <li>Keep your service area, fee rate, availability and profile current. Homeowners rely on them.</li>
+    <li>Attend the consultations you accept, or release them in time (Section 7).</li>
+    <li>Own the rights to every image and portfolio item in your profile, or have permission to use it.</li>
+    <li>Use homeowner information only to serve that project. <strong>Do not add homeowners to marketing lists, sell their details, or contact them about anything else.</strong></li>
+    <li>Route leads originating on your own website into the matching pool if you have agreed to do so.</li>
+  </ul>
+  <p>Attempting to obtain a homeowner's contact details before they sign your contract, or taking a matched homeowner off the platform to avoid fees, is a material breach of these terms.</p>
+
+  <h2 class="sec" id="s10"><span class="num">10</span>The contract you issue</h2>
+  <p>Scopify OS provides a contract template, which you adapt with your own language and issue to the homeowner. How it is put together matters, so it is set out here.</p>
+  <ul>
+    <li><strong>The template fills in</strong>, from the QPO, the project goals, the scope of construction and budget, the fee and payment structure calculated from the fee rate you set, and the timeline.</li>
+    <li><strong>You supply</strong> the scope of services, the general conditions and any additional terms, through the contract template in your dashboard. That language is yours. You are responsible for it, and for making sure the contract suits your jurisdiction, your professional obligations and the project.</li>
+    <li><strong>The contract is between you and the homeowner.</strong> Scopify is not a party to it, does not act as your lawyer, and does not warrant that the document is suitable, complete or enforceable. Take your own advice on your template.</li>
+  </ul>
+  <p>Review runs on a shared window disclosed to both parties before it starts. Comment rounds within that window are not capped. The final contract is issued once, and there is no revision path after it goes out for signature.</p>
+  <p>Your fee, once fixed in an executed contract, <strong>does not increase</strong> because the scope grew during the project.</p>
+
+  <h2 class="sec" id="s11"><span class="num">11</span>Your content and profile</h2>
+  <p>You keep ownership of everything you submit — your portfolio, photographs, firm information, contract language and comments.</p>
+  <p>You grant us a non-exclusive, worldwide, royalty-free licence to host, store, reproduce, adapt and display your content <strong>solely to operate and improve the Services</strong> — for example, to show your profile and portfolio to homeowners in your service area, and to build your contracts from our template and the language you add to it. This licence ends when you delete the content or close your account, except for copies we must keep in backups, in executed contracts, or to meet a legal obligation.</p>
+  <p>We may prepare a first version of your profile from your published work, such as your website. You are responsible for reviewing it, and you can change or remove anything in it at any time.</p>
+  <p>We do not sell your content, license it to third parties for their own purposes, or use it in advertising without asking you first. If you send us feedback or a suggestion about the Services, we may act on it freely and without owing you anything.</p>
+
+  <h2 class="sec" id="s12"><span class="num">12</span>Acceptable use</h2>
+  <p>You agree not to:</p>
+  <ul>
+    <li>Use the Services unlawfully, or in breach of any regulation or professional rule that applies to you.</li>
+    <li>Submit information that is false, or impersonate anyone.</li>
+    <li>Use information obtained through the Services to harass, defraud or harm anyone, or to send unsolicited marketing.</li>
+    <li>Scrape, mine or systematically extract data, or compile a competing directory.</li>
+    <li>Use bots, scripts or automated means to access the Services.</li>
+    <li>Reverse engineer, decompile or copy the Services' software, except as the law permits.</li>
+    <li>Interfere with the Services' security or operation, or attempt to reach an account or record that is not yours.</li>
+    <li>Resell, sublicense or transfer your access to anyone else.</li>
+  </ul>
+  <p>We may investigate suspected breaches and take appropriate action, including suspension and reporting to the authorities.</p>
+
+  <h2 class="sec" id="s13"><span class="num">13</span>Our intellectual property</h2>
+  <p>The Services, including the software, the cost model, the QPO format, the contract structure, the designs, text and graphics, and the SCOPIFY&reg; mark, belong to Scopify or our licensors and are protected by intellectual property law.</p>
+  <p>You may use and download the Services' content for your practice's use of the Services. You may not republish, redistribute, sell or exploit it beyond that without our written permission. We reserve all rights not expressly granted.</p>
+
+  <h2 class="sec" id="s14"><span class="num">14</span>Third-party services</h2>
+  <p>The Services rely on providers including Stripe for payments and card storage, Daily.co for video, HubSpot for records, Netlify for hosting and Google for email. Your use of those features is also subject to their terms. We never see your full card number. We are not responsible for these providers' acts or omissions.</p>
+
+  <h2 class="sec" id="s15"><span class="num">15</span>Privacy and homeowner information</h2>
+  <p>Our <a href="https://app.scopifyapp.com/privacy-policy">Privacy Notice</a> explains what we collect about you and what homeowners see about you. It forms part of these terms.</p>
+  <p>Homeowner information you receive through the Services is given to you for one project. You are responsible for handling it lawfully and securely, for using it only for that project, and for the records you keep of it outside Scopify.</p>
+
+  <h2 class="sec" id="s16"><span class="num">16</span>Electronic signatures and communications</h2>
+  <p>You consent to receive notices, statements and agreements from us electronically, and you agree that electronic signatures on documents issued through the Services have the same legal effect as handwritten ones. You may withdraw this consent by contacting us, but doing so means we can no longer provide the Services.</p>
+
+  <h2 class="sec" id="s17"><span class="num">17</span>Disclaimers</h2>
+  <p class="caps">THE SERVICES ARE PROVIDED "AS IS" AND "AS AVAILABLE". TO THE FULLEST EXTENT PERMITTED BY LAW, WE DISCLAIM ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.</p>
+  <p class="caps">WE DO NOT WARRANT THAT YOU WILL RECEIVE ANY NUMBER OF QPOS, CONSULTATIONS OR SIGNED CONTRACTS; THAT COST ESTIMATES WILL MATCH ACTUAL COSTS; THAT A HOMEOWNER WILL ATTEND, SIGN OR PAY YOU; OR THAT THE SERVICES WILL BE UNINTERRUPTED OR ERROR-FREE.</p>
+  <p class="caps">WE ARE NOT RESPONSIBLE FOR THE ACTS, OMISSIONS OR CONDUCT OF ANY HOMEOWNER, OR FOR ANY AGREEMENT YOU ENTER INTO WITH ONE.</p>
+
+  <h2 class="sec" id="s18"><span class="num">18</span>Limitation of liability</h2>
+  <p class="caps">TO THE FULLEST EXTENT PERMITTED BY LAW, SCOPIFY AND ITS MEMBERS, OFFICERS AND AGENTS WILL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, CONSEQUENTIAL, SPECIAL, EXEMPLARY OR PUNITIVE DAMAGES, OR FOR LOST PROFITS, LOST REVENUE, LOST FEES, LOST DATA OR LOSS OF BUSINESS, EVEN IF ADVISED OF THE POSSIBILITY.</p>
+  <p class="caps">OUR TOTAL LIABILITY FOR ANY CLAIM WILL NOT EXCEED THE FEES YOU PAID US IN THE TWELVE MONTHS BEFORE THE CLAIM AROSE.</p>
+  <p>Nothing here limits liability that cannot be limited by law, including for fraud.</p>
+
+  <h2 class="sec" id="s19"><span class="num">19</span>Indemnification</h2>
+  <p>You agree to indemnify and hold Scopify harmless from claims, losses and reasonable legal costs arising from your use of the Services, your breach of these terms, your violation of law or of anyone's rights, your content and contract language, and the professional services you provide to a homeowner — including any claim a homeowner brings against us about them. We will notify you of any such claim and may take over its defence at your expense, with your cooperation.</p>
+
+  <h2 class="sec" id="s20"><span class="num">20</span>Governing law and disputes</h2>
+  <p>These terms are governed by the laws of the State of New Jersey, without regard to conflict-of-law rules.</p>
+
+  <h3>Talk to us first</h3>
+  <p>If you have a dispute, email <a href="mailto:hi@scopifyapp.com">hi@scopifyapp.com</a> with a description of it and what you would like us to do. We will try to resolve it informally within 30 days.</p>
+
+  <h3>Arbitration</h3>
+  <p class="caps">IF WE CANNOT RESOLVE A DISPUTE INFORMALLY, IT WILL BE SETTLED BY BINDING ARBITRATION RATHER THAN IN COURT, AND YOU AND WE EACH WAIVE THE RIGHT TO A JURY TRIAL.</p>
+  <p>Arbitration will be administered by the American Arbitration Association under its Commercial Arbitration Rules, available at <a href="https://www.adr.org" target="_blank" rel="noopener noreferrer">adr.org</a>, before a single arbitrator, and will take place in Essex County, New Jersey, or remotely if both of us agree. The arbitrator may award any relief a court could, and the award may be entered as a judgment.</p>
+
+  <h3>Class action waiver</h3>
+  <p class="caps">DISPUTES WILL BE ARBITRATED ONLY ON AN INDIVIDUAL BASIS. NO CLASS, COLLECTIVE OR REPRESENTATIVE PROCEEDINGS ARE PERMITTED. If this waiver is held unenforceable, the arbitration provision does not apply to that dispute.</p>
+
+  <h3>Exceptions</h3>
+  <p>Either of us may bring a claim in small claims court, and we may bring a claim to collect unpaid fees in court, or either of us may seek an injunction to protect intellectual property or stop unauthorised access, without arbitrating first.</p>
+
+  <h2 class="sec" id="s21"><span class="num">21</span>Suspension and termination</h2>
+  <p>You may close your account from your dashboard at any time. Your final statement is prorated as set out in Section 8, and fees already charged are not refunded. A contract you have executed with a homeowner is between you and them, and closing your Scopify account does not end it.</p>
+  <p>We may suspend or terminate your access if you breach these terms, if your conduct exposes us, a homeowner or another user to legal risk or harm, or if we are required to by law. Where circumstances allow, we will tell you why and give you a chance to put it right first. Amounts owed, and Sections 11, 13, 17, 18, 19, 20 and 23, survive termination.</p>
+
+  <h2 class="sec" id="s22"><span class="num">22</span>Changes to the Services and these terms</h2>
+  <p>We may change, suspend or discontinue parts of the Services. Where a change materially affects a project already under way, we will not apply it to that project mid-flight.</p>
+  <p>We may update these terms. The date at the top shows the current version. If a change is material — fees, dispute resolution, or your rights — we will give you <strong>at least 30 days' notice by email</strong> before it takes effect. Continuing to use the Services after that means you accept the change; if you do not, close your account before it takes effect.</p>
+
+  <h2 class="sec" id="s23"><span class="num">23</span>General</h2>
+  <p>These terms, the Privacy Notice and any written introductory terms we give you are the entire agreement between you and us about the Services. If any provision is unenforceable, the rest stands. Our not enforcing a right is not a waiver of it. You may not transfer your rights under these terms; we may transfer ours in connection with a merger, financing or sale of the business. Nothing here creates a partnership, joint venture, employment or agency relationship. Neither of us is liable for failures caused by events beyond our reasonable control.</p>
+
+  <h2 class="sec" id="s24"><span class="num">24</span>Contact us</h2>
+  <p class="addr">
+    <strong>Scopify LLC</strong><br>
+    251 Park Street<br>
+    Montclair, NJ 07043<br>
+    United States<br><br>
+    Email: <a href="mailto:hi@scopifyapp.com">hi@scopifyapp.com</a><br>
+    Phone: <a href="tel:+12017544044">(201) 754-4044</a>
+  </p>
+
+  <footer>
+    <a href="/architect-terms">Architect Terms</a>
+    <a href="https://app.scopifyapp.com/terms-and-conditions">Terms &amp; Conditions</a>
+    <a href="https://app.scopifyapp.com/privacy-policy">Privacy Notice</a>
+    <span>&copy; 2026 Scopify LLC</span>
+  </footer>
+
+</div>
+</body>
+</html>

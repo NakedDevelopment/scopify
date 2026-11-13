@@ -1,0 +1,19 @@
+# Scopify homeowner site (app.scopifyapp.com)
+#
+# Everything public is open to every crawler, AI assistants included.
+# The pages below sit behind a homeowner sign-in and hold one family's
+# project. They bounce a crawler to /myscopify anyway; this keeps them
+# out of crawl budgets and search results. Rules are prefixes, so
+# /send also covers /send.html?dealId=…  /qpo is spelled out exactly
+# because a bare prefix would also block /qpo-sample.png, the sample
+# outline image the landing page shows.
+User-agent: *
+Disallow: /myscopify
+Disallow: /qpo$
+Disallow: /qpo?
+Disallow: /qpo.html
+Disallow: /send
+Disallow: /contract
+Disallow: /room
+
+Sitemap: https://app.scopifyapp.com/sitemap.xml

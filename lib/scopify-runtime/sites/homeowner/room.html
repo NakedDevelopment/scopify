@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Consultation rooms must never be indexed. The URL carries an
+     identity disclosure behind it. -->
+<meta name="robots" content="noindex, nofollow">
+<title>Your Scopify Consultation</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<script crossorigin src="https://unpkg.com/@daily-co/daily-js"></script>
+<script src="/light-modal.js?v=2026-11-03"></script>
+<style>
+  :root {
+    --green: #2B5B3C; --green-dark: #1a3d28; --green-pale: #E8F5EC;
+    --border: #C8D8CD; --muted: #6B7F72; --body: #2C3A31;
+    --off: #F7FAF8; --white: #fff; --amber: #8a6d1f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--green-dark);
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    color: var(--body); min-height: 100vh;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
+  .brand {
+    color: var(--white); font-weight: 700; font-size: 18px;
+    letter-spacing: -0.01em; margin-bottom: 4px;
+  }
+  .brand span { font-family: 'IBM Plex Mono', monospace; font-weight: 400; font-size: 12px; opacity: 0.7; }
+  .sub { color: rgba(255,255,255,0.72); font-size: 13px; margin-bottom: 18px; }
+
+  .panel { background: var(--white); border-radius: 10px; padding: 24px; margin-bottom: 14px; }
+  .center { text-align: center; padding: 48px 24px; }
+
+  h1 { font-size: 20px; color: var(--green-dark); margin: 0 0 8px; text-wrap: balance; }
+  p  { font-size: 14px; line-height: 1.6; color: var(--body); margin: 0 0 10px; }
+  .muted { color: var(--muted); font-size: 13px; }
+
+  .countdown {
+    font-family: 'IBM Plex Mono', monospace; font-size: 38px; font-weight: 700;
+    color: var(--green); margin: 14px 0 6px; letter-spacing: -0.02em;
+  }
+  .when { font-size: 16px; font-weight: 700; color: var(--green-dark); }
+  .time { font-size: 14px; color: var(--green); margin-top: 2px; }
+
+  /* Identity card. Rendered only when the server sends the fields —
+     there is no hidden copy in the DOM before then. */
+  .idcard {
+    background: var(--green-pale); border: 1px solid var(--green);
+    border-radius: 8px; padding: 14px 16px; margin-bottom: 12px;
+  }
+  .idcard .label {
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
+  }
+  .idcard .val { font-size: 16px; font-weight: 700; color: var(--green-dark); margin-top: 2px; }
+  .idcard .addr { font-size: 14px; color: var(--body); margin-top: 6px; }
+
+  #frame { width: 100%; height: 74vh; min-height: 460px; border: 0; border-radius: 10px; background: #000; display: block; }
+
+  .btn {
+    display: inline-block; padding: 11px 22px; border-radius: 8px;
+    background: var(--green); color: var(--white); font-size: 14px;
+    font-weight: 700; text-decoration: none; border: none; cursor: pointer;
+    font-family: inherit;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn.ghost { background: var(--white); color: var(--green); border: 1px solid var(--green); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+  .warn { color: var(--amber); font-weight: 600; }
+
+  /* Presence line. Sits OUTSIDE .idcard on purpose — refreshIdentity
+     replaces that node wholesale and would take this with it. */
+  .presence {
+    font-size: 13px; color: var(--muted); font-style: italic;
+    margin: -4px 0 12px 2px; min-height: 18px;
+  }
+  .presence.here { color: var(--green); font-style: normal; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Scopify®<span> &nbsp;CONSULTATION</span></div>
+  <div class="sub" id="sub">Loading…</div>
+  <div id="app"><div class="panel center"><p class="muted">Loading your consultation…</p></div></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// ROOM.HTML — the consultation itself
+// ══════════════════════════════════════════════════════════════
+// Everything sensitive is decided by get-room.js. This page renders
+// what it is given and nothing more: if the identity fields aren't
+// in the response, they don't exist in the DOM. Hiding them with CSS
+// would be defeated by view-source.
+//
+// The page re-polls get-room.js at the start instant, because the
+// identity gate opens on a server clock, not this browser's.
+// ══════════════════════════════════════════════════════════════
+
+const API_BASE = 'https://pre-alpha-scopify-backend.netlify.app/.netlify/functions';
+const params = new URLSearchParams(location.search);
+const K = params.get('k') || '';
+const P = params.get('p') || '';
+
+const app = document.getElementById('app');
+const sub = document.getElementById('sub');
+let callFrame = null;
+let data = null;
+let tick = null;
+let presenceTimer = null;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+function fmt(iso) {
+  const d = new Date(iso);
+  return {
+    date: d.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' }),
+    time: d.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' }),
+  };
+}
+
+// mm:ss, or "1h 20m" past an hour. Reads as a countdown, not a clock.
+function remaining(ms) {
+  if (ms <= 0) return '00:00';
+  const total = Math.floor(ms / 1000);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  if (h > 0) return `${h}h ${String(m).padStart(2,'0')}m`;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+async function load() {
+  try {
+    const res = await fetch(`${API_BASE}/get-room?k=${encodeURIComponent(K)}&p=${encodeURIComponent(P)}`);
+    data = await res.json();
+    if (!data.success) return renderError(data.error);
+    render();
+  } catch (e) {
+    renderError("We couldn't reach the server. Please refresh.");
+  }
+}
+
+function renderError(msg) {
+  sub.textContent = '';
+  app.innerHTML = `<div class="panel center">
+    <h1>This consultation isn't available</h1>
+    <p class="muted">${esc(msg || 'Please check the link in your email.')}</p>
+  </div>`;
+}
+
+function otherParty() {
+  if (!data) return '';
+  return data.party === 'architect'
+    ? data.homeownerName
+    : (data.architect.firm || data.architect.name);
+}
+
+function render() {
+  const f = fmt(data.startAt);
+  sub.textContent = `${f.date} · ${f.time}`;
+
+  if (data.state === 'early')  return renderWaiting();
+  if (data.state === 'ended')  return renderEnded();
+  return renderOpen();
+}
+
+// Before the room opens. The countdown is the whole point of this
+// screen — an early arrival should know exactly how long to wait
+// rather than wondering whether the link is broken.
+function renderWaiting() {
+  const f = fmt(data.startAt);
+  app.innerHTML = `<div class="panel center">
+    <h1>You're early — that's a good sign</h1>
+    <div class="when">${esc(f.date)}</div>
+    <div class="time">${esc(f.time)}</div>
+    <div class="countdown" id="cd">--:--</div>
+    <p class="muted">The room opens 15 minutes before your start time. This page will let you in automatically — you can leave it open.</p>
+    <p class="muted">Meeting with <strong>${esc(otherParty())}</strong></p>
+  </div>`;
+  startTicker(new Date(data.opensAt).getTime(), () => load());
+}
+
+function renderEnded() {
+  app.innerHTML = `<div class="panel center">
+    <h1>This consultation has ended</h1>
+    <p class="muted">If you need to reach ${esc(otherParty())}, use the contact details you exchanged during the call.</p>
+  </div>`;
+}
+
+function renderOpen() {
+  const idHtml = data.identityRevealed ? identityCard() : pendingCard();
+  app.innerHTML = `${idHtml}<div class="presence" id="presence"></div>`
+    + `<div class="panel" style="padding:12px"><div id="frame"></div></div>`;
+  mountCall();
+  startPresence();
+
+  // The identity gate opens on the SERVER's clock. If we joined
+  // early, re-fetch at the start instant so the card fills in
+  // without anyone reloading.
+  if (!data.identityRevealed) {
+    const msToStart = new Date(data.startAt).getTime() - Date.now();
+    if (msToStart > 0) setTimeout(refreshIdentity, msToStart + 1500);
+  }
+}
+
+function identityCard() {
+  const addr = data.address
+    ? `<div class="addr">${esc(data.address)}</div>` : '';
+  return `<div class="idcard">
+    <div class="label">${data.party === 'architect' ? 'Homeowner' : 'Architect'}</div>
+    <div class="val">${esc(data.party === 'architect' ? data.homeownerName : (data.architect.firm || data.architect.name))}</div>
+    ${data.party === 'architect' ? addr : `<div class="addr">${esc(data.architect.name)}</div>`}
+  </div>`;
+}
+
+function pendingCard() {
+  return `<div class="idcard">
+    <div class="label">${data.party === 'architect' ? 'Homeowner' : 'Architect'}</div>
+    <div class="val">${esc(otherParty())}</div>
+    <div class="addr muted">${data.party === 'architect'
+      ? 'Full name and address appear when the consultation begins.'
+      : 'You can go ahead and join — your architect will be with you at the scheduled time.'}</div>
+  </div>`;
+}
+
+// ── Presence ────────────────────────────────────────────────
+// Whoever is sitting in the room otherwise cannot tell the
+// difference between "fighting a browser permission dialog eight
+// feet away" and "not coming." get-room.js knows; this says so.
+//
+// Paints ONE node's text. Never re-renders — that would tear down
+// the call frame and drop a live call.
+function paintPresence(other) {
+  const el = document.getElementById('presence');
+  if (!el) return;
+  const name = otherParty();
+  el.classList.remove('here');
+
+  // Once they're in the call they're visible in the tray. Saying it
+  // twice is noise.
+  if (!other || other.joined) { el.textContent = ''; return; }
+
+  if (other.arrived) {
+    el.textContent = `${name} is here — setting up their camera and mic.`;
+    el.classList.add('here');
+    return;
+  }
+  // Before the start instant, an empty room is simply early.
+  el.textContent = Date.now() >= new Date(data.startAt).getTime()
+    ? `Waiting for ${name} to arrive.`
+    : '';
+}
+
+async function pollPresence() {
+  try {
+    // presence=1 skips the Daily token mint. This runs every 20s and
+    // nobody joins with these tokens.
+    const res = await fetch(`${API_BASE}/get-room?k=${encodeURIComponent(K)}&p=${encodeURIComponent(P)}&presence=1`);
+    const fresh = await res.json();
+    if (fresh && fresh.success && fresh.other) {
+      data.other = fresh.other;
+      paintPresence(fresh.other);
+      if (fresh.other.joined) return stopPresence();
+    }
+    if (Date.now() > new Date(data.endAt).getTime()) stopPresence();
+  } catch (e) { /* keep the last painted state */ }
+}
+
+function startPresence() {
+  paintPresence(data.other);
+  if (data.other && data.other.joined) return;
+  stopPresence();
+  presenceTimer = setInterval(pollPresence, 20000);
+}
+
+function stopPresence() {
+  if (presenceTimer) clearInterval(presenceTimer);
+  presenceTimer = null;
+}
+
+async function refreshIdentity() {
+  try {
+    const res = await fetch(`${API_BASE}/get-room?k=${encodeURIComponent(K)}&p=${encodeURIComponent(P)}`);
+    const fresh = await res.json();
+    if (!fresh.success || !fresh.identityRevealed) return;
+    data.homeownerName = fresh.homeownerName;
+    data.address = fresh.address;
+    data.identityRevealed = true;
+    // Swap only the card. Re-rendering the page would tear down the
+    // call frame and drop both people out of a live meeting.
+    const card = document.querySelector('.idcard');
+    if (card) card.outerHTML = identityCard();
+  } catch (e) { /* the card stays masked; the call is unaffected */ }
+}
+
+function mountCall() {
+  const el = document.getElementById('frame');
+  if (!el || !data.roomUrl || !data.token) return;
+  callFrame = window.DailyIframe.createFrame(el, {
+    showLeaveButton: true,
+    iframeStyle: { width: '100%', height: '74vh', minHeight: '460px', border: '0', borderRadius: '10px' },
+  });
+  callFrame.on('left-meeting', onLeave);
+  callFrame.on('joined-meeting', () => { joinedCall = true; });
+  callFrame.join({ url: data.roomUrl, token: data.token });
+}
+
+// Exit lands the architect on the on-site question while they're
+// still thinking about the project. Asking later in OS is too late —
+// the answer is easiest at the moment, not the next time they log in.
+// The clock does NOT wait on it: preparing-draft starts from
+// qpo_discovery_held_at whether they answer or not.
+function onLeave() {
+  stopPresence();
+  if (data.party === 'architect') {
+    location.href = `${location.origin}/consult-wrapup.html?k=${encodeURIComponent(K)}&p=${encodeURIComponent(P)}`;
+  } else {
+    // The homeowner is asked how it went before they go (3 Nov 2026).
+    // askLight shows nothing when the consultation isn't eligible (a
+    // no-show, a booking from before the lights, an answer already on
+    // file) — then this goes straight on to the QPO.
+    leaving = true;
+    if (lightOpen) return;            // already on screen; onDone moves on
+    askLight(true);
+  }
+}
+
+// ── Catching the homeowner on the way out (4 Nov 2026) ─────────
+// Leave is not the only way out. Most homeowners close the tab, and the
+// reminder email is the weakest place to ask. So the question is also
+// raised when the homeowner reaches for the tab bar, and when they try to
+// close or navigate away.
+//
+//   Exit intent   The pointer leaves the page through the top edge (toward
+//                 the tabs or the close button). Only from 30 minutes into
+//                 the consultation, so reaching for another tab early in the
+//                 call doesn't throw a question over the video.
+//   Closing       beforeunload raises the browser's own "Leave site?"
+//                 prompt. Its wording can't be changed. If they choose to
+//                 stay, the question appears straight after.
+//
+// Homeowner only, once they have joined the call, until they answer.
+// set-light.js still decides eligibility, so a consultation that doesn't
+// qualify never shows anything. An answer in the middle of a live call
+// leaves them in the call; the page only moves on when they leave it.
+const EXIT_INTENT_AFTER_MS = 30 * 60 * 1000;
+let joinedCall = false;
+let lightOpen = false;
+let lightDone = false;      // answered, or nothing to ask
+let leaving = false;
+
+function toQpo() {
+  location.href = `${location.origin}/qpo.html?dealId=${encodeURIComponent(data.qpoDealId)}`;
+}
+
+function askLight(fromLeave) {
+  if (!window.ScopifyLight || !data || data.party !== 'homeowner') {
+    if (fromLeave) toQpo();
+    return;
+  }
+  if (lightDone) { if (fromLeave) toQpo(); return; }
+  if (lightOpen) return;
+  lightOpen = true;
+  window.ScopifyLight.open({
+    apiBase: API_BASE, k: K, p: P,
+    onDone: (light) => {
+      lightOpen = false;
+      // null with nothing shown means not eligible or already answered;
+      // either way there is nothing more to ask from this page.
+      lightDone = true;
+      if (leaving) toQpo();
+    },
+  });
+}
+
+// Both in the call (the architect's join comes from the presence poll),
+// and the consultation falls under the lights (get-room.js lightsOn). A
+// homeowner sitting alone in an empty room is never stopped on the way out.
+function wantsExitPrompt() {
+  return !!data && data.party === 'homeowner' && !!data.lightsOn
+    && joinedCall && !!(data.other && data.other.joined) && !lightDone;
+}
+
+document.addEventListener('mouseout', (e) => {
+  if (e.relatedTarget || e.clientY > 0) return;   // only leaving through the top
+  if (!wantsExitPrompt()) return;
+  const start = Date.parse(data.startAt);
+  if (!Number.isFinite(start) || Date.now() < start + EXIT_INTENT_AFTER_MS) return;
+  askLight(false);
+});
+
+window.addEventListener('beforeunload', (e) => {
+  if (!wantsExitPrompt() || leaving) return;
+  // If they stay, this timer survives and the question appears.
+  setTimeout(() => askLight(false), 400);
+  e.preventDefault();
+  e.returnValue = '';
+});
+
+function startTicker(targetMs, onReach) {
+  if (tick) clearInterval(tick);
+  const paint = () => {
+    const left = targetMs - Date.now();
+    const el = document.getElementById('cd');
+    if (el) el.textContent = remaining(left);
+    if (left <= 0) { clearInterval(tick); tick = null; onReach(); }
+  };
+  paint();
+  tick = setInterval(paint, 1000);
+}
+
+load();
+</script>
+</body>
+</html>

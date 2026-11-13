@@ -1,0 +1,46 @@
+# ═══ pre-alpha-scopify-backend / img.scopifyapp.com ═══
+# Functions, scheduled sweeps and the image upload page. GitHub → Netlify.
+# The homeowner pages (market rewrites, beta host redirect) are configured
+# in calculator-site/netlify.toml, not here.
+
+[build]
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["chrome-aws-lambda", "puppeteer-core"]
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+# ─── Never serve a stale HTML build ───────────────────────────────────────
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# ─── Scheduled functions ──────────────────────────────────────────────────
+[functions."idle-qpo-sweep"]
+  schedule = "0 14 * * *"
+
+[functions."architect-billing-run"]
+  schedule = "17 14 * * *"
+
+# Every 5 minutes. T-15 join links cannot be hit by an hourly cron, the
+# T+10 no-show adjudication needs the same resolution, and the $199 hold
+# upkeep (release on attend, re-authorize before expiry) runs here too.
+# Each pass is idempotent — qpo_reminder_24h_sent_at and
+# qpo_reminder_15m_sent_at are what stop this mailing the same homeowner
+# twelve times an hour.
+[functions."consultation-reminder-sweep"]
+  schedule = "*/5 * * * *"
+
+[functions."stage-expiry-sweep"]
+  schedule = "0 * * * *"

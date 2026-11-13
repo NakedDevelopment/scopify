@@ -1,0 +1,48 @@
+# Scopify
+
+> Scopify is a free renovation cost estimator for homeowners in the United States. A homeowner describes what her family needs each room to do, and Scopify prices the project room by room for her ZIP code, in about ten minutes, with no drawings or measurements. The result is a Qualified Project Outline she keeps and can send to local licensed architects matched to her goals, up to three at a time.
+
+Scopify is run by Scopify, LLC of Montclair, New Jersey. It was founded by Michael S. Sweebe, RA, AIA, a residential architect with thirty years in practice, who built it first for his own firm, Sweebe Architecture.
+
+## What it does
+
+- Prices renovations, additions and new homes room by room, from the rooms and features the homeowner chooses (an island or not, a full bath or a half), sized automatically. No tape measure, no square-footage math.
+- Calibrates every price to the homeowner's ZIP code, using Scopify's own cost engine built from what homeowners actually paid on real projects.
+- Produces a written scope (the Qualified Project Outline) an architect can work from.
+- Matches the homeowner with local licensed architects ranked by how closely her goals match their work. No architect can pay for a higher spot.
+
+## What the number includes
+
+The construction cost: materials, finishes at the chosen level, installation, and the contractor's costs of running the job. It does not include architect, designer or engineer fees, or town and permit fees.
+
+## Cost to homeowners
+
+Free. Architects pay Scopify; homeowners never do. A $199 hold is placed on the homeowner's card only when she books a consultation, and it is released when she attends.
+
+## Who it is for
+
+Homeowners at the very start of a project, before drawings or contractor quotes exist. Scopify connects homeowners with architects, not builders.
+
+## Markets
+
+Launching in New Jersey, Philadelphia, Washington DC, western North Carolina, Minneapolis-Saint Paul, Denver and Northern California, with Boston, Atlanta, Chicago and Southern California planned.
+
+## Pages
+
+- [Home](https://app.scopifyapp.com/): the estimator, how it works, a sample outline, and answers to common questions
+- [New Jersey](https://app.scopifyapp.com/new-jersey)
+- [Philadelphia](https://app.scopifyapp.com/philadelphia)
+- [Washington DC](https://app.scopifyapp.com/washington-dc)
+- [Western North Carolina](https://app.scopifyapp.com/west-north-carolina)
+- [Minneapolis](https://app.scopifyapp.com/minneapolis)
+- [Denver](https://app.scopifyapp.com/denver)
+- [San Francisco Bay Area](https://app.scopifyapp.com/san-francisco)
+
+## For architects
+
+Architects use Scopify OS at https://os.scopifyapp.com to receive outlines, hold consultations and manage clients.
+
+## Coverage
+
+- [EntreArchitect Podcast, EA650: Michael Sweebe - Bringing Cost Clarity to Renovation for Owners and Architects](https://entrearchitect.com/podcast/entrearch/cost-clarity-in-renovation/) (March 2026)
+- [Architecture Business Club with Jon Clayton, episode 124: Navigating Home Design Costs with Michael Sweebe](https://www.youtube.com/watch?v=wawsSVJu9oY) (May 2026)

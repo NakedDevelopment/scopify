@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scopify OS — Architect Dashboard</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon32.png?v=2">
+  <link rel="apple-touch-icon" href="/appletouchicon.png?v=2">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #F0EDE6; }
+    #root { min-height: 100vh; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+  <!-- Single source of truth for workflow stages + clock math.
+       MUST load before app.jsx: it sets window.StageConfig synchronously,
+       and app.jsx reads it at module scope. -->
+  <!-- Version strings bust the browser cache. Bump the one for any file
+       you change, on every deploy of it — without them a new app.jsx can
+       sit behind a cached copy (14 Oct 2026). -->
+  <script src="stage-config.js?v=2026-10-14b"></script>
+  <script src="qpo-cost.js?v=2026-10-14b"></script>
+  <script src="contract-render.js?v=2026-10-14b"></script>
+  <script type="text/babel" src="app.jsx?v=2026-10-16a"></script>
+</body>
+</html>

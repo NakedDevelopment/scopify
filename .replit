@@ -18,3 +18,10 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+DISABLE_CRON = "1"
+SCOPIFY_EXTERNAL_ACTIONS = "disabled"
+STRIPE_MODE = "test"

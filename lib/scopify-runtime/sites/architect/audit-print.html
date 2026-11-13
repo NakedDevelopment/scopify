@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Carries a homeowner's name and street address. Never indexed. -->
+<meta name="robots" content="noindex, nofollow">
+<title>Cost Audit — Scopify OS</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon32.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ══════════════════════════════════════════════════════════════
+     AUDIT-PRINT.HTML — the printable copy of a finalized cost audit
+     (16 Oct 2026). OS-only, behind the architect's sign-in: the architect
+     saves it as a PDF and sends it to the client themselves — Scopify
+     never sends audits to homeowners. Same tokens and line-item treatment
+     as the homeowner's QPO, so it reads as the next page of the document
+     the client already knows. The print rules drop the on-screen chrome.
+     ══════════════════════════════════════════════════════════════ */
+  :root{
+    --ground:#F7F6F1; --card:#FFFFFF; --ink:#17241D; --ink-soft:#63756B;
+    --forest:#1B3B2C; --leaf:#3E8E68; --wash:#EAF3ED; --line:#DFE7E1;
+    --amber:#8A6B1E; --amber-bg:#FCF6E6; --r:14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--ground); }
+  body { font-family: Inter, system-ui, -apple-system, sans-serif; color: var(--ink);
+    line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  .bar{display:flex;align-items:center;gap:18px;padding:16px 28px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .logo{font-weight:700;font-size:22px;color:var(--forest);letter-spacing:-.02em}
+  .homelink { margin-left:auto; display:inline-flex; align-items:center; gap:6px;
+    padding:7px 15px; border:1px solid #cbd8cf; border-radius:999px;
+    background:rgba(255,255,255,.75); color:#1a3d28; font-size:12.5px; font-weight:600;
+    text-decoration:none; white-space:nowrap; }
+  .homelink:hover { border-color:#1a3d28; background:#fff; }
+  .container { max-width: 720px; margin: 0 auto; padding: 8px 20px 80px; }
+
+  /* ── Document header: who, where, which audit ── */
+  .doc-head { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 24px;
+    padding: 30px 0 20px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+  .doc-head .who { font-size: 17px; font-weight: 700; color: var(--forest); text-wrap: balance; }
+  .doc-head .addr { font-size: 14px; color: var(--ink-soft); }
+  .doc-head .kind { text-align: right; font-size: 13px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--ink-soft); }
+  .doc-head .no { text-align: right; font-size: 26px; font-weight: 800; color: var(--forest);
+    letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .doc-head .meta { grid-column: 1 / -1; font-size: 13px; color: var(--ink-soft); margin-top: 6px; }
+  @media (max-width: 560px){
+    .doc-head { grid-template-columns: minmax(0,1fr); }
+    .doc-head .kind, .doc-head .no { text-align: left; }
+  }
+
+  .note-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+    padding: 16px 20px; margin-bottom: 20px; }
+  .note-card h2 { font-size: 13px; font-weight: 700; color: var(--forest); text-transform: uppercase;
+    letter-spacing: .06em; margin-bottom: 6px; }
+  .note-card p { font-size: 15px; white-space: pre-wrap; }
+
+  /* ── Line items, as qpo.html ── */
+  .section { background: #fff; border-radius: var(--r); margin-bottom: 16px; overflow: hidden; border: 1px solid var(--line); }
+  .section-header { padding: 12px 20px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .section-header.renovations { background: #D9E7F5; color: #1E3A5F; }
+  .section-header.additions   { background: #D7EBDD; color: var(--forest); }
+  .section-header.upgrades    { background: var(--amber-bg); color: var(--amber); }
+  .section-header.premium-addons { background: var(--line); color: var(--ink-soft); }
+  .section-subtitle { padding: 12px 20px 10px; font-size: 13px; color: var(--ink-soft); font-style: italic; line-height: 1.5; border-bottom: 1px solid var(--line); }
+  .line-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+    padding: 12px 20px; font-size: 15px; border-bottom: 1px solid var(--line); }
+  .line-item:last-child { border-bottom: none; }
+  .line-item .label { min-width: 0; }
+  .line-item .value { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .line-item.section-subtotal { background: var(--wash); }
+  .line-item.section-subtotal .label, .line-item.section-subtotal .value { font-weight: 700; }
+  .line-item.nested { padding-left: 22px; font-size: 13.5px; }
+  .line-item.nested .label::before { content: '+ '; font-weight: 600; }
+  .item-spec { display: block; font-size: 13px; color: var(--ink-soft); margin-top: 4px; line-height: 1.45; }
+  .item-contents { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 3px; line-height: 1.45; }
+  .item-note { display: block; font-size: 13px; color: var(--ink); margin-top: 4px; font-style: italic; }
+  .fy-tag { display: inline-block; margin: 6px 0 0; padding: 3px 9px; border-radius: 999px;
+    background: var(--amber-bg); border: 1px solid #E3CF97; color: var(--amber); font-size: 12px; font-weight: 700; }
+  .empty-section { padding: 12px 20px; font-size: 14px; color: var(--ink-soft); font-style: italic; }
+
+  .total-card { background: var(--forest); color: #fff; border-radius: var(--r); padding: 22px 24px;
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 10px; }
+  .total-card .total-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: rgba(255,255,255,.72); }
+  .total-card .total-value { font-size: 30px; font-weight: 700; letter-spacing:-.02em; font-variant-numeric: tabular-nums; }
+  .total-card.high-end { margin-bottom: 14px; }
+  .center-note { text-align: center; font-size: 13px; color: var(--ink-soft); font-style: italic;
+    margin: 0 0 16px; padding: 0 16px; line-height: 1.5; }
+  .cost-note { max-width: 620px; margin: 0 0 14px; padding: 0 2px; font-size: 13px; font-style: italic;
+    color: var(--ink-soft); line-height: 1.6; text-wrap: pretty; }
+
+  /* Fee — only present when the audit comes in below the contract. */
+  .fee-card { background: var(--wash); border: 1px solid var(--line); border-radius: var(--r);
+    padding: 16px 20px; margin: 6px 0 22px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 16px; align-items: baseline; }
+  .fee-card .fl { font-size: 14px; }
+  .fee-card .fv { font-size: 18px; font-weight: 700; color: var(--forest); font-variant-numeric: tabular-nums; text-align: right; }
+  .fee-card .fs { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-soft); }
+
+  .others { margin-top: 28px; }
+  .others h2 { font-size: 13px; font-weight: 700; color: var(--forest); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+  .others a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; margin-bottom: 6px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; color: var(--ink);
+    text-decoration: none; font-size: 14px; }
+  .others a:hover { border-color: var(--forest); }
+  .others a.cur { border-color: var(--forest); background: var(--wash); }
+  .others .ov { font-variant-numeric: tabular-nums; color: var(--ink-soft); white-space: nowrap; }
+
+  .actions { display: flex; gap: 10px; justify-content: flex-end; margin: 4px 0 18px; }
+  .btn-print { padding: 7px 15px; border: 1px solid #cbd8cf; border-radius: 999px; background: #fff;
+    color: var(--forest); font: 600 12.5px Inter, sans-serif; cursor: pointer; }
+  .btn-print:hover { border-color: var(--forest); }
+  .btn-pdf { background: var(--forest); border-color: var(--forest); color: #fff; }
+  .btn-pdf:hover { filter: brightness(1.08); }
+  .pdf-hint { align-self: center; font-size: 12.5px; color: #4a5a50; margin-right: auto; }
+  .msg { text-align: center; padding: 60px 16px; color: var(--ink-soft); }
+  .msg h1 { font-size: 22px; color: var(--forest); margin-bottom: 8px; }
+  .sign { margin-top: 26px; font-size: 14px; color: var(--ink-soft); }
+
+  @media print {
+    .bar, .actions, .others { display: none !important; }
+    html, body { background: #fff; }
+    .container { max-width: none; padding: 0; }
+    .section, .note-card, .fee-card, .total-card { break-inside: avoid; }
+    .total-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .section-header, .line-item.section-subtotal, .fee-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="logo">Scopify&#174;</div>
+  <a class="homelink" id="backLink" href="/">Back to cost audits</a>
+</div>
+<div class="container" id="app"><div class="msg">Loading your cost audit…</div></div>
+
+<script>
+(function(){
+  var API = 'https://os.scopifyapp.com/.netlify/functions';
+  var params = new URLSearchParams(location.search);
+  var DEAL = params.get('dealId') || params.get('deal') || '';
+  var session = {};
+  try { session = JSON.parse(sessionStorage.getItem('scopify-os-session') || localStorage.getItem('scopify-os-session') || '{}') || {}; } catch(e){}
+  var back = document.getElementById('backLink');
+  if(back && /^\d+$/.test(DEAL)) back.href = '/audit-editor.html?dealId=' + encodeURIComponent(DEAL);
+  var WANT = parseInt(params.get('n'), 10) || null;
+  var app = document.getElementById('app');
+
+  function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmt(n){ return '$' + Math.round(Number(n) || 0).toLocaleString('en-US'); }
+  function capWords(v){
+    if(!v) return '';
+    return String(v).trim().split(/\s+/).map(function(w){
+      if(/^\d/.test(w)) return w;
+      if(/^[nsew]{1,2}$/i.test(w)) return w.toUpperCase();
+      if(w === w.toLowerCase() || w === w.toUpperCase()) return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+      return w;
+    }).join(' ');
+  }
+  function fmtDate(iso){
+    try { return new Date(iso).toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' }); }
+    catch(e){ return ''; }
+  }
+  function title(a){ return 'Cost Audit ' + a.n + (a.label ? ' · ' + a.label : ''); }
+
+  function msg(h, p){
+    app.innerHTML = '<div class="msg"><h1>' + esc(h) + '</h1><p>' + esc(p || '') + '</p></div>';
+  }
+
+  // ── Line items: the same floor cards and spec lines as qpo.html ──
+  var FLOOR_ORDER = ['Basement', '1st', '2nd', '3rd/attic', 'Roof', 'Detached structure', 'Multiple'];
+  var FLOOR_LABELS = { 'Basement':'Basement', '1st':'First Floor', '2nd':'Second Floor',
+    '3rd/attic':'Third Floor / Attic', 'Roof':'Roof', 'Detached structure':'Detached Structure',
+    'Multiple':'Multiple Floors' };
+  var RELOC = { 'into-addition':'Moving into an addition', 'partly-into-addition':'Partly expanding into an addition' };
+
+  function renderItems(a){
+    var li = a.lineItems || {};
+    var SPEC = {}, FY = {};
+    (a.spaces || []).forEach(function(s){
+      if(!s || !s.uid) return;
+      var out = [];
+      if(s.finish) out.push(s.finish + ' finishes');
+      if(s.mode !== 'addition' && s.intensity) out.push(s.intensity);
+      if(RELOC[s.relocation]) out.push(RELOC[s.relocation]);
+      if(out.length) SPEC[s.uid] = out;
+      if(a.cornerLot && s.mode === 'addition' && s.frontYard === true) FY[s.uid] = 1;
+    });
+    var roomUids = {};
+    (li.renovations || []).concat(li.additions || []).forEach(function(r){ if(r.uid) roomUids[r.uid] = 1; });
+    var UPS = {}, house = [];
+    (li.upgrades || []).forEach(function(u){
+      if(u.spaceUid && roomUids[u.spaceUid]) (UPS[u.spaceUid] = UPS[u.spaceUid] || []).push(u);
+      else house.push(u);
+    });
+
+    function spec(i){
+      var h = '';
+      var s = i.uid && SPEC[i.uid];
+      var d = (i.details || []).filter(function(t){ return String(t).indexOf('Floor:') !== 0; });
+      if(s) h += '<span class="item-spec">' + s.map(esc).join(' &middot; ') + '</span>';
+      if(i.uid && FY[i.uid]) h += '<span class="fy-tag">Extends into a front yard</span>';
+      if(d.length) h += '<span class="' + (s ? 'item-contents' : 'item-spec') + '">' + d.map(esc).join(' &middot; ') + '</span>';
+      if(i.note) h += '<span class="item-note">' + esc(i.note) + '</span>';
+      return h;
+    }
+    function row(i){
+      var h = '<div class="line-item"><span class="label">' + esc(i.label) + spec(i) +
+        '</span><span class="value">' + fmt(i.value) + '</span></div>';
+      (i.uid && UPS[i.uid] || []).forEach(function(u){
+        h += '<div class="line-item nested"><span class="label">' + esc(u.label) +
+          (u.note ? '<span class="item-note">' + esc(u.note) + '</span>' : '') +
+          '</span><span class="value">' + fmt(u.value) + '</span></div>';
+      });
+      return h;
+    }
+    function floors(word, css, items){
+      if(!items || !items.length) return '';
+      var by = {};
+      items.forEach(function(i){ var f = i.floorLevel || '1st'; (by[f] = by[f] || []).push(i); });
+      var h = '';
+      FLOOR_ORDER.concat(Object.keys(by).filter(function(f){ return FLOOR_ORDER.indexOf(f) === -1; }))
+        .forEach(function(f){
+          if(!by[f]) return;
+          h += '<div class="section"><div class="section-header ' + css + '">' +
+            esc((FLOOR_LABELS[f] || f) + ' ' + word) + '</div>' + by[f].map(row).join('') + '</div>';
+        });
+      return h;
+    }
+    var h = floors('Renovations', 'renovations', li.renovations) +
+            floors('Additions', 'additions', li.additions);
+    if(house.length){
+      h += '<div class="section"><div class="section-header upgrades">General Upgrades</div>' +
+        house.map(row).join('') + '</div>';
+    }
+    return h;
+  }
+
+  function renderAudit(data, a){
+    var hw = data.homeowner || {}, ar = a.architect || data.architect || {};
+    var names = capWords(hw.name) + (hw.cosigner ? ' & ' + capWords(hw.cosigner) : '');
+    var addr = [capWords(hw.address), [capWords(hw.city), String(hw.state || '').toUpperCase()].filter(Boolean).join(' ')]
+      .filter(Boolean).join(', ');
+    var t = a.totals || {};
+    var bare = (Number(t.lowEnd) || 0) * 0.80;
+
+    var h = '<div class="doc-head">' +
+      '<div><div class="who">' + esc(names) + '</div><div class="addr">' + esc(addr) + '</div></div>' +
+      '<div><div class="kind">Construction Cost Estimate</div><div class="no">' + esc(title(a)) + '</div></div>' +
+      '<div class="meta">' + esc([ar.firm || ar.name, fmtDate(a.issuedAt)].filter(Boolean).join(' · ')) + '</div>' +
+      '</div>';
+
+    h += '<div class="actions"><span class="pdf-hint" id="pdfHint" hidden>In the print window, set <b>Destination</b> to <b>Save as PDF</b>, then Save.</span>' +
+      '<button class="btn-print" id="printBtn">Print</button>' +
+      '<button class="btn-print btn-pdf" id="pdfBtn">Save as PDF</button></div>';
+
+    if(a.note){
+      h += '<div class="note-card"><h2>From ' + esc(ar.name || 'your architect') + '</h2><p>' + esc(a.note) + '</p></div>';
+    }
+
+    h += renderItems(a);
+
+    h += '<div class="total-card"><div class="total-label">Total Construction Cost — low end</div>' +
+      '<div class="total-value">' + fmt(t.lowEnd) + '</div></div>';
+    h += '<p class="center-note">This is your construction cost only. Your architect’s design fee is separate.</p>';
+
+    h += '<div class="section"><div class="section-header premium-addons">Premium Contractor Add-Ons</div>' +
+      '<div class="section-subtitle">Larger contracting operations itemize these services. Smaller ones bundle them into base pricing. We include them below so you can see the full range of contractor pricing available to you.</div>' +
+      '<div class="line-item"><span class="label">Demolition, Dumpsters, Crew Restroom (4.5%)</span><span class="value">' + fmt(bare * 0.045) + '</span></div>' +
+      '<div class="line-item"><span class="label">Property Protection (4.5%)</span><span class="value">' + fmt(bare * 0.045) + '</span></div>' +
+      '<div class="line-item"><span class="label">Dedicated Project Manager (7%)</span><span class="value">' + fmt(bare * 0.07) + '</span></div>' +
+      '<div class="line-item"><span class="label">Insurance / Fuel (1.5%)</span><span class="value">' + fmt(bare * 0.015) + '</span></div>' +
+      '<div class="line-item section-subtotal"><span class="label">Total Premium Add-Ons (17.5%)</span><span class="value">' + fmt(t.premium) + '</span></div>' +
+      '</div>';
+
+    h += '<div class="total-card high-end"><div class="total-label">Total Construction Cost — high end</div>' +
+      '<div class="total-value">' + fmt(t.total) + '</div></div>';
+
+    if(a.fee){
+      h += '<div class="fee-card">' +
+        '<div class="fl">Design fee at this construction cost</div><div class="fv">' + fmt(a.fee.adjustedFee) + '</div>' +
+        '<div class="fs">Your signed agreement sets the fee at ' + fmt(a.fee.contractFee) +
+        ' on a construction cost of ' + fmt(a.fee.contractLowEnd) + '. This audit comes in lower.</div></div>';
+    }
+
+    h += '<div class="cost-note">Finishes, fixtures, cabinets and built-ins are already in this number. Interior design is the service of choosing and managing them — not an extra cost for the items.</div>' +
+      '<div class="cost-note">The delta between High End and Low End construction cost is related to the caliber of construction company you hire. Leaner outfits sit at the low end; full-service firms add project management and white-glove handling. Both build excellent work.</div>' +
+      '<div class="cost-note">A cost audit is for planning. It does not change your signed agreement.</div>';
+
+    h += '<div class="sign">' + esc(ar.firm || ar.name || '') + (ar.firm && ar.name ? '<br>' + esc(ar.name) : '') +
+      '<br>' + esc(fmtDate(a.issuedAt)) + '</div>';
+
+    var all = data.audits || [];
+    if(all.length > 1){
+      h += '<div class="others"><h2>All cost audits</h2>' + all.map(function(x){
+        return '<a href="?dealId=' + encodeURIComponent(DEAL) + '&n=' + x.n + '"' + (x.n === a.n ? ' class="cur"' : '') + '>' +
+          '<span>' + esc(title(x)) + ' · ' + esc(fmtDate(x.issuedAt)) + '</span>' +
+          '<span class="ov">' + fmt(x.lowEnd) + ' – ' + fmt(x.total) + '</span></a>';
+      }).join('') + '</div>';
+    }
+
+    app.innerHTML = h;
+    document.title = title(a) + ' — ' + (names || 'Cost Audit');
+    var pb = document.getElementById('printBtn');
+    if(pb) pb.addEventListener('click', function(){ window.print(); });
+    // Save as PDF: the browser names the PDF after the page title, so give
+    // it a clean file name for the drive, e.g.
+    // "261016 Innes Cost Audit 2 - Option B" (no label: no " - ").
+    var shown = document.title;
+    var last = String(hw.name || '').trim().split(/\s+/).pop() || 'Client';
+    var day = a.issuedAt ? new Date(a.issuedAt) : new Date();
+    var yymmdd = String(day.getFullYear()).slice(-2) + ('0' + (day.getMonth() + 1)).slice(-2) + ('0' + day.getDate()).slice(-2);
+    var lbl = a.label ? String(a.label).trim() : '';
+    var fileName = (yymmdd + ' ' + capWords(last) + ' Cost Audit ' + a.n + (lbl ? ' - ' + lbl : ''))
+      .replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim();
+    var db = document.getElementById('pdfBtn'), hint = document.getElementById('pdfHint');
+    if(db) db.addEventListener('click', function(){
+      if(hint) hint.hidden = false;
+      document.title = fileName;
+      setTimeout(function(){ window.print(); }, 30);
+    });
+    window.addEventListener('afterprint', function(){ document.title = shown; });
+  }
+
+  if(!/^\d+$/.test(DEAL) || !WANT) { msg('Cost audit not found', 'Open it from the client\u2019s cost audits in Scopify OS.'); return; }
+  if(!session.email) { msg('Please sign in', 'Sign in to Scopify OS, then reopen this page.'); return; }
+
+  fetch(API + '/cost-audit?deal=' + encodeURIComponent(DEAL) + '&n=' + WANT +
+        '&email=' + encodeURIComponent(session.email))
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if(!data.success) throw new Error(data.error || 'Not found');
+      renderAudit(data, data.audit);
+    })
+    .catch(function(e){ msg('Couldn\u2019t load this cost audit', e.message || ''); });
+})();
+</script>
+</body>
+</html>

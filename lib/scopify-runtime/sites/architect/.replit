@@ -1,0 +1,12 @@
+# Replit config for scopify-os — see ../README-REPLIT.md
+modules = ["nodejs-20"]
+run = "npm install --no-audit --no-fund && node server.js"
+
+[[ports]]
+localPort = 3000
+externalPort = 80
+
+[deployment]
+deploymentTarget = "autoscale"
+build = ["npm", "install", "--omit=dev", "--no-audit", "--no-fund"]
+run = ["node", "server.js"]

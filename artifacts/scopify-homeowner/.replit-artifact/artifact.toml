@@ -1,0 +1,26 @@
+kind = "web"
+previewPath = "/"
+title = "Scopify · Homeowner"
+description = "Scopify homeowner calculator and project outline experience, migrated from the supplied application while preserving its existing interface."
+version = "1.0.0"
+id = "artifacts/scopify-homeowner"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20847
+
+[services.development]
+run = "pnpm --filter @workspace/scopify-homeowner run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/scopify-homeowner", "run", "build" ]
+run = ["node", "artifacts/scopify-homeowner/server.mjs"]
+
+[services.production.health.startup]
+path = "/healthz"
+
+[services.env]
+PORT = "20847"
+BASE_PATH = "/"

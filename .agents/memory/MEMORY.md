@@ -1,0 +1,2 @@
+- [Separate previews](preview-separation.md) — user wants homeowner, architect and backend held separately in the preview pane.
+- [Preview browser cache](preview-browser-cache.md) — screenshot browser may retain permanent redirects after the server is fixed; a fresh query distinguishes stale cache.

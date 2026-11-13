@@ -1,0 +1,219 @@
+# ═══ app.scopifyapp.com — homeowner pages (Netlify: stately-lollipop-4badb0) ═══
+# Static only. Deployed by drag-and-drop of the calculator-site folder, and
+# no functions deploy from here. Functions, the /api/* route and the cron
+# schedules live in the BACKEND folder's netlify.toml (Pre-Alpha Scopify
+# Calculator → pre-alpha-scopify-backend / img.scopifyapp.com).
+#
+# 21 Sep 2026: the market rewrites below had been saved into the backend's
+# netlify.toml by mistake, so /new-jersey and the other nineteen market URLs
+# 404'd on this site. They belong here, on the site that serves index.html.
+
+# ─── Market pages ─────────────────────────────────────────────────────────
+# Twenty-one URLs, one index.html. status = 200 is a REWRITE, not a redirect:
+# the browser keeps the market URL in the bar, which is what makes each one
+# a distinct Google Ads destination, while the file served is the same
+# single self-contained HTML the app already is.
+#
+# The page reads its market back out of location.pathname via
+# marketFromPath() in market-copy.js, and that declaration outranks edge
+# geo — an ad targeted at New Jersey must show New Jersey firms even when
+# the visitor's IP resolves to New York. The bare "/" declares nothing and
+# falls through to geo.
+#
+# Several paths per market because the headline says the ad's word back:
+# /san-francisco and /bay-area are one roster and two adjectives. Keep this
+# list and MARKETS in market-copy.js in step — a slug here with no entry
+# there serves the generic page, and an entry there with no block here 404s.
+# Regenerate rather than hand-edit:
+#   node -e "$(cat market-copy.js); console.log(allSlugs().join('\n'))"
+
+# ─── White Label icons (30 Oct 2026) ──────────────────────────────────────
+# Address bar, history and bookmarks ask the SERVER for these files, before
+# any page script runs, so on an architect's subdomain the server must
+# answer with their icons. status 200 = rewrite (URL unchanged); force =
+# true because Scopify's own files exist at the same paths. Every icon name
+# used in any page <head> is covered, both spellings.
+[[redirects]]
+  from = "https://scopify.sweebearchitecture.com/favicon.ico"
+  to = "/brand/scopify.sweebearchitecture.com/favicon.ico"
+  status = 200
+  force = true
+[[redirects]]
+  from = "https://scopify.sweebearchitecture.com/favicon32.png"
+  to = "/brand/scopify.sweebearchitecture.com/favicon-32.png"
+  status = 200
+  force = true
+[[redirects]]
+  from = "https://scopify.sweebearchitecture.com/favicon-32.png"
+  to = "/brand/scopify.sweebearchitecture.com/favicon-32.png"
+  status = 200
+  force = true
+[[redirects]]
+  from = "https://scopify.sweebearchitecture.com/appletouchicon.png"
+  to = "/brand/scopify.sweebearchitecture.com/apple-touch-icon.png"
+  status = 200
+  force = true
+[[redirects]]
+  from = "https://scopify.sweebearchitecture.com/apple-touch-icon.png"
+  to = "/brand/scopify.sweebearchitecture.com/apple-touch-icon.png"
+  status = 200
+  force = true
+[[redirects]]
+  from = "https://scopify.sweebearchitecture.com/icon-512.png"
+  to = "/brand/scopify.sweebearchitecture.com/icon-512.png"
+  status = 200
+  force = true
+[[redirects]]
+  from = "https://scopify.sweebearchitecture.com/icon512.png"
+  to = "/brand/scopify.sweebearchitecture.com/icon-512.png"
+  status = 200
+  force = true
+
+# Boston
+[[redirects]]
+  from = "/boston"
+  to = "/index.html"
+  status = 200
+
+# New Jersey
+[[redirects]]
+  from = "/new-jersey"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/north-jersey"
+  to = "/index.html"
+  status = 200
+
+# Philadelphia
+[[redirects]]
+  from = "/philadelphia"
+  to = "/index.html"
+  status = 200
+
+# Washington DC
+[[redirects]]
+  from = "/washington-dc"
+  to = "/index.html"
+  status = 200
+
+# North Carolina — /west-north-carolina is the market's canonical URL
+# (first path in market-copy.js, the one in sitemap.xml), 20 Oct 2026.
+[[redirects]]
+  from = "/west-north-carolina"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/charlotte"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/asheville"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/north-carolina"
+  to = "/index.html"
+  status = 200
+
+# Atlanta
+[[redirects]]
+  from = "/atlanta"
+  to = "/index.html"
+  status = 200
+
+# Chicago
+[[redirects]]
+  from = "/chicago"
+  to = "/index.html"
+  status = 200
+
+# Minneapolis–Saint Paul
+[[redirects]]
+  from = "/minneapolis"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/saint-paul"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/twin-cities"
+  to = "/index.html"
+  status = 200
+
+# Denver
+[[redirects]]
+  from = "/denver"
+  to = "/index.html"
+  status = 200
+
+# Northern California
+[[redirects]]
+  from = "/san-francisco"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/bay-area"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/northern-california"
+  to = "/index.html"
+  status = 200
+
+# Southern California
+[[redirects]]
+  from = "/los-angeles"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/orange-county"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/southern-california"
+  to = "/index.html"
+  status = 200
+
+# ─── Never serve a stale HTML build ───────────────────────────────────────
+# Forces the browser to revalidate index.html / qpo.html / etc. on every
+# load so a new deploy is picked up immediately.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# The market URLs are extensionless, so neither rule above catches them —
+# and they are the pages ad spend lands on, where a stale build costs most.
+# Netlify matches headers on the REQUEST path, not the file served.
+[[headers]]
+  for = "/:market"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# ─── Host redirect ────────────────────────────────────────────────────────
+# app.scopifyapp.com is the product's home (Sep 2026). beta. stays alive as
+# a permanent 301 so every QPO email, bookmark and ad callback sent before
+# the move keeps resolving. force = true because the file exists on both
+# hosts and Netlify won't redirect a path that resolves unless told to.
+[[redirects]]
+  from   = "https://beta.scopifyapp.com/*"
+  to     = "https://app.scopifyapp.com/:splat"
+  status = 301
+  force  = true

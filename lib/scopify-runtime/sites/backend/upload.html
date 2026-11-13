@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scopify · Architect Image Upload</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon32.png?v=2">
+<link rel="apple-touch-icon" href="/appletouchicon.png?v=2">
+<style>
+  :root{
+    --ink:#1a1a18; --muted:#6b6862; --line:#dcd9d2;
+    --bg:#f7f6f3; --card:#fff; --accent:#1f5c4a; --warn:#8a5a1a; --err:#9b2c2c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1040px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em;text-wrap:balance}
+  .sub{color:var(--muted);margin:0 0 28px;font-size:14px;text-wrap:balance}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+        padding:20px;margin-bottom:18px}
+  label{display:block;font-weight:600;font-size:13px;margin:0 0 6px}
+  input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);
+        border-radius:6px;font:inherit;background:#fff;color:var(--ink)}
+  textarea{resize:vertical;min-height:58px;font-size:13.5px}
+  .row{display:grid;grid-template-columns:2fr 1fr;gap:14px;align-items:end}
+  .hint{color:var(--muted);font-size:12.5px;margin-top:5px}
+  button{background:var(--accent);color:#fff;border:0;border-radius:6px;
+         padding:11px 20px;font:600 15px/1 inherit;cursor:pointer}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  .msg{padding:10px 13px;border-radius:6px;font-size:13.5px;margin-top:10px}
+  .msg.warn{background:#fdf6e8;color:var(--warn);border:1px solid #f0e0bd}
+  .msg.err{background:#fdecec;color:var(--err);border:1px solid #f3caca}
+  .msg.ok{background:#eef6f2;color:var(--accent);border:1px solid #cbe3d8}
+  code{font:12.5px ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+
+  /* Roster — every architect, grouped by state */
+  #roster{margin-top:14px;max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  #roster details{border-bottom:1px solid var(--line)}
+  #roster details:last-child{border-bottom:0}
+  #roster summary{padding:10px 12px;cursor:pointer;background:#fbfaf8;font-size:14px;
+                  display:flex;justify-content:space-between;gap:12px;list-style:none}
+  #roster summary::-webkit-details-marker{display:none}
+  #roster summary::before{content:'▸';color:var(--muted);margin-right:8px}
+  #roster details[open] summary::before{content:'▾'}
+  #roster summary .t{flex:1}
+  #roster summary small{color:var(--muted)}
+  .grp{padding:8px 12px 4px;font:600 11.5px/1 inherit;letter-spacing:.06em;text-transform:uppercase;
+       color:var(--muted);background:var(--bg)}
+  .ra a{color:var(--accent);text-decoration:none;font-size:12.5px}
+  .ra a:hover{text-decoration:underline}
+  .filters{display:flex;gap:16px;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
+  .filters label{display:inline-flex;gap:6px;align-items:center;font-weight:400;margin:0;font-size:13px;color:var(--muted)}
+  .filters input{width:auto}
+
+  /* Aspirations */
+  .asp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .aspc{border:1px solid var(--line);border-radius:14px;padding:5px 11px;font-size:12.5px;cursor:pointer;
+        background:#fff;color:var(--ink);user-select:none}
+  .aspc.on{background:#8a6d3b;border-color:#8a6d3b;color:#fff}
+  .aspc.off{opacity:.4;cursor:not-allowed}
+  .ra{display:flex;justify-content:space-between;gap:12px;align-items:center;
+      padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
+  .ra:last-child{border-bottom:0}
+  .ra:hover{background:#f3f7f5}
+  .ra.sel{background:#eef6f2}
+  .ra small{color:var(--muted)}
+  .chips{display:flex;gap:4px;flex-shrink:0}
+  .chip{font:600 11px/1 inherit;padding:4px 6px;border-radius:4px;border:1px solid var(--line);color:var(--muted)}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chip.asp.on{background:#8a6d3b;border-color:#8a6d3b}
+
+  /* Current record */
+  .current{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .cur{width:120px;font-size:11.5px;color:var(--muted);text-align:center}
+  .cur div{width:120px;height:80px;border:1px dashed var(--line);border-radius:6px;
+           background:#fbfaf8 center/cover no-repeat;margin-bottom:4px}
+
+  /* Drop + tiles */
+  #drop{border:2px dashed var(--line);border-radius:10px;padding:34px 20px;
+        text-align:center;color:var(--muted);cursor:pointer;background:#fbfaf8}
+  #drop.over{border-color:var(--accent);background:#f0f6f4;color:var(--ink)}
+  #drop.off{opacity:.5;pointer-events:none}
+  #tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:16px}
+  .tile{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff}
+  .tile img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:5px;display:block;background:#eee}
+  .tile .meta{font-size:12px;color:var(--muted);margin:6px 0}
+  .tile select{margin-bottom:8px}
+  .tile .x{background:none;color:var(--muted);padding:4px 0;font:400 12.5px inherit}
+  .tile.done{border-color:#cbe3d8;background:#f6fbf8}
+  .tile.error{border-color:#f3caca}
+  .status{font-size:12.5px;font-weight:600;margin-top:6px}
+  .status.ok{color:var(--accent)} .status.err{color:var(--err)}
+  #log div{padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+  #log div:last-child{border-bottom:0}
+  .meta0{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Architect Image Upload</h1>
+  <p class="sub">Four photos per architect, one drop. Each is resized, rotated upright,
+     and stripped of camera metadata, GPS included, in your browser before anything is sent.</p>
+
+  <div class="card">
+    <label for="key">Admin key</label>
+    <input id="key" type="password" placeholder="ADMIN_UPLOAD_KEY" autocomplete="off">
+    <div class="hint">Held for this browser tab only. Never stored.</div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label for="q">Architect</label>
+        <input id="q" placeholder="Filter by name, firm, or city">
+      </div>
+      <div>
+        <label for="cid">…or contact ID</label>
+        <input id="cid" inputmode="numeric" placeholder="e.g. 485556204273">
+      </div>
+    </div>
+    <div class="filters">
+      <label><input type="checkbox" id="hideDone"> Hide architects with all four photos and aspirations</label>
+      <span id="counts"></span>
+    </div>
+    <div class="hint">Every architect in HubSpot, launch markets first. Chips: H hero · 1 2 3 match-card photos · A aspirations.</div>
+    <div id="roster"><div class="ra"><small>Enter the admin key to load the roster.</small></div></div>
+    <div id="pickMsgs"></div>
+  </div>
+
+  <div class="card" id="work" hidden>
+    <label id="curName"></label>
+    <div class="meta0" id="curMeta"></div>
+    <div class="current" id="current"></div>
+
+    <div style="margin-top:20px">
+      <label>Aspirations <span id="aspCount" style="font-weight:400;color:var(--muted)"></span></label>
+      <div class="hint" style="margin-top:0">The defaults the recruiting email says they can change. Three to six.</div>
+      <div class="asp" id="asp"></div>
+      <div style="margin-top:10px"><button id="aspSave" class="ghost" type="button" disabled>Save aspirations</button></div>
+      <div id="aspMsgs"></div>
+    </div>
+
+    <div id="drop" style="margin-top:18px">Drop up to four photos here — from your drive or straight
+      from the architect's website — or click to choose<br>
+      <span style="font-size:12.5px">Or right-click a photo on their site, Copy image, and press Ctrl+V anywhere on this page ·
+      the widest landscape goes to hero when hero is open</span></div>
+    <input id="file" type="file" accept="image/*" multiple hidden>
+    <div style="display:flex;gap:10px;margin-top:10px">
+      <input id="imgUrl" placeholder="Or paste an image address (right-click the photo, Copy image address)">
+      <button id="fetchUrl" type="button" class="ghost" style="flex-shrink:0">Fetch</button>
+    </div>
+    <div id="tiles"></div>
+    <div id="messages"></div>
+    <div style="margin-top:16px;display:flex;gap:10px">
+      <button id="send" disabled>Upload all</button>
+      <button id="clear" class="ghost" type="button">Clear</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>Session log</label>
+    <div id="log"><div class="meta0">Nothing uploaded yet.</div></div>
+  </div>
+
+</div>
+
+<script type="module">
+import { normalize, heroPreview } from '/image-normalize.js';
+
+const SLOTS = ['hero', 'p1', 'p2', 'p3'];
+const SLOT_LABEL = { hero: 'hero — landing page carousel', p1: 'p1 — match card',
+                     p2: 'p2 — match card', p3: 'p3 — match card', '': '— choose a slot —' };
+
+// MIRROR of SPECIALIZATION_OPTIONS in app.jsx (architect-facing labels).
+// Values must match contact.scopify_specializations byte for byte; a new
+// chip is added there, on both HubSpot properties, and here.
+const ASPIRATIONS = [
+  ['old-charm-character',   'Timeless material craft and detailing'],
+  ['historic-preservation', 'Stewardship of historical preservation'],
+  ['open-concept-living',   'Spatial dynamics, flow, and adjacencies'],
+  ['ample-natural-light',   'Optimal daylighting and view capturing'],
+  ['built-ins-millwork',    'Excellence with carpentry and millwork'],
+  ['interior-design',       'Curating fine finishes and fixtures'],
+  ['energy-efficiency',     'Sustainability'],
+  ['mobility-access',       'Aging in place and accessibility'],
+  ['growing-family',        'Spatial adaptability and innovation'],
+  ['office-study',          'Live-work-study balance'],
+  ['indoor-outdoor',        'Indoor–outdoor osmosis'],
+  ['gathering-spaces',      'Spaces for communing'],
+  ['working-kitchen',       'Kitchen as the family hub'],
+  ['multigenerational',     'Multi-generational living'],
+  ['sense-of-place',        'Sense of place and respect of context'],
+];
+const ASP_MIN = 3, ASP_MAX = 6;
+
+// Launch markets first, in market-copy.js order; everything else after.
+const MARKET_STATES = [['MA','Boston'],['NJ','New Jersey'],['PA','Philadelphia'],['DC','Washington DC'],
+  ['NC','North Carolina'],['GA','Atlanta'],['IL','Chicago'],['MN','Minneapolis–Saint Paul'],
+  ['CO','Denver'],['CA','California']];
+const STATE_NAMES = {AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',
+  CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',
+  IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',
+  MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',
+  NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',
+  ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',
+  SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',
+  WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
+const NAME_TO_CODE = Object.fromEntries(Object.entries(STATE_NAMES).map(([c, n]) => [n.toUpperCase(), c]));
+NAME_TO_CODE['WASHINGTON DC'] = 'DC'; NAME_TO_CODE['WASHINGTON, DC'] = 'DC';
+
+// HubSpot's state field holds both "NJ" and "New Jersey".
+function stateCode(s) {
+  const v = String(s || '').trim().toUpperCase().replace(/\./g, '');
+  if (/^[A-Z]{2}$/.test(v)) return v;
+  return NAME_TO_CODE[v] || '';
+}
+
+// The state an architect is grouped under: the record's own state, or
+// failing that the one their ZIP falls in (list-architects derives it).
+// Self-signups carry a ZIP and no state. Display only — HubSpot unchanged.
+function stateOf(a) { return stateCode(a.state) || a.zipState || ''; }
+const fromZip = a => !stateCode(a.state) && !!a.zipState;
+
+const $ = id => document.getElementById(id);
+const key = $('key'), q = $('q'), cid = $('cid'), roster = $('roster');
+const drop = $('drop'), fileIn = $('file'), tilesEl = $('tiles');
+const send = $('send'), messages = $('messages'), log = $('log');
+
+let list = [];        // roster rows from list-architects
+let current = null;   // the selected architect
+let tiles = [];       // { uid, blob, width, height, ow, oh, name, slot, alt, warnings, preview, state, note }
+let busy = false;
+let seq = 0;
+
+// ── API ─────────────────────────────────────────────────────
+async function api(params) {
+  const res = await fetch('/api/list-architects?' + new URLSearchParams(params), {
+    headers: { 'x-scopify-admin-key': key.value.trim() },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data.architects;
+}
+
+function note(el, cls, html) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls; d.innerHTML = html;
+  el.appendChild(d);
+}
+
+// ── Roster ──────────────────────────────────────────────────
+// Loaded once (every architect), filtered and grouped in the browser.
+let openStates = new Set();
+
+function chips(a) {
+  return `<span class="chips">` +
+    ['hero', 'p1', 'p2', 'p3'].map(s =>
+      `<span class="chip ${a.slots[s] ? 'on' : ''}">${s === 'hero' ? 'H' : s.slice(1)}</span>`).join('') +
+    `<span class="chip asp ${a.aspirations ? 'on' : ''}">A</span></span>`;
+}
+
+function place(a) {
+  const st = stateOf(a) ? stateOf(a) + (fromZip(a) ? ` (from ZIP ${a.zip})` : '') : a.state;
+  return [a.city, st].filter(Boolean).join(' ') || '<i>no city or state</i>';
+}
+
+function siteUrl(w) {
+  if (!w) return '';
+  return /^https?:\/\//i.test(w) ? w : 'https://' + w;
+}
+
+const done = a => a.filled === 4 && a.aspirations;
+
+function row(a) {
+  const url = siteUrl(a.website);
+  return `
+    <div class="ra ${current && current.id === a.id ? 'sel' : ''}" data-id="${a.id}">
+      <span><b>${a.name || '(no name)'}</b> — ${a.firm || '(no firm)'}<br>
+        <small>${a.city || '<i>no city</i>'}${fromZip(a) ? ` · state from ZIP ${a.zip}` : ''} · ${a.filled}/4</small>
+        ${url ? ` · <a href="${url}" target="_blank" rel="noopener">${a.website.replace(/^https?:\/\//i, '').replace(/\/$/, '')} ↗</a>` : ' · <small><i>no website</i></small>'}</span>
+      ${chips(a)}
+    </div>`;
+}
+
+function drawRoster() {
+  const term = q.value.trim().toLowerCase();
+  const hide = $('hideDone').checked;
+  const shown = list.filter(a => {
+    if (hide && done(a)) return false;
+    if (!term) return true;
+    return [a.name, a.firm, a.city, a.state, a.zip].join(' ').toLowerCase().includes(term);
+  });
+
+  const imaged = list.filter(a => a.filled === 4).length;
+  $('counts').textContent = `${list.length} architects · ${imaged} fully imaged` +
+    (term || hide ? ` · ${shown.length} shown` : '');
+
+  if (!shown.length) {
+    roster.innerHTML = `<div class="ra"><small>No architects match.</small></div>`;
+    return;
+  }
+
+  const groups = {};
+  shown.forEach(a => { const c = stateOf(a) || '—'; (groups[c] = groups[c] || []).push(a); });
+  Object.values(groups).forEach(g => g.sort((x, y) =>
+    (x.city || '~').localeCompare(y.city || '~') || (x.name || '').localeCompare(y.name || '')));
+
+  const market = MARKET_STATES.map(m => m[0]).filter(c => groups[c]);
+  const other = Object.keys(groups).filter(c => c !== '—' && !market.includes(c)).sort();
+  if (groups['—']) other.push('—');
+
+  const block = c => {
+    const g = groups[c];
+    const m = MARKET_STATES.find(x => x[0] === c);
+    const title = c === '—' ? 'No state on record'
+      : `${c} — ${m && m[1] !== STATE_NAMES[c] ? m[1] + ', ' + STATE_NAMES[c] : STATE_NAMES[c] || c}`;
+    const full = g.filter(a => a.filled === 4).length;
+    const open = term || openStates.has(c) || (current && g.some(a => a.id === current.id));
+    return `<details data-state="${c}" ${open ? 'open' : ''}>
+      <summary><span class="t"><b>${title}</b></span>
+        <small>${g.length} architect${g.length === 1 ? '' : 's'} · ${full} fully imaged</small></summary>
+      ${g.map(row).join('')}
+    </details>`;
+  };
+
+  roster.innerHTML =
+    (market.length ? `<div class="grp">Launch markets</div>` + market.map(block).join('') : '') +
+    (other.length ? `<div class="grp">Other states</div>` + other.map(block).join('') : '');
+
+  roster.querySelectorAll('details').forEach(d => {
+    d.ontoggle = () => { if (d.open) openStates.add(d.dataset.state); else openStates.delete(d.dataset.state); };
+  });
+  roster.querySelectorAll('.ra[data-id]').forEach(el => {
+    el.onclick = e => {
+      if (e.target.closest('a')) return;      // the website link opens; it doesn't select
+      select(list.find(a => a.id === el.dataset.id));
+    };
+  });
+}
+
+async function loadRoster() {
+  $('pickMsgs').innerHTML = '';
+  if (!key.value.trim()) return;
+  roster.innerHTML = `<div class="ra"><small>Loading every architect from HubSpot…</small></div>`;
+  try {
+    list = await api({});
+    drawRoster();
+  } catch (err) {
+    roster.innerHTML = '';
+    note($('pickMsgs'), 'err', `Roster: ${err.message}`);
+  }
+}
+
+let t;
+key.onchange = loadRoster;
+q.oninput = () => { clearTimeout(t); t = setTimeout(drawRoster, 150); };
+$('hideDone').onchange = drawRoster;
+cid.onchange = async () => {
+  const v = cid.value.trim();
+  if (!v) return;
+  try {
+    const [a] = await api({ id: v });
+    const i = list.findIndex(x => x.id === a.id);
+    if (i >= 0) list[i] = a; else list.push(a);
+    select(a);
+  } catch (err) {
+    note($('pickMsgs'), 'err', err.message);
+  }
+};
+
+// ── Selected architect ──────────────────────────────────────
+function select(a) {
+  if (busy) return;
+  if (tiles.length && current && a.id !== current.id
+      && !confirm('Switch architects? The photos staged below will be cleared.')) return;
+  if (!current || a.id !== current.id) tiles = [];
+  current = a;
+  aspSel = new Set(a.aspirationIds || []);
+  $('aspMsgs').innerHTML = '';
+  drawRoster();
+  drawCurrent();
+  drawAsp();
+  drawTiles();
+  $('work').hidden = false;
+}
+
+// ── Aspirations ─────────────────────────────────────────────
+let aspSel = new Set();
+
+function drawAsp() {
+  const n = aspSel.size;
+  const saved = new Set(current.aspirationIds || []);
+  const changed = n !== saved.size || [...aspSel].some(v => !saved.has(v));
+  $('aspCount').textContent = `· ${n} chosen`;
+  $('asp').innerHTML = ASPIRATIONS.map(([v, label]) => {
+    const on = aspSel.has(v);
+    const off = !on && n >= ASP_MAX;
+    return `<span class="aspc ${on ? 'on' : ''} ${off ? 'off' : ''}" data-v="${v}">${label}</span>`;
+  }).join('');
+  $('asp').querySelectorAll('.aspc').forEach(el => {
+    el.onclick = () => {
+      const v = el.dataset.v;
+      if (aspSel.has(v)) aspSel.delete(v);
+      else if (aspSel.size < ASP_MAX) aspSel.add(v);
+      drawAsp();
+    };
+  });
+  $('aspSave').disabled = !changed || n < ASP_MIN || n > ASP_MAX;
+}
+
+$('aspSave').onclick = async () => {
+  $('aspMsgs').innerHTML = '';
+  $('aspSave').disabled = true;
+  try {
+    const res = await fetch('/api/set-aspirations', {
+      method: 'POST',
+      headers: { 'x-scopify-admin-key': key.value.trim(), 'content-type': 'application/json' },
+      body: JSON.stringify({ contactId: current.id, aspirations: [...aspSel] }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    current.aspirationIds = data.aspirationIds;
+    current.aspirations = data.aspirationIds.length > 0;
+    aspSel = new Set(data.aspirationIds);
+    const i = list.findIndex(a => a.id === current.id);
+    if (i >= 0) list[i] = current;
+    drawRoster(); drawAsp();
+    note($('aspMsgs'), 'ok', `Aspirations saved — ${data.aspirationIds.length} on record.`);
+  } catch (err) {
+    note($('aspMsgs'), 'err', `Not saved: ${err.message}`);
+    drawAsp();
+  }
+};
+
+function drawCurrent() {
+  const a = current;
+  $('curName').textContent = `${a.name} — ${a.firm}`;
+  const url = siteUrl(a.website);
+  $('curMeta').innerHTML = `Contact ${a.id} · ${place(a)}` +
+    (url ? ` · <a href="${url}" target="_blank" rel="noopener" style="color:var(--accent)">website ↗</a>` : '') +
+    (a.city ? '' : ` · <span style="color:var(--warn)">city missing in HubSpot — alt text will fall back to state</span>`) +
+    (a.portfolioCount > 3 ? ` · <span style="color:var(--warn)">${a.portfolioCount} portfolio entries on record (legacy extras)</span>` : '');
+
+  const urlFor = s => s === 'hero' ? a.hero
+    : (a.portfolio.find(u => u.includes(`/${a.id}/${s}.`)) || '');
+  $('current').innerHTML = SLOTS.map(s => {
+    const u = urlFor(s);
+    return `<div class="cur"><div style="${u ? `background-image:url('${u}')` : ''}"></div>
+            ${s}${u ? '' : ' · empty'}</div>`;
+  }).join('');
+}
+
+function defaultAlt() {
+  const a = current;
+  const st = stateOf(a) || a.state;
+  const where = a.city ? `${a.city}, ${st}` : st;
+  return `Residential project by ${a.firm || a.name}${where ? ', ' + where : ''}`;
+}
+
+// ── Files → tiles ───────────────────────────────────────────
+drop.onclick = () => fileIn.click();
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => {
+  e.preventDefault(); drop.classList.remove('over');
+  const dt = e.dataTransfer;
+  if (dt.files && dt.files.length) return add(dt.files);
+  // Dragged from another tab: the browser hands over the ADDRESS.
+  const url = urlFromDrop(dt);
+  if (url) fetchRemote(url);
+  else note(messages, 'err', 'Nothing usable was dropped. Try right-click → Copy image, then Ctrl+V.');
+};
+
+// ── Images by address ───────────────────────────────────────
+// The page cannot read another site's image bytes (the browser blocks
+// it), so fetch-image.mjs fetches them and hands them back. They then go
+// through normalize() like any dropped file — GPS still stripped here.
+
+// Largest candidate from an <img>'s srcset, else its src.
+function bestFromHtml(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const img = doc.querySelector('img');
+  if (!img) return '';
+  const set = img.getAttribute('srcset') || img.getAttribute('data-srcset') || '';
+  let best = '', bestW = 0;
+  set.split(',').forEach(part => {
+    const [u, d] = part.trim().split(/\s+/);
+    const w = parseInt(d, 10) || 0;
+    if (u && w >= bestW) { best = u; bestW = w; }
+  });
+  return best || img.getAttribute('data-src') || img.getAttribute('src') || '';
+}
+
+function urlFromDrop(dt) {
+  const html = dt.getData('text/html');
+  const fromHtml = html ? bestFromHtml(html) : '';
+  const list = (dt.getData('text/uri-list') || '').split('\n').map(s => s.trim()).find(s => s && !s.startsWith('#'));
+  const plain = (dt.getData('text/plain') || '').trim();
+  return fromHtml || list || (/^(https?:|data:image\/)/i.test(plain) ? plain : '');
+}
+
+async function fetchRemote(url) {
+  if (!current) return note($('pickMsgs'), 'err', 'Pick an architect first.');
+  if (busy) return;
+  if (!key.value.trim()) return note(messages, 'err', 'Admin key required.');
+  if (tiles.length >= 4) return note(messages, 'warn', 'Four photos per architect — clear one first.');
+  messages.innerHTML = '';
+
+  try {
+    let blob, name;
+    if (/^data:image\//i.test(url)) {
+      blob = await (await fetch(url)).blob();
+      name = 'pasted-image';
+    } else {
+      const abs = new URL(url, location.href);
+      if (abs.protocol === 'blob:') throw new Error('That image only exists inside the other tab. Use Copy image, then Ctrl+V.');
+      note(messages, 'ok', `Fetching ${abs.hostname}…`);
+      const res = await fetch('/api/fetch-image', {
+        method: 'POST',
+        headers: { 'x-scopify-admin-key': key.value.trim(), 'content-type': 'application/json' },
+        body: JSON.stringify({ url: abs.href }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      blob = await res.blob();
+      name = decodeURIComponent(res.headers.get('x-image-name') || '') || abs.pathname.split('/').pop() || 'image';
+    }
+    messages.innerHTML = '';
+    await add([new File([blob], name, { type: blob.type || 'image/jpeg' })]);
+  } catch (err) {
+    messages.innerHTML = '';
+    note(messages, 'err', `Couldn't fetch that image: ${err.message}`);
+  }
+}
+
+$('fetchUrl').onclick = () => {
+  const v = $('imgUrl').value.trim();
+  if (!v) return;
+  fetchRemote(v).then(() => { $('imgUrl').value = ''; });
+};
+$('imgUrl').onkeydown = e => { if (e.key === 'Enter') $('fetchUrl').click(); };
+
+// Ctrl+V anywhere. "Copy image" puts a real image file on the clipboard;
+// "Copy image address" puts a URL. Typing into a field is left alone.
+document.addEventListener('paste', e => {
+  const cd = e.clipboardData;
+  if (!cd) return;
+  const files = [...cd.files].filter(f => f.type.startsWith('image/'));
+  if (files.length) {
+    e.preventDefault();
+    if (!current) return note($('pickMsgs'), 'err', 'Pick an architect first.');
+    return add(files.map((f, i) => new File([f], f.name && f.name !== 'image.png' ? f.name : `pasted-${Date.now()}-${i}.png`, { type: f.type })));
+  }
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+  const html = cd.getData('text/html');
+  const url = (html && bestFromHtml(html)) || (cd.getData('text/plain') || '').trim();
+  if (/^(https?:|data:image\/)/i.test(url)) { e.preventDefault(); fetchRemote(url); }
+});
+fileIn.onchange = () => { add(fileIn.files); fileIn.value = ''; };
+
+async function add(files) {
+  if (!current || busy) return;
+  messages.innerHTML = '';
+  const room = 4 - tiles.length;
+  const picked = [...files].slice(0, Math.max(0, room));
+  if (files.length > room) note(messages, 'warn', `Four photos per architect — ${files.length - room} ignored.`);
+
+  const fresh = [];
+  for (const f of picked) {
+    try {
+      const r = await normalize(f, { slot: 'p1' });
+      fresh.push({ uid: ++seq, blob: r.blob, width: r.width, height: r.height,
+                   ow: r.originalWidth, oh: r.originalHeight, name: f.name,
+                   slot: '', alt: defaultAlt(), warnings: [], preview: '', state: 'ready', note: '' });
+    } catch (err) {
+      note(messages, 'err', `${f.name}: ${err.message}`);
+    }
+  }
+  assign(fresh);
+  // A slot that already has a caption keeps it as the starting alt text —
+  // likely the architect's own words from My Practice.
+  fresh.forEach(tl => {
+    const c = tl.slot && current.captions && current.captions[tl.slot];
+    if (c) tl.alt = c;
+  });
+  tiles.push(...fresh);
+  for (const tl of fresh) await refresh(tl);
+  drawTiles();
+}
+
+// Empty slots on the record first, then filled ones (a replacement).
+// If hero is among the slots this batch takes, the widest image gets it.
+function assign(fresh) {
+  const taken = new Set(tiles.map(t => t.slot).filter(Boolean));
+  const order = [...SLOTS.filter(s => !current.slots[s]), ...SLOTS.filter(s => current.slots[s])]
+    .filter(s => !taken.has(s));
+  const targets = order.slice(0, fresh.length);
+  let rest = fresh.slice();
+  if (targets.includes('hero') && rest.length) {
+    const widest = rest.reduce((a, b) => (b.width / b.height > a.width / a.height ? b : a));
+    widest.slot = 'hero';
+    rest = rest.filter(x => x !== widest);
+  }
+  const left = targets.filter(s => s !== 'hero');
+  rest.forEach((tl, i) => { tl.slot = left[i] || ''; });
+}
+
+// Slot-specific warnings and the right preview (3:2 crop for hero).
+async function refresh(tl) {
+  const r = await normalize(new File([tl.blob], tl.name, { type: 'image/jpeg' }), { slot: tl.slot || 'p1' });
+  tl.warnings = r.warnings;
+  tl.preview = tl.slot === 'hero' ? await heroPreview(tl.blob) : URL.createObjectURL(tl.blob);
+}
+
+function dupes() {
+  const seen = {}, d = new Set();
+  tiles.forEach(t => { if (!t.slot) return; if (seen[t.slot]) d.add(t.slot); seen[t.slot] = 1; });
+  return d;
+}
+
+function drawTiles() {
+  drop.classList.toggle('off', tiles.length >= 4 || busy);
+  const d = dupes();
+  tilesEl.innerHTML = tiles.map(tl => {
+    const replacing = tl.slot && current.slots[tl.slot];
+    return `
+    <div class="tile ${tl.state}" data-uid="${tl.uid}">
+      <img src="${tl.preview}" alt="">
+      <div class="meta">${tl.name}<br>${tl.ow}×${tl.oh} → ${tl.width}×${tl.height} · ${Math.round(tl.blob.size / 1024)} KB</div>
+      <select ${busy || tl.state === 'done' ? 'disabled' : ''}>
+        ${['', ...SLOTS].map(s => `<option value="${s}" ${s === tl.slot ? 'selected' : ''}>${SLOT_LABEL[s]}</option>`).join('')}
+      </select>
+      <textarea ${busy || tl.state === 'done' ? 'disabled' : ''}>${tl.alt}</textarea>
+      ${d.has(tl.slot) ? `<div class="msg err">Two photos share ${tl.slot}.</div>` : ''}
+      ${replacing && tl.state !== 'done' ? `<div class="msg warn">Replaces the ${tl.slot} on record.</div>` : ''}
+      ${tl.warnings.map(w => `<div class="msg warn">${w}</div>`).join('')}
+      ${tl.note ? `<div class="status ${tl.state === 'done' ? 'ok' : 'err'}">${tl.note}</div>` : ''}
+      ${busy || tl.state === 'done' ? '' : `<button class="x" type="button">Remove</button>`}
+    </div>`;
+  }).join('');
+
+  tilesEl.querySelectorAll('.tile').forEach(el => {
+    const tl = tiles.find(x => x.uid === Number(el.dataset.uid));
+    const sel = el.querySelector('select');
+    if (sel) sel.onchange = async () => { tl.slot = sel.value; await refresh(tl); drawTiles(); };
+    const ta = el.querySelector('textarea');
+    if (ta) ta.oninput = () => { tl.alt = ta.value; };
+    const x = el.querySelector('.x');
+    if (x) x.onclick = () => { tiles = tiles.filter(y => y !== tl); drawTiles(); };
+  });
+
+  const pending = tiles.filter(t => t.state !== 'done');
+  send.disabled = busy || !pending.length || pending.some(t => !t.slot) || d.size > 0;
+}
+
+$('clear').onclick = () => { if (busy) return; tiles = []; messages.innerHTML = ''; drawTiles(); };
+
+// ── Upload ──────────────────────────────────────────────────
+// ONE AT A TIME, in slot order. upload-image.mjs reads the portfolio
+// list, swaps or appends, and writes it back: two requests in flight
+// clobber each other, and p2 before p1 would store them out of order.
+send.onclick = async () => {
+  if (!key.value.trim()) return note(messages, 'err', 'Admin key required.');
+  messages.innerHTML = '';
+  busy = true; drawTiles();
+
+  const queue = tiles.filter(t => t.state !== 'done')
+    .sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot));
+
+  for (const tl of queue) {
+    tl.note = 'Uploading…'; tl.state = 'ready'; drawTiles();
+    const fd = new FormData();
+    fd.append('contactId', current.id);
+    fd.append('slot', tl.slot);
+    fd.append('alt', tl.alt.trim());
+    fd.append('file', new File([tl.blob], `${tl.slot}.jpg`, { type: 'image/jpeg' }));
+    try {
+      const res = await fetch('/api/upload-image', {
+        method: 'POST', headers: { 'x-scopify-admin-key': key.value.trim() }, body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      if (data.hubspot && data.hubspot.ok) {
+        tl.state = 'done'; tl.note = 'Stored and linked.';
+      } else {
+        tl.state = 'error';
+        tl.note = `Stored but NOT linked — ${data.hubspot ? data.hubspot.error : 'no HubSpot result'}. Paste by hand: ${data.publicUrl}`;
+      }
+      logLine(tl, data.publicUrl);
+    } catch (err) {
+      tl.state = 'error'; tl.note = `Failed: ${err.message}`;
+    }
+  }
+
+  busy = false;
+  // Re-read the record so the chips and thumbnails show what HubSpot holds now.
+  try {
+    const [fresh] = await api({ id: current.id });
+    const keepAsp = aspSel;
+    current = fresh;
+    aspSel = keepAsp;
+    const i = list.findIndex(a => a.id === fresh.id);
+    if (i >= 0) list[i] = fresh; else list.unshift(fresh);
+    drawRoster(); drawCurrent();
+    if (fresh.filled === 4) note(messages, 'ok', `${fresh.name} is fully imaged.` +
+      (fresh.aspirations ? '' : ' Aspirations are still empty, so no matching yet.'));
+  } catch (err) {
+    note(messages, 'warn', `Uploaded, but the record could not be re-read: ${err.message}`);
+  }
+  drawTiles();
+};
+
+function logLine(tl, url) {
+  if (log.firstChild && log.firstChild.className === 'meta0') log.innerHTML = '';
+  const line = document.createElement('div');
+  line.innerHTML = `<b>${current.name}</b> · ${tl.slot} · ${tl.width}×${tl.height} · <code>${url || ''}</code>`;
+  log.prepend(line);
+}
+</script>
+</body>
+</html>
