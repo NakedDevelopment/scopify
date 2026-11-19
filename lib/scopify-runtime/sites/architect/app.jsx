@@ -7186,195 +7186,67 @@ function LoginScreen({ onLogin, onSwitch }) {
     }
   }
 
-// ── Frosted glass over a dark-green ground ───────────────────────────
-  // backdrop-filter only READS as glass when there is structure behind it
-  // to refract. A flat fill blurs to itself. The gradient sets the mood;
-  // the orbs give the blur an actual edge to bend, and they are FIXED so
-  // the card travels over them on scroll.
-  const GROUND = "radial-gradient(120% 80% at 50% 16%, #2F6845 0%, #1E4630 44%, #12291C 100%)";
-  const GLASS  = "linear-gradient(160deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.07) 55%, rgba(255,255,255,0.12) 100%)";
-  const glassLabel = { fontSize: 10, fontWeight: 700, color: "rgba(255,255,255,0.62)", display: "block", marginBottom: 5, letterSpacing: "0.14em" };
-  const glassInput = { display: "block", width: "100%", padding: "10px 12px", fontSize: 13, border: "none", borderRadius: 5, outline: "none", fontFamily: "'Open Sans',sans-serif", color: "#FFFFFF", background: "rgba(255,255,255,0.10)" };
-
   return (
-    <div style={{ fontFamily: "'Open Sans',sans-serif", background: GROUND, minHeight: "100vh" }}>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&display=swap');
-
-        /* Aged brass. Light lip, warm body, tarnish through the lower
-           third, faint return at the bottom — that top-down sequence is
-           what reads as metal instead of a flat gold line. */
-        .sc-login { --brass-lip:#E3CB96; --brass-body:#B08D57; --brass-tarnish:#6E5327; --brass-return:#C4A468; }
-
-        .sc-orbs { position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; transform: translateZ(0); }
-        .sc-orb { position: absolute; border-radius: 50%; }
-        .sc-orb-1 { width:62vw; height:62vw; top:6vh; left:-18vw; filter: blur(46px);
-          background: radial-gradient(circle at 50% 50%, rgba(6,20,13,0.86) 0%, rgba(6,20,13,0.44) 45%, rgba(6,20,13,0) 72%); }
-        .sc-orb-2 { width:54vw; height:54vw; top:34vh; right:-20vw; filter: blur(52px);
-          background: radial-gradient(circle at 50% 50%, rgba(10,32,21,0.80) 0%, rgba(10,32,21,0.36) 48%, rgba(10,32,21,0) 74%); }
-        .sc-orb-3 { width:78vw; height:78vw; bottom:-22vh; left:12vw; filter: blur(60px);
-          background: radial-gradient(circle at 50% 50%, rgba(4,16,10,0.82) 0%, rgba(4,16,10,0.38) 46%, rgba(4,16,10,0) 73%); }
-        .sc-orb-4 { width:30vw; height:30vw; top:-6vh; right:6vw; filter: blur(38px);
-          background: radial-gradient(circle at 50% 50%, rgba(8,26,17,0.74) 0%, rgba(8,26,17,0) 70%); }
-
-        .sc-login-input::placeholder { color: rgba(255,255,255,0.40); }
-        .sc-login-input:focus { background: rgba(255,255,255,0.16); }
-        /* Edge/Chrome paint autofilled fields opaque near-white, which blows
-           a hole straight through the glass. */
-        .sc-login-input:-webkit-autofill,
-        .sc-login-input:-webkit-autofill:hover,
-        .sc-login-input:-webkit-autofill:focus {
-          -webkit-text-fill-color: #FFFFFF;
-          -webkit-box-shadow: 0 0 0 1000px rgba(30,70,48,0.94) inset;
-          caret-color: #FFFFFF;
-          transition: background-color 9999s ease-out 0s;
-        }
-
-        /* Brass rim, glass interior. The rim is painted by a masked
-           pseudo-element: brass fills the box, then the content-box is
-           XOR'd away so ONLY the 1.5px band survives and the centre is a
-           true hole. Anything else fails — a filled wrapper or a second
-           background layer both sit BEHIND a 10%-opaque interior, so the
-           brass reads through and the whole pill goes solid metal.
-           Solid-brass border is the fallback where mask-composite is absent. */
-        .sc-pill { border: 1.5px solid #A9885A; border-radius: 7px; box-shadow: 0 1px 2px rgba(0,0,0,0.22); }
-        .sc-pill:focus-within { border-color: #D8BC80; box-shadow: 0 0 0 3px rgba(176,141,87,0.20); }
-        @supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
-          .sc-pill { position: relative; border: none; padding: 1.5px; }
-          .sc-pill::before {
-            content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
-            background: linear-gradient(158deg, var(--brass-lip) 0%, var(--brass-body) 34%, var(--brass-tarnish) 63%, var(--brass-return) 100%);
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-                    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
-          }
-          .sc-pill:focus-within::before {
-            background: linear-gradient(158deg, #F0DCAE 0%, #C9A468 34%, #8A6A34 63%, #DCC188 100%);
-          }
-        }
-
-        /* Wordmark: a narrow walk near the bright lip only — nowhere near
-           the tarnish, so it reads as a sheen on one tint rather than a
-           second metal surface competing with the pill rims. */
-        .sc-wordmark {
-          color: var(--brass-lip);
-          background: linear-gradient(170deg, #F3E2BC 0%, #E3CB96 52%, #C9AC74 100%);
-          -webkit-background-clip: text; background-clip: text;
-          -webkit-text-fill-color: transparent;
-        }
-        /* OS as glass: bright lip top and bottom, thin translucent belly,
-           and a dark shadow left visible THROUGH the transparent fill so
-           the letters have depth instead of just being dimmer white. */
-        .sc-os {
-          color: rgba(255,255,255,0.55);
-          background: linear-gradient(178deg, rgba(255,255,255,1.00) 0%, rgba(255,255,255,0.72) 22%, rgba(255,255,255,0.52) 52%, rgba(255,255,255,0.82) 84%, rgba(255,255,255,0.98) 100%);
-          -webkit-background-clip: text; background-clip: text;
-          -webkit-text-fill-color: transparent;
-          text-shadow: 0 1px 1px rgba(0,0,0,0.22);
-        }
-
-        /* Liquid-glass CTA. Still the brightest thing on the card so it
-           holds primary weight, but it refracts the orbs behind it rather
-           than sitting on top as an opaque chip. ONE specular band — a
-           second one low down turns it into a plastic gel button. */
-        .sc-signin {
-          position: relative; overflow: hidden;
-          width: 100%; padding: 13px; border-radius: 10px; border: none;
-          font-size: 13px; font-weight: 700; font-family: 'Open Sans',sans-serif;
-          color: #16331F;
-          background: linear-gradient(178deg, rgba(255,255,255,0.86) 0%, rgba(255,255,255,0.66) 46%, rgba(255,255,255,0.74) 100%);
-          -webkit-backdrop-filter: blur(14px) saturate(150%);
-                  backdrop-filter: blur(14px) saturate(150%);
-          box-shadow: 0 6px 18px rgba(0,0,0,0.26), inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(255,255,255,0.45);
-        }
-        .sc-signin::after {
-          content: ""; position: absolute; left: 0; right: 0; top: 0; height: 46%;
-          background: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0));
-          pointer-events: none;
-        }
-        .sc-signin[disabled] { background: rgba(255,255,255,0.32); color: rgba(255,255,255,0.70); box-shadow: none; cursor: default; }
-        .sc-signin[disabled]::after { display: none; }
-        .sc-signin span { position: relative; z-index: 1; }
-
-        .sc-legal a { color: rgba(255,255,255,0.58); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.20); padding-bottom: 1px; }
-        .sc-legal a:hover { color: rgba(255,255,255,0.85); border-bottom-color: rgba(255,255,255,0.45); }
-      `}</style>
-
-      <div className="sc-orbs" aria-hidden="true">
-        <div className="sc-orb sc-orb-1" /><div className="sc-orb sc-orb-2" />
-        <div className="sc-orb sc-orb-3" /><div className="sc-orb sc-orb-4" />
-      </div>
-
-      <div className="sc-login" style={{ position: "relative", zIndex: 1, padding: "14vh 16px 16vh", display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <div style={{
-          width: "100%", maxWidth: 380, padding: "40px 32px", borderRadius: 18,
-          background: GLASS,
-          backdropFilter: "blur(26px) saturate(165%)",
-          WebkitBackdropFilter: "blur(26px) saturate(165%)",
-          willChange: "backdrop-filter",
-          border: "1px solid rgba(255,255,255,0.24)",
-          boxShadow: "0 24px 60px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -1px 0 rgba(255,255,255,0.10)",
-        }}>
-          <div style={{ textAlign: "center", marginBottom: 28 }}>
-            <div style={{ fontWeight: 700, fontSize: 32, marginBottom: 42, lineHeight: 1.15 }}>
-              <span className="sc-wordmark">Scopify<span style={{ fontSize: 14, verticalAlign: "super" }}>®</span></span>
-              <span className="sc-os" style={{ fontSize: 32, marginLeft: 10, letterSpacing: "0.01em" }}>OS</span>
-            </div>
-            <div style={{ display: "flex", justifyContent: "center", marginBottom: 42 }}>
-              <img src="/scopify-mark.png" alt="Scopify" style={{ height: 42, width: "auto", display: "block", filter: "drop-shadow(0 3px 6px rgba(0,0,0,0.34))" }} />
-            </div>
-            <div style={{ fontSize: 14, color: "rgba(255,255,255,0.55)", fontWeight: 600, letterSpacing: "0.16em" }}>ARCHITECT WORKSPACE</div>
-          </div>
-
-          <form onSubmit={handleSubmit}>
-            <div style={{ marginBottom: 12 }}>
-              <label style={glassLabel}>EMAIL</label>
-              <div className="sc-pill">
-                <input
-                  className="sc-login-input"
-                  type="email" value={email} onChange={e => { setEmail(e.target.value); setError(""); }}
-                  placeholder="you@yourfirm.com"
-                  style={glassInput}
-                />
-              </div>
-            </div>
-            <div style={{ marginBottom: 16 }}>
-              <label style={glassLabel}>PASSWORD</label>
-              <div className="sc-pill">
-                <input
-                  className="sc-login-input"
-                  type="password" value={password} onChange={e => { setPassword(e.target.value); setError(""); }}
-                  placeholder="••••••••"
-                  style={glassInput}
-                />
-              </div>
-            </div>
-            {error && (
-              <div style={{ fontSize: 11, color: "#FFD9D4", marginBottom: 12, padding: "8px 10px", background: "rgba(192,57,43,0.30)", border: "1px solid rgba(255,255,255,0.18)", borderRadius: 5 }}>{error}</div>
-            )}
-            <button type="submit" disabled={submitting} className="sc-signin">
-              <span>{submitting ? "Signing in..." : "Sign In"}</span>
-            </button>
-          </form>
-
-          <div style={{ marginTop: 20, textAlign: "center", fontSize: 11.5, color: "rgba(255,255,255,0.55)", lineHeight: 1.6 }}>
-            New here?{" "}
-            <span onClick={onSwitch} style={{ color: "#FFFFFF", cursor: "pointer", fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 3 }}>Create an account</span>
-          </div>
+    <div className="sc-auth-ground">
+      <div className="sc-auth-card">
+        <div className="sc-auth-head">
+          <AuthWordmark />
+          <img className="sc-auth-mark" src="/scopify-mark.png" alt="" aria-hidden="true" />
+          <div className="sc-auth-kicker">Architect workspace</div>
         </div>
 
-        {/* Outside the card on purpose: the card is one task, and legal
-            chrome inside it competes with the CTA. Absolute URLs — these
-            documents live on the Calculator site, so a relative path would
-            404 from OS, and copying them here would create two more mirror
-            files to keep in step. */}
-        <div className="sc-legal" style={{ marginTop: "34vh", textAlign: "center", fontSize: 11, lineHeight: 1.9, color: "rgba(255,255,255,0.38)" }}>
-          <a href={LEGAL.terms}>Architect Terms</a>
-          <span style={{ padding: "0 9px", color: "rgba(255,255,255,0.24)" }}>·</span>
-          <a href={LEGAL.privacy}>Privacy Notice</a>
-          <span style={{ display: "block", marginTop: 3 }}>© {new Date().getFullYear()} Scopify, LLC. All rights reserved.</span>
+        <form onSubmit={handleSubmit}>
+          <div className="sc-auth-field">
+            <label className="sc-auth-label" htmlFor="arch-login-email">Email</label>
+            <input
+              id="arch-login-email"
+              className="sc-auth-input"
+              type="email"
+              value={email}
+              onChange={e => { setEmail(e.target.value); setError(""); }}
+              placeholder="you@yourfirm.com"
+              autoComplete="email"
+            />
+          </div>
+          <div className="sc-auth-field">
+            <label className="sc-auth-label" htmlFor="arch-login-password">Password</label>
+            <input
+              id="arch-login-password"
+              className="sc-auth-input"
+              type="password"
+              value={password}
+              onChange={e => { setPassword(e.target.value); setError(""); }}
+              placeholder="••••••••"
+              autoComplete="current-password"
+            />
+          </div>
+          {error && <div className="sc-auth-error" role="alert">{error}</div>}
+          <button type="submit" disabled={submitting} className="sc-auth-btn">
+            {submitting ? "Signing in..." : "Sign In"}
+          </button>
+        </form>
+
+        <div className="sc-auth-footer">
+          New here?{" "}
+          <span role="button" tabIndex={0} className="sc-auth-link" onClick={onSwitch} onKeyDown={e => e.key === "Enter" && onSwitch()}>Create an account</span>
         </div>
       </div>
+
+      <div className="sc-auth-legal">
+        <a href={LEGAL.terms}>Architect Terms</a>
+        <span aria-hidden="true"> · </span>
+        <a href={LEGAL.privacy}>Privacy Notice</a>
+        <span style={{ display: "block", marginTop: 3 }}>© {new Date().getFullYear()} Scopify, LLC. All rights reserved.</span>
+      </div>
+    </div>
+  );
+}
+
+function AuthWordmark() {
+  return (
+    <div className="sc-auth-title" aria-label="Scopify OS">
+      <span className="sc-auth-wordmark">Scopify<span className="sc-auth-reg">®</span></span>
+      <span className="sc-auth-os">OS</span>
     </div>
   );
 }
@@ -7425,104 +7297,71 @@ function SignUpScreen({ onLogin, onSwitch }) {
     }
   }
 
-  return (
-   <div style={{ fontFamily: "'Open Sans',sans-serif", background: S.cream, minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "40px 20px" }}>
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap');`}</style>
+  const formDisabled = submitting || !firstName || !lastName || !email || !password || !acceptedTerms;
 
-      <div style={{ width: 380, padding: "40px 32px", background: S.white, borderRadius: 8, border: `1px solid ${S.border}`, boxShadow: "0 4px 24px rgba(0,0,0,0.06)" }}>
-        <div style={{ textAlign: "center", marginBottom: 28 }}>
-          <div style={{ fontWeight: 700, fontSize: 22, color: S.greenDark, marginBottom: 4 }}>
-            <span style={{ color: S.green }}>Scopify</span><span style={{ fontSize: 10, color: S.green, verticalAlign: "super" }}>®</span>
-            <span style={{ color: S.light, fontSize: 14, marginLeft: 6 }}>OS</span>
-          </div>
-          <div style={{ fontSize: 11, color: S.muted, fontFamily: "'Roboto Mono',monospace", letterSpacing: "0.04em" }}>CREATE YOUR ACCOUNT</div>
+  return (
+    <div className="sc-auth-ground">
+      <div className="sc-auth-card">
+        <div className="sc-auth-head">
+          <AuthWordmark />
+          <img className="sc-auth-mark" src="/scopify-mark.png" alt="" aria-hidden="true" />
+          <div className="sc-auth-kicker">Create your account</div>
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
-            <div style={{ flex: 1 }}>
-              <label style={labelStyle}>FIRST NAME</label>
-              <input value={firstName} onChange={e => { setFirstName(e.target.value); setError(""); }} placeholder="Jane" style={inputStyle} />
+          <div className="sc-auth-row">
+            <div className="sc-auth-field">
+              <label className="sc-auth-label" htmlFor="arch-su-first">First name</label>
+              <input id="arch-su-first" className="sc-auth-input" value={firstName} onChange={e => { setFirstName(e.target.value); setError(""); }} placeholder="Jane" autoComplete="given-name" />
             </div>
-            <div style={{ flex: 1 }}>
-              <label style={labelStyle}>LAST NAME</label>
-              <input value={lastName} onChange={e => { setLastName(e.target.value); setError(""); }} placeholder="Smith" style={inputStyle} />
+            <div className="sc-auth-field">
+              <label className="sc-auth-label" htmlFor="arch-su-last">Last name</label>
+              <input id="arch-su-last" className="sc-auth-input" value={lastName} onChange={e => { setLastName(e.target.value); setError(""); }} placeholder="Smith" autoComplete="family-name" />
             </div>
           </div>
-          <div style={{ marginBottom: 12 }}>
-            <label style={labelStyle}>EMAIL</label>
-            <input type="email" value={email} onChange={e => { setEmail(e.target.value); setError(""); }} placeholder="you@yourfirm.com" style={inputStyle} />
+          <div className="sc-auth-field">
+            <label className="sc-auth-label" htmlFor="arch-su-email">Email</label>
+            <input id="arch-su-email" className="sc-auth-input" type="email" value={email} onChange={e => { setEmail(e.target.value); setError(""); }} placeholder="you@yourfirm.com" autoComplete="email" />
           </div>
-          <div style={{ marginBottom: 12 }}>
-            <label style={labelStyle}>FIRM NAME</label>
-            <input value={firm} onChange={e => { setFirm(e.target.value); setError(""); }} placeholder="Your Architecture Firm" style={inputStyle} />
+          <div className="sc-auth-field">
+            <label className="sc-auth-label" htmlFor="arch-su-firm">Firm name</label>
+            <input id="arch-su-firm" className="sc-auth-input" value={firm} onChange={e => { setFirm(e.target.value); setError(""); }} placeholder="Your architecture firm" autoComplete="organization" />
           </div>
-          <div style={{ marginBottom: 12 }}>
-            <label style={labelStyle}>FIRM ZIP CODE</label>
-            <input value={zip} onChange={e => { setZip(e.target.value); setError(""); }} placeholder="07001" style={inputStyle} maxLength={10} />
+          <div className="sc-auth-field">
+            <label className="sc-auth-label" htmlFor="arch-su-zip">Firm ZIP code</label>
+            <input id="arch-su-zip" className="sc-auth-input" value={zip} onChange={e => { setZip(e.target.value); setError(""); }} placeholder="07001" maxLength={10} autoComplete="postal-code" />
           </div>
-          <div style={{ marginBottom: 16 }}>
-            <label style={labelStyle}>PASSWORD</label>
-            <input type="password" value={password} onChange={e => { setPassword(e.target.value); setError(""); }} placeholder={`${PASSWORD_MIN}+ characters`} style={inputStyle} />
+          <div className="sc-auth-field">
+            <label className="sc-auth-label" htmlFor="arch-su-password">Password</label>
+            <input id="arch-su-password" className="sc-auth-input" type="password" value={password} onChange={e => { setPassword(e.target.value); setError(""); }} placeholder={`${PASSWORD_MIN}+ characters`} autoComplete="new-password" />
           </div>
-          <label style={{
-            display: "flex", alignItems: "flex-start", gap: 9, marginBottom: 16,
-            fontSize: 11.5, lineHeight: 1.55, color: S.body, cursor: "pointer",
-            fontFamily: "'Open Sans',sans-serif",
-          }}>
+          <label className="sc-auth-check">
             <input
               type="checkbox"
               checked={acceptedTerms}
               onChange={e => { setAcceptedTerms(e.target.checked); setError(""); }}
-              style={{ marginTop: 2, width: 15, height: 15, flex: "0 0 auto", accentColor: S.green, cursor: "pointer" }}
             />
             <span>
               I agree to the{" "}
-              <a href={LEGAL.terms} target="_blank" rel="noopener noreferrer"
-                 onClick={e => e.stopPropagation()}
-                 style={{ color: S.green, fontWeight: 600 }}>Architect Terms</a>
+              <a href={LEGAL.terms} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}>Architect Terms</a>
               {" "}and the{" "}
-              <a href={LEGAL.privacy} target="_blank" rel="noopener noreferrer"
-                 onClick={e => e.stopPropagation()}
-                 style={{ color: S.green, fontWeight: 600 }}>Privacy Notice</a>.
+              <a href={LEGAL.privacy} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}>Privacy Notice</a>.
               Section 8 covers your fees and billing.
             </span>
           </label>
-          {error && (
-            <div style={{ fontSize: 11, color: S.urgent, marginBottom: 12, padding: "8px 10px", background: S.urgentBg, borderRadius: 4 }}>{error}</div>
-          )}
-          <button type="submit" disabled={submitting || !firstName || !lastName || !email || !password || !acceptedTerms} style={{
-            width: "100%", padding: "11px", borderRadius: 5, border: "none",
-            background: (submitting || !firstName || !lastName || !email || !password || !acceptedTerms) ? S.muted : S.green,
-            color: S.white, fontSize: 13, fontWeight: 700,
-            cursor: (submitting || !firstName || !lastName || !email || !password || !acceptedTerms) ? "default" : "pointer",
-            fontFamily: "'Open Sans',sans-serif",
-          }}>
+          {error && <div className="sc-auth-error" role="alert">{error}</div>}
+          <button type="submit" disabled={formDisabled} className="sc-auth-btn">
             {submitting ? "Creating account..." : "Create Account"}
           </button>
         </form>
 
-        <div style={{ marginTop: 20, textAlign: "center", fontSize: 11, color: S.muted, lineHeight: 1.6 }}>
+        <div className="sc-auth-footer">
           Already have an account?{" "}
-          <span onClick={onSwitch} style={{ color: S.green, cursor: "pointer", fontWeight: 600 }}>Sign in</span>
+          <span role="button" tabIndex={0} className="sc-auth-link" onClick={onSwitch} onKeyDown={e => e.key === "Enter" && onSwitch()}>Sign in</span>
         </div>
       </div>
 
-      {/* Hero — billboard closer below the sign-up card */}
-      <h1 style={{
-        fontFamily: "'Open Sans',sans-serif",
-        fontSize: "clamp(28px, 4vw, 32px)",
-        fontWeight: 700,
-        color: S.green,
-        textAlign: "center",
-        margin: "40px 0 0 0",
-        lineHeight: 1.15,
-        letterSpacing: "-0.01em",
-        maxWidth: 380,
-        textWrap: "balance",
-      }}>
-        Your next qualified client is here
-      </h1>
+      <p className="sc-auth-hero">Your next qualified client is here</p>
     </div>
   );
 }

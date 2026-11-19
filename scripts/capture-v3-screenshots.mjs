@@ -20,6 +20,8 @@ const routes = [
   { id: "calculator-submitting", path: "/?v3fixture=1&submitting=1" },
   { id: "qpo", path: "/qpo.html" },
   { id: "myscopify", path: "/myscopify.html" },
+  { id: "myscopify-gate", path: "/myscopify.html" },
+  { id: "nj-success", path: "/nj-success.html" },
   { id: "send", path: "/send.html" },
   { id: "success", path: "/success.html" },
   { id: "contract", path: "/contract.html" },
@@ -28,10 +30,16 @@ const routes = [
 ];
 
 const architectRoutes = [
+  { id: "architect-login", path: "/" },
   { id: "architect-qpo-detail", path: "/qpo-detail.html?v3fixture=1" },
   { id: "architect-revisions", path: "/revisions.html?v3fixture=1&dealId=fixture" },
   { id: "architect-audit-editor", path: "/audit-editor.html?v3fixture=1&dealId=fixture" },
   { id: "architect-audit-print", path: "/audit-print.html?v3fixture=1" },
+];
+
+const clerkRoutes = [
+  { id: "clerk-sign-in", path: "/architect/sign-in" },
+  { id: "clerk-sign-up", path: "/architect/sign-up" },
 ];
 const architectBeforeRoutes = [
   { id: "architect-qpo-detail", path: "/qpo-detail.html?dealId=999" },
@@ -53,6 +61,7 @@ const mode = process.argv[4] || "";
 const allRoutes =
   mode === "architect" ? architectRoutes :
   mode === "architect-before" ? architectBeforeRoutes :
+  mode === "clerk" ? clerkRoutes :
   routes;
 
 for (const route of allRoutes) {
