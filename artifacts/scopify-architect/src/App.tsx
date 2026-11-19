@@ -76,9 +76,26 @@ const clerkAppearance = {
     footerActionLink: { color: TEAL, fontWeight: 700 },
     formButtonPrimary: { background: FOREST, color: "#ffffff", fontWeight: 600, borderRadius: "57px" },
     formFieldInput: { background: "#ffffff", border: "1px solid #dbefeb", color: "#23292e", borderRadius: "30px" },
-    socialButtonsBlockButton: { border: "1px solid #dbefeb", borderRadius: "57px" },
+    formFieldLabel: { color: "#687f8f", fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" as const },
+    socialButtonsBlockButton: { border: "1px solid #dbefeb", borderRadius: "57px", color: "#23292e" },
+    dividerLine: { background: "#dbefeb" },
+    dividerText: { color: "#687f8f" },
+    footerActionText: { color: "#687f8f" },
     logoBox: "justify-center",
     logoImage: { height: 36, width: "auto" },
+  },
+};
+
+/** Clerk surfaces beyond sign-in/up share the same v3 card. */
+const clerkProfileAppearance = {
+  elements: {
+    cardBox: "sc-glass w-full max-w-[880px] overflow-hidden",
+    rootBox: "w-full flex justify-center",
+    navbar: { background: "#effafc", borderBottom: "1px solid #dbefeb" },
+    navbarButton: { color: FOREST },
+    headerTitle: { color: FOREST, fontFamily: '"EB Garamond", Georgia, serif' },
+    profileSectionTitleText: { color: FOREST, fontFamily: '"EB Garamond", Georgia, serif' },
+    formButtonPrimary: { background: FOREST, borderRadius: "57px" },
   },
 };
 
@@ -117,6 +134,43 @@ function TopBar({ right }: { right?: ReactNode }) {
   );
 }
 
+const OS_NAV = [
+  { id: "overview", label: "Overview", on: true },
+  { id: "inbox", label: "QPO inbox" },
+  { id: "consult", label: "Consultations" },
+  { id: "clients", label: "Clients" },
+  { id: "practice", label: "My Practice" },
+];
+
+/** Presentation-only OS chrome (scopify-os.html). Nav is disabled until CRM gate lifts. */
+function OsShell({ children, title }: { children: ReactNode; title: string }) {
+  return (
+    <div className="sc-os-shell">
+      <aside className="sc-os-side">
+        <div className="flex items-center gap-2 px-2 pb-4">
+          <Wordmark size={18} />
+          <span className="rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#129788] bg-[#effafc]">OS</span>
+        </div>
+        <div className="mt-4 flex flex-col gap-1">
+          {OS_NAV.map((item) => (
+            <button key={item.id} type="button" disabled className={`sc-os-nav${item.on ? " on" : ""}`} title="Disabled during migration">
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-auto pt-6 text-xs text-[#687f8f]">Full dashboard wiring ships after migration.</p>
+      </aside>
+      <div className="sc-os-main">
+        <p className="sc-label">Scopify OS</p>
+        <h1 className="mt-2 text-3xl font-bold text-[#23292e]">
+          <span className="sc-wordmark">{title}</span>
+        </h1>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function LogoutButton({ className = "sc-btn-ghost" }: { className?: string }) {
   const { signOut } = useClerk();
   return (
@@ -144,12 +198,25 @@ function Home() {
         </>}
       />
       <main className="mx-auto max-w-6xl px-5 pb-24 md:px-8">
-        <section className="grid gap-12 pt-10 md:grid-cols-[1.25fr_1fr] md:pt-20">
+        <div className="sc-kpi-grid sc-rise max-w-4xl pt-8 md:pt-12">
+          {[
+            { k: "Sign-in", v: "Ready" },
+            { k: "Workspace", v: "Soon" },
+            { k: "QPO inbox", v: "—" },
+          ].map((x) => (
+            <div key={x.k} className="sc-kpi">
+              <div className="k">{x.k}</div>
+              <div className="v">{x.v}</div>
+            </div>
+          ))}
+        </div>
+        <section className="grid gap-12 pt-10 md:grid-cols-[1.25fr_1fr] md:pt-16">
           <div className="sc-rise">
             <p className="sc-label">Architect workspace</p>
-            <h1 className="mt-5 text-4xl font-bold leading-[1.08] md:text-6xl text-[#23292e]">
-              Renovation work,<br /><span className="sc-wordmark">signed in properly.</span>
+            <h1 className="mt-5 text-4xl font-bold leading-[1.08] md:text-5xl text-[#23292e]">
+              Your <span className="sc-wordmark">front door.</span>
             </h1>
+            <p className="mt-3 text-sm text-[#687f8f]">Architect workspace · managed sign-in is live; full OS dashboard follows migration.</p>
             <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-[#3b4751]">
               Scopify now uses managed sign-in for architects. Create an account, verify your email and manage your password securely.
               Workspace access is granted separately by Scopify and is not switched on yet.
@@ -160,7 +227,7 @@ function Home() {
             </div>
           </div>
           <div className="sc-glass sc-rise rounded-[18px] p-8 text-center" style={{ animationDelay: ".15s" }}>
-            <img src={`${basePath}/scopify-mark.png`} alt="Scopify" className="mx-auto h-11 w-auto" style={{ filter: "drop-shadow(0 3px 6px rgba(0,0,0,0.34))" }} />
+            <img src={`${basePath}/scopify-mark.png`} alt="Scopify" className="mx-auto h-11 w-auto" style={{ filter: "drop-shadow(0 3px 6px rgba(0,0,0,0.12))" }} />
             <div className="sc-brass-rule my-7" />
             <p className="sc-label">What works today</p>
             <ul className="mt-5 space-y-3 text-left text-sm text-[#3b4751]">
@@ -274,11 +341,10 @@ function UserPortalPage() {
         <Link href="/account" className="sc-btn-ghost" data-testid="link-account"><UserCog className="h-4 w-4" /> <span className="hidden sm:inline">Account</span></Link>
         <LogoutButton />
       </>} />
-      <main className="mx-auto max-w-3xl px-5 pb-24 pt-6 md:px-8">
-        <p className="sc-label sc-rise">Portal</p>
-        <h1 className="sc-rise mt-3 text-3xl font-bold md:text-4xl text-[#23292e]" data-testid="text-greeting">
-          {greeting ? <>Signed in, <span className="sc-wordmark">{greeting}</span>.</> : "Signed in."}
-        </h1>
+      <OsShell title={greeting ? `${greeting}'s workspace` : "Workspace"}>
+        <p className="mt-2 text-sm text-[#3b4751]" data-testid="text-greeting">
+          {greeting ? `Signed in as ${greeting}.` : "Signed in."}
+        </p>
 
         {session.isLoading && (
           <div className="sc-glass mt-8 space-y-5 rounded-[18px] p-8" data-testid="status-loading">
@@ -289,7 +355,7 @@ function UserPortalPage() {
         {session.isError && (
           <div className="sc-glass mt-8 rounded-[18px] p-8" role="alert" data-testid="status-error">
             <p className="sc-label" style={{ color: "#F2A193" }}>{status ? `Error ${status}` : "Error"}</p>
-            <h2 className="mt-2 text-xl font-bold text-white">{err.title}</h2>
+            <h2 className="mt-2 text-xl font-bold text-[#23292e]">{err.title}</h2>
             <p className="mt-2 text-sm text-[#3b4751]">{err.text}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <button type="button" className="sc-btn" onClick={() => session.refetch()} disabled={session.isFetching} data-testid="button-retry">
@@ -348,7 +414,7 @@ function UserPortalPage() {
             </section>
           </>
         )}
-      </main>
+      </OsShell>
     </Ground>
   );
 }
@@ -371,8 +437,7 @@ function AccountPage() {
           </div>
         ) : (
           <div className="flex justify-center">
-            <UserProfile routing="path" path={`${basePath}/account`}
-              appearance={{ elements: { cardBox: "sc-glass !bg-[#1E4630]/70 rounded-[18px] w-full max-w-[880px] overflow-hidden", rootBox: "w-full flex justify-center" } }} />
+            <UserProfile routing="path" path={`${basePath}/account`} appearance={clerkProfileAppearance} />
           </div>
         )}
       </main>
@@ -415,7 +480,7 @@ function NotFound() {
       <TopBar />
       <main className="mx-auto max-w-xl px-6 pt-20 text-center">
         <p className="sc-label">Missing</p>
-        <h1 className="mt-3 text-3xl font-bold text-white">That page isn't here.</h1>
+        <h1 className="mt-3 text-3xl font-bold text-[#23292e]">That page isn&apos;t here.</h1>
         <Link href="/" className="sc-btn mt-8" data-testid="link-back-home">Back to start</Link>
       </main>
     </Ground>

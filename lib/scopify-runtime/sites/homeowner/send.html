@@ -684,6 +684,7 @@
 </div>
 
 <script src="/stage-config.js?v=2026-09-17a"></script>
+<script src="/v3-qpo-fixture.js"></script>
 <script src="/homeowner-session.js"></script>
 <script src="/myscopify-shell.js"></script>
 <script>
@@ -715,6 +716,10 @@
   // ── Session (one door: myScopify) ─────────────────────
   (async function init() {
     const params = new URLSearchParams(location.search);
+    if (params.get('v3fixture') === '1' && window.ScopifyV3Fixture) {
+      ScopifyV3Fixture.mountSendPage();
+      return;
+    }
     pendingDealId = params.get('dealId');
     if (!pendingDealId) { location.replace('/myscopify'); return; }
     document.getElementById('back-link').href = '/qpo.html?dealId=' + encodeURIComponent(pendingDealId);

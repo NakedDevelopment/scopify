@@ -708,6 +708,7 @@
   </div>
 </div>
 
+<script src="/v3-qpo-fixture.js"></script>
 <script src="/stage-config.js?v=2026-09-17a"></script>
 <script src="/homeowner-session.js"></script>
 <script src="/myscopify-shell.js"></script>
@@ -776,6 +777,10 @@
   // ── Init ─────────────────────────────────────────────
   (async function init() {
     const params = new URLSearchParams(window.location.search);
+    if (params.get('v3fixture') === '1' && window.ScopifyV3Fixture) {
+      ScopifyV3Fixture.mountQpoPage();
+      return;
+    }
     pendingDealId = params.get('dealId');
 
     // Sept 2026: this page used to load any ?dealId= with no credential at

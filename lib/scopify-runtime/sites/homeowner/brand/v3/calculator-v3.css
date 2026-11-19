@@ -1615,3 +1615,36 @@ input, textarea, select { font-family: inherit; }
 .gen-number{font-size:clamp(26px,6vw,42px);overflow-wrap:anywhere}.gen-sep{color:var(--teal);margin:0 6px}
 
 .exit-link{white-space:nowrap}
+
+/* Renovations scope picker — light cards (v3), not forest glass rail */
+.app .actwrap {
+  position: relative;
+  background: var(--teal-light);
+  border: 1px solid var(--teal-border);
+  border-radius: var(--r-card);
+  padding: 20px 18px 14px;
+  margin: 0 0 24px;
+  box-shadow: var(--sh-card);
+  overflow: visible;
+}
+.app .actwash { display: none; }
+.app .actq { color: var(--secondary); font-size: 14px; margin: 0 0 14px; }
+.app .actpill {
+  background: #fff;
+  border: 1px solid var(--teal-border);
+  box-shadow: var(--sh-card);
+  color: var(--forest);
+  border-radius: 14px;
+  padding: 16px 10px 14px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.app .actpill::before { display: none; }
+.app .actpill[aria-selected="true"] {
+  border-color: var(--teal);
+  box-shadow: var(--sh-teal);
+  background: var(--teal-light);
+}
+@media (hover:hover) and (pointer:fine) {
+  .app .actpill:hover { border-color: var(--teal); box-shadow: var(--sh-card-hover); }
+}

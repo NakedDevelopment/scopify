@@ -4,7 +4,8 @@ Use `?v3fixture=1` on pages that require auth or live CRM data. Fixtures live un
 
 | Screen | URL (local static server) |
 |--------|---------------------------|
-| Calculator steps | `/?v3fixture=1&calcStep=1` … `calcStep=5`, `submitting=1` |
+| Calculator steps | `/?v3fixture=1&calcStep=1` … `calcStep=7` (1=welcome … 7=review), `submitting=1` |
+| Homeowner QPO | `/qpo.html?v3fixture=1`, `/send.html?v3fixture=1` |
 | Architect QPO detail | `/qpo-detail.html?v3fixture=1` |
 | Revisions | `/revisions.html?v3fixture=1&dealId=fixture` |
 | Cost audit editor | `/audit-editor.html?v3fixture=1&dealId=fixture` |
