@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scopify — Meet the architect behind your next home</title>
+<meta name="description" content="Build a free project outline in about 10 minutes. Scopify prices it to your house and connects you with local architects whose work matches your goals.">
+<link rel="icon" type="image/svg+xml" href="assets/logos/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="scopify-app.css">
+<style>
+.lp{max-width:1160px;margin:0 auto;padding:0 28px}
+.navlinks{margin-left:auto;display:flex;align-items:center;gap:4px}
+.navlinks a.linkbtn{font-size:14px}
+.preview{display:flex;align-items:center;gap:10px;justify-content:center;padding:8px 16px;background:#0b241a;color:rgba(255,255,255,.75);font-size:12.5px}
+.preview select{background:#13372a;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:5px 28px 5px 10px;font-size:12.5px;appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");background-repeat:no-repeat;background-position:right 8px center;background-size:13px}
+.preview code{font-family:ui-monospace,Menlo,monospace;color:#8fe3d3}
+section{padding:96px 0}
+.hero{padding:64px 0 88px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center}
+.hero h1{font-size:clamp(42px,5.4vw,70px);line-height:1;letter-spacing:-.035em;font-weight:700;color:var(--forest);margin:0 0 20px;text-wrap:balance}
+.hero h1 .em{font-family:var(--serif);font-style:italic;font-weight:600;color:var(--teal);letter-spacing:-.02em}
+.hero .sub{font-size:19px;color:var(--sec);margin:0 0 32px;max-width:520px;text-wrap:pretty}
+.reassure{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;font-size:13px;color:var(--muted)}
+.reassure span{display:inline-flex;align-items:center;gap:6px}.reassure svg{width:14px;height:14px;color:var(--teal)}
+.reel{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.firm{background:#fff;border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(9,68,39,.10)}
+.firm:first-child{grid-row:span 2}
+.firm image-slot{display:block;width:100%;aspect-ratio:4/3}
+.firm:first-child image-slot{aspect-ratio:3/4}
+.firm .fb{padding:14px 16px 16px}
+.firm .fn{font-weight:700;font-size:15px}.firm .fc{font-size:12.5px;color:var(--muted);margin-top:1px}
+.firm .goalset{margin-top:10px}
+.reel-note{grid-column:1/-1;font-size:12px;color:var(--muted);text-align:center}
+.sec-h{font-size:clamp(32px,4vw,48px);line-height:1.05;letter-spacing:-.025em;font-weight:700;margin:0 0 14px;max-width:760px;text-wrap:balance}
+.sec-h .em{font-family:var(--serif);font-style:italic;font-weight:600;color:var(--forest)}
+.sec-lede{font-size:18px;color:var(--sec);max-width:640px;margin:0 0 44px;text-wrap:pretty}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.step{background:#fff;border:1px solid var(--border);border-radius:var(--r-card);padding:24px 22px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px}
+.step .num{font-family:var(--serif);font-size:36px;font-weight:600;color:var(--teal);line-height:1}
+.step h3{margin:0;font-size:17px;letter-spacing:-.01em}.step p{margin:0;font-size:14px;color:var(--sec);flex:1}
+.step .ft{font-size:12px;color:var(--muted);padding-top:12px;border-top:1px solid var(--border)}
+.why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.why-list{display:flex;flex-direction:column;gap:14px}
+.why-item{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--border);border-radius:var(--r-card);padding:18px 20px;box-shadow:var(--sh)}
+.why-item .ic{width:38px;height:38px;border-radius:var(--r-box);background:var(--teal-light);color:var(--forest);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.why-item .ic svg{width:19px;height:19px}.why-item b{display:block;font-size:15.5px;margin-bottom:2px}.why-item span{font-size:14px;color:var(--sec)}
+.outline-mock{background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(9,68,39,.14);padding:26px;position:relative;overflow:hidden}
+.outline-mock::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--forest),var(--teal),var(--forest))}
+.om-top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.om-top .t{font-family:var(--serif);font-weight:600;font-size:18px;color:var(--forest)}
+.om-priced{display:flex;align-items:center;gap:10px;background:var(--forest);color:#fff;border-radius:12px;padding:14px 16px;margin-top:16px;font-size:13.5px}
+.om-priced svg{width:16px;height:16px;color:#5fd1c4}
+.founder{background:var(--forest);color:#fff;border-radius:28px;padding:64px;position:relative;overflow:hidden}
+.founder::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 90% 10%,rgba(18,151,136,.35),transparent 55%);pointer-events:none}
+.founder>*{position:relative}
+.founder q{display:block;font-family:var(--serif);font-weight:500;font-style:italic;font-size:clamp(28px,3.6vw,44px);line-height:1.2;letter-spacing:-.015em;max-width:860px;quotes:"\201C" "\201D"}
+.founder .by{margin-top:24px;font-size:14px;color:rgba(255,255,255,.75)}.founder .by b{color:#fff}
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.faq .card{margin:0}.faq h3{margin:0 0 6px;font-size:16px;color:var(--forest)}.faq p{margin:0;font-size:14.5px;color:var(--sec)}
+.final{text-align:center;padding:110px 0 120px}
+.final h2{font-size:clamp(38px,5vw,60px);line-height:1.04;letter-spacing:-.03em;margin:14px 0 16px;color:var(--forest);text-wrap:balance}
+.final h2 .em{font-family:var(--serif);font-style:italic;font-weight:600;color:var(--teal)}
+.final p{font-size:18px;color:var(--sec);margin:0 auto 30px;max-width:560px}
+.final .reassure{justify-content:center}
+footer{background:#fff;border-top:1px solid var(--border);padding:44px 0 36px}
+.foot{display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start}
+.foot .brand svg{height:28px}.foot .brand p{font-size:13px;color:var(--muted);max-width:260px;margin:12px 0 0}
+.markets{flex:1;min-width:260px}
+.markets h4{margin:0 0 12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--forest)}
+.markets ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:var(--sec)}
+.markets li.on{color:var(--forest);font-weight:700}
+.foot-b{margin-top:32px;padding-top:20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}
+.foot-b a{color:var(--muted);text-decoration:none}.foot-b a:hover{color:var(--forest)}
+.lp-bar{max-width:1160px;padding:13px 28px}
+.preview{flex-wrap:wrap}
+@media(max-width:960px){.hero-grid,.why{grid-template-columns:1fr}.hero-grid{gap:40px}.steps{grid-template-columns:1fr 1fr}.faq{grid-template-columns:1fr}.founder{padding:44px 28px}section{padding:80px 0}}
+@media(max-width:600px){
+.hide-sm{display:none!important}
+.lp-bar{padding:10px 16px;gap:8px}
+.appbar-in svg.logo{height:22px}
+.navlinks{gap:2px}
+.navlinks a.linkbtn,.navlinks .btn{min-height:44px;display:inline-flex;align-items:center}
+.navlinks a.linkbtn{padding:0 10px}
+.navlinks .btn{padding:0 14px;font-size:13.5px}
+.preview select{font-size:16px;padding:7px 30px 7px 10px}
+.hero h1{font-size:clamp(34px,10vw,44px)}
+.hero .sub{font-size:17px;margin-bottom:24px}
+.hero .btn-xl{width:100%;min-height:52px}
+.reassure{gap:10px 16px}
+.reel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -18px;padding:4px 18px 8px;scrollbar-width:none}
+.reel::-webkit-scrollbar{display:none}
+.firm{flex:0 0 78%;scroll-snap-align:start}
+.reel-note{flex:0 0 100%;display:none}
+.sec-lede{font-size:16px;margin-bottom:28px}
+.step{padding:20px}
+.why{gap:32px}
+.outline-mock{padding:20px}
+.founder{padding:36px 22px;border-radius:20px}
+.final{padding:72px 0 80px}
+.final .btn-xl{width:100%;min-height:52px}
+.foot{gap:28px}
+.foot-b a{display:inline-flex;align-items:center;min-height:44px}
+}
+@media(max-width:600px){.lp{padding:0 18px}section{padding:64px 0}.hero{padding:28px 0 56px}.steps{grid-template-columns:1fr}.firm:first-child{grid-row:auto}.firm:first-child image-slot{aspect-ratio:4/3}}
+@media(min-width:1440px){.lp,.lp-bar{max-width:1240px}.hero h1{font-size:76px}}
+</style>
+</head>
+<body>
+<div class="preview"><span>Design preview · market</span> <select id="mkt" aria-label="Preview market"></select> <span class="hide-sm">· in production this comes from the URL, e.g. <code id="pathEx">/boston</code></span></div>
+<header class="appbar"><div class="appbar-in lp-bar"><a href="#top" id="logoSlot" aria-label="Scopify"></a>
+<nav class="navlinks"><a class="linkbtn hide-sm" href="#how">How it works</a><a class="linkbtn hide-sm" href="#faq">Questions</a><a class="linkbtn" href="myscopify.html">Sign in</a><a class="btn btn-p btn-sm" href="lead-magnet.html">Start my outline<span id="a1"></span></a></nav></div></header>
+
+<section class="hero" id="top"><div class="lp hero-grid">
+<div>
+<span class="eb" id="eyebrow"></span>
+<h1 id="headline"></h1>
+<p class="sub">Build a free project outline in about ten minutes. We price it to your house, then introduce you to architects whose work matches what you want the project to do.</p>
+<a class="btn btn-p btn-xl" href="lead-magnet.html">Start my outline<span id="a2"></span></a>
+<div class="reassure"><span id="r1"></span><span id="r2"></span><span id="r3"></span></div>
+</div>
+<div class="reel" id="reel"></div>
+</div></section>
+
+<section id="how" style="padding-top:40px"><div class="lp">
+<span class="eb">How it works</span>
+<h2 class="sec-h">From an idea to <span class="em">the right architect.</span></h2>
+<p class="sec-lede">No drawings, no sales calls. You describe the house and what it should do; Scopify does the pricing and the introductions.</p>
+<div class="steps">
+<div class="step"><span class="num">01</span><h3>Tell us about the house</h3><p>ZIP, layout, and the rooms you want to change. Pick from rooms you recognize.</p><div class="ft">About 5 minutes</div></div>
+<div class="step"><span class="num">02</span><h3>Pick your goals</h3><p>Choose up to six from fifteen &mdash; natural light, room for family, old-house character.</p><div class="ft">They drive your matches</div></div>
+<div class="step"><span class="num">03</span><h3>See your number</h3><p>A construction range priced to your house and ZIP, line by line, before you talk to anyone.</p><div class="ft">Free · saved for 7 days</div></div>
+<div class="step"><span class="num">04</span><h3>Meet your top 3</h3><p>Send your outline to one or all three. Book a 45-minute video consultation once they accept.</p><div class="ft">$199 hold, released when you both attend</div></div>
+</div>
+</div></section>
+
+<section style="padding-top:24px"><div class="lp why">
+<div>
+<span class="eb">Why start with the architect</span>
+<h2 class="sec-h">The first meeting should <span class="em">already be useful.</span></h2>
+<div class="why-list">
+<div class="why-item"><span class="ic" id="w1"></span><div><b>Matched on what you care about</b><span>We rank architects by how many of your goals they design for &mdash; not by who pays the most.</span></div></div>
+<div class="why-item"><span class="ic" id="w2"></span><div><b>They read your outline first</b><span>Your scope and budget arrive before the call, so the conversation starts at design, not discovery.</span></div></div>
+<div class="why-item"><span class="ic" id="w3"></span><div><b>Every request gets an answer</b><span>Each architect has 36 business hours to accept or decline. You&rsquo;re never left waiting.</span></div></div>
+</div>
+</div>
+<div class="outline-mock">
+<div class="om-top"><svg viewBox="0 0 64 64" width="26" height="26" fill="none"><rect width="64" height="64" rx="14" fill="#094427"/><path d="M17 50 V29 L32 15 L47 29 V33 H37 A3 3 0 0 0 37 39 H47 V50 H26 V44 H39 V39" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="t">Project outline</span><span class="pill" style="margin-left:auto">What your architect sees</span></div>
+<div class="grp-h">Renovations</div>
+<div class="li"><span class="l">Kitchen<span class="s">Full gut · built-in</span></span><span class="f">1st floor</span></div>
+<div class="li"><span class="l">Bathroom · full<span class="s">Reconfigure</span></span><span class="f">2nd floor</span></div>
+<div class="grp-h">Additions</div>
+<div class="li"><span class="l">Family Room<span class="s">Superior finish</span></span><span class="f">1st floor</span></div>
+<div class="grp-h">Your goals</div>
+<div class="goalset" style="margin-top:10px"><span>Room for a growing family</span><span>Ample natural light</span><span>Strong indoor&ndash;outdoor connection</span></div>
+<div class="om-priced"><span id="w4"></span>Every line is priced to your house &mdash; you see the number in the calculator.</div>
+</div>
+</div></section>
+
+<section style="padding-top:24px"><div class="lp"><div class="founder">
+<span class="eb on-dark" style="color:rgba(255,255,255,.8)">From the founder</span>
+<q>Tomorrow, every homeowner will start their project on Scopify.</q>
+<div class="by"><b>Michael Sweebe, RA, AIA</b> · Founder &amp; CEO</div>
+</div></div></section>
+
+<section id="faq" style="padding-top:24px"><div class="lp">
+<span class="eb">Questions</span>
+<h2 class="sec-h">The honest answers.</h2>
+<div class="faq">
+<div class="card"><h3>What does it cost?</h3><p>The outline is free. When you book a consultation we place a $199 hold on your card. It&rsquo;s released when you and the architect both attend, and only charged if you don&rsquo;t show up.</p></div>
+<div class="card"><h3>Where does the number come from?</h3><p>Each line is priced from our construction cost model and your ZIP&rsquo;s neighborhood cost index. It&rsquo;s a planning range, not a bid &mdash; your architect refines it with you.</p></div>
+<div class="card"><h3>Who are the architects?</h3><p>Licensed firms in your market who are taking new projects. They choose the goals they design for, and Scopify places their portfolios.</p></div>
+<div class="card"><h3>Do I have to talk to anyone?</h3><p>No. Your outline is yours. Nothing reaches an architect until you choose who to send it to.</p></div>
+<div class="card"><h3>What if I change my mind?</h3><p>Reschedule once, up to 24 hours ahead, or choose &ldquo;Not right now&rdquo; to close the request and release the hold.</p></div>
+<div class="card"><h3>How do I come back to it?</h3><p>Sign in to myScopify with your email and the last 4 digits of your mobile number. No password.</p></div>
+</div>
+</div></section>
+
+<section class="final"><div class="lp">
+<span class="eb" id="eyebrow2" style="justify-content:center"></span>
+<h2 id="finalH"></h2>
+<p>Ten minutes. Free. A priced outline and three architects who care about the same things you do.</p>
+<a class="btn btn-p btn-xl" href="lead-magnet.html">Start my outline<span id="a3"></span></a>
+<div class="reassure"><span id="r4"></span><span id="r5"></span><span id="r6"></span></div>
+</div></section>
+
+<footer><div class="lp">
+<div class="foot"><div class="brand"><span id="logoSlot2"></span><p>Scopify connects homeowners with local architects, starting from a priced project outline.</p></div>
+<div class="markets"><h4>Scopify markets</h4><ul id="markets"></ul></div></div>
+<div class="foot-b"><span>&copy; 2026 Scopify, LLC</span><span style="display:flex;gap:18px"><a href="#">Privacy</a><a href="#">Terms</a><a href="scopify-os.html">For architects</a></span></div>
+</div></footer>
+
+<script src="scopify-app.js"></script>
+<script>
+/* ES5 only. Market data mirrors Scopify3 calculator-site/market-copy.js.
+   Production: one page served at every market path; the market comes from location.pathname.
+   No prices on this page — the calculator says the number. No architect counts. */
+(function(){
+  "use strict";
+  var ic = SC.icon, esc = SC.esc;
+  var MARKETS = [
+    { code: "MA", label: "Boston", paths: [["boston","Boston"]] },
+    { code: "NJ", label: "New Jersey", paths: [["new-jersey","New Jersey"],["north-jersey","North Jersey"]] },
+    { code: "PA", label: "Philadelphia", paths: [["philadelphia","Philadelphia"]] },
+    { code: "DC", label: "Washington DC", paths: [["washington-dc","Washington DC"]] },
+    { code: "NC", label: "North Carolina", paths: [["charlotte","Charlotte"],["asheville","Asheville"],["north-carolina","North Carolina"]] },
+    { code: "GA", label: "Atlanta", paths: [["atlanta","Atlanta"]] },
+    { code: "IL", label: "Chicago", paths: [["chicago","Chicago"]] },
+    { code: "MN", label: "Minneapolis\u2013Saint Paul", paths: [["minneapolis","Minneapolis"],["saint-paul","Saint Paul"],["twin-cities","Twin Cities"]] },
+    { code: "CO", label: "Denver", paths: [["denver","Denver"]] },
+    { code: "CA_N", label: "Northern California", paths: [["san-francisco","San Francisco"],["bay-area","Bay Area"],["northern-california","Northern California"]] },
+    { code: "CA_S", label: "Southern California", paths: [["los-angeles","Los Angeles"],["orange-county","Orange County"],["southern-california","Southern California"]] }
+  ];
+  /* Sample roster per market — production fills this from get-hero. */
+  var TOWNS = { MA: ["Cambridge","Brookline","Newton"], NJ: ["Montclair","Princeton","Summit"], PA: ["Chestnut Hill","Bryn Mawr","Doylestown"], DC: ["Capitol Hill","Bethesda","Alexandria"], NC: ["Charlotte","Asheville","Davidson"], GA: ["Decatur","Buckhead","Inman Park"], IL: ["Evanston","Oak Park","Lincoln Park"], MN: ["Minneapolis","Saint Paul","Edina"], CO: ["Denver","Boulder","Highlands"], CA_N: ["Oakland","Berkeley","Palo Alto"], CA_S: ["Pasadena","Santa Monica","Laguna Beach"], none: ["Your area","Your area","Your area"] };
+  var FIRMS = [["Hollow Architecture",["Room for a growing family","Ample natural light"]],["Reece Studio",["Open-concept living areas","Built-ins and custom millwork"]],["Bell & Court",["Old-house charm and character","Fits its setting and neighborhood"]]];
+
+  function fromSlug(slug){
+    for (var i = 0; i < MARKETS.length; i++) for (var j = 0; j < MARKETS[i].paths.length; j++)
+      if (MARKETS[i].paths[j][0] === slug) return { m: MARKETS[i], adjective: MARKETS[i].paths[j][1], slug: slug };
+    return null;
+  }
+
+  var sel = document.getElementById("mkt");
+  sel.innerHTML = '<option value="">/ (no market)</option>' + MARKETS.map(function(m){
+    return '<optgroup label="' + esc(m.label) + '">' + m.paths.map(function(p){ return '<option value="' + p[0] + '">/' + p[0] + '</option>'; }).join("") + '</optgroup>';
+  }).join("");
+
+  function render(slug){
+    var hit = fromSlug(slug);
+    document.getElementById("pathEx").textContent = "/" + (slug || "");
+    var eb = document.getElementById("eyebrow"), eb2 = document.getElementById("eyebrow2");
+    eb.textContent = hit ? hit.m.label : "Licensed local architects";
+    eb2.textContent = hit ? hit.m.label : "Scopify";
+    document.getElementById("headline").innerHTML = hit
+      ? 'We connect you with <span class="em">' + esc(hit.adjective) + '</span> architects.'
+      : 'Meet the architect behind <span class="em">your next home.</span>';
+    document.getElementById("finalH").innerHTML = hit
+      ? 'Meet <span class="em">' + esc(hit.adjective) + '</span> architects.'
+      : 'Meet the architect <span class="em">behind it.</span>';
+    var towns = TOWNS[hit ? hit.m.code : "none"];
+    document.getElementById("reel").innerHTML = FIRMS.map(function(f, i){
+      return '<div class="firm"><image-slot id="reel-' + (hit ? hit.m.code : "none") + '-' + i + '" shape="rect" placeholder="Portfolio photo"></image-slot><div class="fb"><div class="fn">' + esc(f[0]) + '</div><div class="fc">' + esc(towns[i]) + '</div><div class="goalset">' + f[1].map(function(g){ return '<span>' + esc(g) + '</span>'; }).join("") + '</div></div></div>';
+    }).join("") + '<div class="reel-note">Sample firms &mdash; the live reel shows real architects in this market.</div>';
+    var ul = document.getElementById("markets");
+    ul.innerHTML = MARKETS.map(function(m){ return '<li' + (hit && hit.m.code === m.code ? ' class="on"' : '') + '>' + esc(m.label) + '</li>'; }).join("");
+    try { localStorage.setItem("scopify-lp-market", slug || ""); } catch(e){}
+  }
+
+  document.getElementById("logoSlot").innerHTML = SC.logo(false);
+  document.getElementById("logoSlot2").innerHTML = SC.logo(false);
+  ["a1","a2","a3"].forEach(function(id){ document.getElementById(id).innerHTML = ic("arrow"); });
+  var R = [["check","Free, about 10 minutes"],["check","No sales calls"],["lock","You choose who sees it"]];
+  ["r1","r2","r3","r4","r5","r6"].forEach(function(id, i){ var r = R[i % 3]; document.getElementById(id).innerHTML = ic(r[0]) + r[1]; });
+  document.getElementById("w1").innerHTML = ic("target");
+  document.getElementById("w2").innerHTML = ic("file");
+  document.getElementById("w3").innerHTML = ic("clock");
+  document.getElementById("w4").innerHTML = ic("check");
+
+  var initial = (location.hash || "").replace("#m=", "");
+  if (!fromSlug(initial)) { try { initial = localStorage.getItem("scopify-lp-market") || "boston"; } catch(e){ initial = "boston"; } }
+  sel.value = initial;
+  render(initial);
+  sel.addEventListener("change", function(){ render(sel.value); });
+})();
+</script>
+<script src="image-slot.js"></script>
+</body>
+</html>

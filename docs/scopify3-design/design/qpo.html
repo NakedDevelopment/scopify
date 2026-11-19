@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your Qualified Project Outline · Scopify</title>
+<link rel="icon" type="image/svg+xml" href="assets/logos/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="scopify-app.css">
+<style>
+.status-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
+.status-row:first-of-type{border-top:0}
+.status-row .b{flex:1;min-width:0}.status-row .n{font-weight:700;font-size:14px}.status-row .m{font-size:12.5px;color:var(--muted)}
+.cardform{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.stripe-note{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin-top:10px}
+.stripe-note svg{width:13px;height:13px;color:var(--teal-deep)}
+.booked{display:flex;gap:16px;align-items:center;background:var(--teal-light);border:1px solid var(--border);border-radius:var(--r-card);padding:18px 20px;margin-bottom:16px}
+.booked .when{font-size:22px;font-weight:700;letter-spacing:-.01em;color:var(--forest);font-variant-numeric:tabular-nums}
+@media(max-width:560px){.cardform{grid-template-columns:1fr 1fr}.cardform .cn{grid-column:1/-1}}
+
+@media(max-width:640px){.status-row{flex-wrap:wrap}.status-row .b{flex:1 1 calc(100% - 60px)}.status-row>.btn,.status-row>.tag{margin-left:56px}}
+</style>
+</head>
+<body>
+<header class="appbar"><div class="appbar-in"><a href="Scopify Landing.html" id="logoSlot" aria-label="Scopify home"></a><div class="appbar-right"><span id="savedChip" class="pill"></span><a class="linkbtn" href="myscopify.html">myScopify</a></div></div></header>
+<main class="wrap" id="view"></main>
+<div class="actionbar" id="bar"></div>
+<script src="scopify-app.js"></script>
+<script>
+/* ES5 only. Reads the calculator snapshot (scopify-qpo-v1); falls back to a sample. */
+(function(){
+  "use strict";
+  var ic = SC.icon, usd = SC.usd, esc = SC.esc;
+  document.getElementById("logoSlot").innerHTML = SC.logo(false);
+
+  var SAMPLE = {
+    who: "architects",
+    data: { firstName: "Maria", lastName: "Marchetti", email: "maria@example.com", phone: "(203) 555-0148", zip: "06880" },
+    goals: ["Room for a growing family", "A kitchen that fits cooks and company", "Ample natural light"],
+    summary: {
+      directCostsTotal: 412500, grandTotal: 470250, premiumAddOnsTotal: 57750, delayPerMonth: 2351, designDays: 21, buildMonths: 5, totalItems: 6,
+      renovations: [{ uid: "r1", label: "Kitchen", floorLevel: "1st", value: 168400 }, { uid: "r2", label: "Bathroom · full", floorLevel: "2nd", value: 46200 }, { uid: "r3", label: "Bedroom · primary", floorLevel: "2nd", value: 38900 }],
+      additions: [{ uid: "a1", label: "Family Room", floorLevel: "1st", value: 128600 }, { uid: "a2", label: "Mudroom", floorLevel: "1st", value: 21800 }],
+      upgradeLines: [{ uid: "u1", label: "Window replacement", floorLevel: "Multiple", value: 8600 }]
+    },
+    top: [
+      { id: "a1", initials: "HA", name: "Hollow Architecture", city: "Westport, CT", shared: ["Room for a growing family", "Ample natural light"] },
+      { id: "a2", initials: "MR", name: "Maren Reece Studio", city: "Fairfield, CT", shared: ["A kitchen that fits cooks and company"] },
+      { id: "a3", initials: "BC", name: "Bell & Court Architects", city: "New Canaan, CT", shared: [] }
+    ]
+  };
+  var Q = SC.load("scopify-qpo-v1", null) || SAMPLE;
+  if (!Q.top || !Q.top.length) Q.top = SAMPLE.top;
+  var S = Q.summary, D = Q.data;
+  var who = Q.who || "architects", whoOne = who === "interior designers" ? "designer" : "architect";
+
+  var ST_KEY = "scopify-qpo-state-v1";
+  var st = SC.load(ST_KEY, { sel: [], sentTo: [], booking: null, reschedules: 0, notNow: null, house: {} });
+  function persist(){ SC.save(ST_KEY, st); }
+
+  var DAYS_OPEN = 7, daysUsed = 2;
+  document.getElementById("savedChip").innerHTML = ic("check") + "Saved · open " + (DAYS_OPEN - daysUsed) + " more days";
+
+  function archById(id){ for (var i = 0; i < Q.top.length; i++) if (Q.top[i].id === id) return Q.top[i]; return null; }
+  function stage(){
+    if (st.notNow) return 0;
+    if (st.booking) return 3;
+    if (st.sentTo.length) return 2;
+    return 1;
+  }
+  function timeline(){
+    var s = stage();
+    var steps = [
+      ["Outline created", "Priced to ZIP " + esc(D.zip)],
+      ["Sent to " + who, st.sentTo.length ? st.sentTo.length + " sent · 36 business hours to respond" : "Pick from your top 3"],
+      ["Discovery booked", st.booking ? esc(st.booking.label) + " · $199 hold placed" : "Book a time once an " + whoOne + " accepts"],
+      ["Video consultation", "45 minutes, in a private Scopify room"],
+      ["Draft contract", "Non-binding draft to review and comment on"],
+      ["Signed", "Contact details released after signature"]
+    ];
+    return '<ol class="tl">' + steps.map(function(x, i){
+      var cls = i < s ? "done" : i === s ? "now" : "";
+      return '<li class="' + cls + '"><span class="dot">' + (i < s ? ic("check") : "") + '</span><div><div class="tt">' + x[0] + '</div><div class="ts">' + x[1] + '</div></div></li>';
+    }).join("") + '</ol>';
+  }
+  function group(title, icn, rows){
+    if (!rows || !rows.length) return "";
+    var sub = rows.reduce(function(t, r){ return t + (r.value || 0); }, 0);
+    return '<div class="grp-h">' + ic(icn) + title + '<span class="n tabular">' + rows.length + ' · ' + usd(sub) + '</span></div>' +
+      rows.map(function(r){ return '<div class="li"><span class="l">' + esc(r.label) + (r.note ? '<span class="s">' + esc(r.note) + '</span>' : '') + '</span><span class="f">' + esc(r.floorLevel || "") + '</span><span class="v">' + usd(r.value) + '</span></div>'; }).join("");
+  }
+
+  /* ---------- Views ---------- */
+  function vOutline(){
+    return '<span class="eb">Qualified Project Outline</span>' +
+      '<h1 class="h1">' + esc(D.firstName || "Your") + '&rsquo;s project, <span class="em">on paper.</span></h1>' +
+      '<p class="lede">A room-by-room scope and construction cost, priced to ZIP ' + esc(D.zip) + '. Change the scope as often as you like for the next ' + (DAYS_OPEN - daysUsed) + ' days.</p>' +
+      '<div class="num-card"><div class="k">Construction cost</div><div class="v">' + usd(S.directCostsTotal) + '<span class="sep">&ndash;</span>' + usd(S.grandTotal) + '</div>' +
+      '<div class="s">The low end is direct construction cost. The high end adds the premium services larger contractors itemize: project management, protection, demolition logistics. Your ' + whoOne + '&rsquo;s design fee is separate.</div>' +
+      '<div class="num-meta"><div><b>' + (S.designDays || 0) + '</b><span>Design days</span></div><div><b>' + (S.buildMonths || 0) + '</b><span>Build months</span></div><div><b>' + (S.totalItems || 0) + '</b><span>Line items</span></div></div></div>' +
+      '<div class="note warn"><span class="ni">' + ic("trend") + '</span><div><b>Waiting costs about ' + usd(S.delayPerMonth) + ' a month.</b> Construction costs rise roughly 0.5% a month. Starting the conversation sooner is the cheapest version of this project.</div></div>' +
+      '<div class="grid2"><div class="card"><div class="card-h"><span class="ic">' + ic("target") + '</span><span class="t">Where you are</span></div>' + timeline() + '</div>' +
+      '<div class="card"><div class="card-h"><span class="ic">' + ic("home") + '</span><span class="t">Your goals</span></div>' +
+      '<div class="chips">' + (Q.goals || []).map(function(g){ return '<span class="pill">' + esc(g) + '</span>'; }).join("") + '</div>' +
+      '<p class="small" style="margin:14px 0 0">Your goals decide which ' + who + ' you see. We rank them by how much they share, not by who pays the most.</p></div></div>' +
+      '<div class="card"><div class="card-h"><span class="ic">' + ic("file") + '</span><span class="t">Your scope</span></div>' +
+      group("Renovations", "hammer", S.renovations) + group("Additions", "plus", S.additions) + group("Whole house", "wrench", S.upgradeLines) + '</div>';
+  }
+  function barOutline(){
+    return '<div class="actionbar-in"><span class="meta">Auto-saved · <b class="tabular" style="color:var(--forest)">' + usd(S.directCostsTotal) + '&ndash;' + usd(S.grandTotal) + '</b></span>' +
+      '<a class="btn btn-g" href="lead-magnet.html">' + ic("back") + 'Change scope</a>' +
+      '<button class="btn btn-p" data-go="send">See available ' + who + ic("arrow") + '</button></div>';
+  }
+
+  function vSend(){
+    var used = daysUsed / DAYS_OPEN, C = 2 * Math.PI * 26;
+    var h = st.house || {};
+    return '<button class="linkbtn" data-go="outline" style="padding-left:0">' + ic("back") + ' Back to your outline</button>' +
+      '<span class="eb" style="display:flex;margin-top:12px">Your top 3 ' + who + '</span>' +
+      '<h1 class="h1">Who should see <span class="em">your project?</span></h1>' +
+      '<p class="lede">Ranked by how closely their work matches your goals. Send to one, or all three &mdash; each has 36 business hours to accept.</p>' +
+      '<div class="card"><div class="arc"><svg viewBox="0 0 64 64"><circle class="tr" cx="32" cy="32" r="26"/><circle class="fl" cx="32" cy="32" r="26" stroke-dasharray="' + (C * (1 - used)) + ' ' + C + '"/></svg>' +
+      '<div><div style="font-weight:700">' + (DAYS_OPEN - daysUsed) + ' of ' + DAYS_OPEN + ' days left on this outline</div><div class="small">After that the prices age out and you start a fresh outline with current numbers.</div></div></div></div>' +
+      Q.top.map(function(a, i){
+        var on = st.sel.indexOf(a.id) >= 0, sent = st.sentTo.indexOf(a.id) >= 0;
+        return '<button class="pick' + (on ? " on" : "") + '" data-pick="' + a.id + '"' + (sent ? " disabled" : "") + '><span class="ck">' + (on ? ic("check") : "") + '</span><span class="av">' + esc(a.initials) + '</span><span class="b"><span class="n">' + esc(a.name) + '</span><span class="m">' + esc(a.city) + ' · ' + (i === 0 ? "Best fit for your goals" : i === 1 ? "Strong fit" : "Serves your area") + (sent ? " · already sent" : "") + '</span>' +
+          (a.shared && a.shared.length ? '<span class="goalset">' + a.shared.map(function(g){ return '<span>' + esc(g) + '</span>'; }).join("") + '</span>' : '') + '</span></button>';
+      }).join("") +
+      '<div class="card" style="margin-top:8px"><div class="card-h"><span class="ic">' + ic("home") + '</span><span class="t">A few questions about the house</span></div>' +
+      '<div class="grid2" style="gap:12px"><div class="field"><label>Roughly when was it built?</label><select class="select" data-h="built"><option value="">Choose…</option>' + ["Before 1940","1940–1979","1980–1999","2000 or later","Not sure"].map(function(o){ return '<option' + (h.built === o ? " selected" : "") + '>' + o + '</option>'; }).join("") + '</select></div>' +
+      '<div class="field"><label>Do you live there now?</label><select class="select" data-h="occ"><option value="">Choose…</option>' + ["Yes, we live there","Just bought it","Buying it soon","It\u2019s a rental"].map(function(o){ return '<option' + (h.occ === o ? " selected" : "") + '>' + o + '</option>'; }).join("") + '</select></div></div>' +
+      '<div class="field" style="margin-bottom:0"><label>Listing link <span class="opt">optional — helps the ' + whoOne + ' see the house</span></label><input class="input" data-h="listing" placeholder="https://www.zillow.com/…" value="' + esc(h.listing || "") + '"></div></div>' +
+      '<div class="note"><span class="ni">' + ic("card") + '</span><div><b>About the $199 hold.</b> Sending is free. When you book a consultation we place a $199 hold on your card. It&rsquo;s released when you both attend, and only charged if you don&rsquo;t show up.</div></div>';
+  }
+  function barSend(){
+    var n = st.sel.length;
+    var label = n === 0 ? "Pick at least one" : n === 1 ? "Send to " + esc(archById(st.sel[0]).name) : "Send to all " + n;
+    return '<div class="actionbar-in"><span class="meta">' + n + ' selected</span><button class="btn btn-p" data-act="send"' + (n ? "" : " disabled") + '>' + label + ic("arrow") + '</button></div>';
+  }
+
+  function vStatus(){
+    var accepted = st.sentTo[0];
+    var rows = st.sentTo.map(function(id, i){
+      var a = archById(id), isAcc = id === accepted;
+      return '<div class="status-row"><span class="av">' + esc(a.initials) + '</span><div class="b"><div class="n">' + esc(a.name) + '</div><div class="m">' + (isAcc ? (st.booking ? "Consultation booked" : "Accepted — pick a time") : "Requested · reviewing your outline") + '</div></div>' +
+        (isAcc ? (st.booking ? '<span class="tag ok">' + ic("check") + 'Booked</span>' : '<button class="btn btn-p btn-sm" data-go="book">' + ic("cal") + 'Book a time</button>') : SC.clockLabel(31 - i * 4, false)) + '</div>';
+    }).join("");
+    var b = st.booking;
+    return '<span class="eb">Your consultations</span><h1 class="h1">' + (b ? 'You&rsquo;re <span class="em">booked.</span>' : 'Sent. <span class="em">Now we wait.</span>') + '</h1>' +
+      '<p class="lede">' + (b ? "Your consultation is a 45-minute video call in a private Scopify room. We&rsquo;ll email you the link and remind you the day before." : "We emailed you a copy. Each " + whoOne + " has 36 business hours to accept; the clock pauses on weekends. You&rsquo;ll hear either way.") + '</p>' +
+      (b ? '<div class="booked"><span class="ic" style="width:44px;height:44px;border-radius:12px;background:var(--forest);color:#fff;display:inline-flex;align-items:center;justify-content:center">' + ic("video") + '</span><div style="flex:1"><div class="small">Discovery consultation with ' + esc(archById(b.arch).name) + '</div><div class="when">' + esc(b.label) + '</div><div class="small">$199 hold placed · released when you both attend</div></div></div>' +
+        '<div class="row" style="margin-bottom:20px"><a class="btn btn-p" href="myscopify.html#room">' + ic("video") + 'Open consultation room</a>' +
+        '<button class="btn btn-g" data-act="resched"' + (st.reschedules >= 1 ? " disabled" : "") + '>' + ic("cal") + (st.reschedules >= 1 ? "Already rescheduled once" : "Reschedule") + '</button>' +
+        '<button class="btn btn-d" data-act="notnow">Not right now</button></div>' : '') +
+      '<div class="card"><div class="card-h"><span class="ic">' + ic("users") + '</span><span class="t">Where each request stands</span></div>' + rows + '</div>' +
+      '<div class="card"><div class="card-h"><span class="ic">' + ic("target") + '</span><span class="t">Where you are</span></div>' + timeline() + '</div>';
+  }
+
+  function vBook(){
+    var a = archById(st.sentTo[0]);
+    var days = [], d = new Date(2026, 9, 19);
+    while (days.length < 8) { var w = d.getDay(); if (w > 0 && w < 6) days.push(new Date(d)); d.setDate(d.getDate() + 1); }
+    var DN = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    var pick = st.pickDay == null ? 1 : st.pickDay;
+    var times = ["9:00 am","10:00 am","11:00 am","1:00 pm","2:00 pm","3:00 pm","4:00 pm"];
+    return '<button class="linkbtn" data-go="status" style="padding-left:0">' + ic("back") + ' Back</button>' +
+      '<span class="eb" style="display:flex;margin-top:12px">Book your discovery consultation</span>' +
+      '<h1 class="h1">Pick a time with <span class="em">' + esc(a.name) + '.</span></h1>' +
+      '<p class="lede">45 minutes on video. Times are shown in your time zone. ' + esc(a.name) + ' keeps standing hours on Tuesdays and Thursdays, with Friday as an overflow day.</p>' +
+      '<div class="card"><div class="days">' + days.map(function(x, i){
+        var w = x.getDay(), avail = w === 2 || w === 4 || w === 5;
+        return '<button class="day' + (i === pick ? " on" : "") + '" data-day="' + i + '"' + (avail ? "" : " disabled") + '><span class="d1">' + DN[w] + '</span><span class="d2">' + x.getDate() + '</span><span class="d3">' + (w === 5 ? "overflow" : avail ? MN[x.getMonth()] : "—") + '</span></button>';
+      }).join("") + '</div>' +
+      '<div class="times">' + times.map(function(t){ return '<button class="time' + (st.pickTime === t ? " on" : "") + '" data-time="' + t + '">' + t + '</button>'; }).join("") + '</div></div>' +
+      '<div class="card"><div class="card-h"><span class="ic">' + ic("card") + '</span><span class="t">$199 hold</span><span class="r tag ar">Charged only on a no-show</span></div>' +
+      '<div class="cardform"><input class="input cn" placeholder="Card number" inputmode="numeric"><input class="input" placeholder="MM / YY"><input class="input" placeholder="CVC"></div>' +
+      '<div class="stripe-note">' + ic("lock") + 'Payments by Stripe. Scopify never sees your full card number.</div></div>' +
+      '<p class="small">You can reschedule once, up to 24 hours before. &ldquo;Not right now&rdquo; closes the request and releases the hold.</p>' +
+      (function(){ st._days = days; return ""; })();
+  }
+  function barBook(){
+    var ok = st.pickTime && st.pickDay != null;
+    return '<div class="actionbar-in"><span class="meta">' + (ok ? "Hold of $199 on confirm" : "Choose a day and time") + '</span><button class="btn btn-p" data-act="confirm"' + (ok ? "" : " disabled") + '>' + ic("lock") + 'Confirm & place hold</button></div>';
+  }
+
+  function vNotNow(){
+    return '<span class="eb">Closed</span><h1 class="h1">No problem. <span class="em">It&rsquo;s here when you are.</span></h1>' +
+      '<p class="lede">We closed the request and released the $199 hold. Your outline stays in myScopify, and you can start a fresh one with current prices anytime.</p>' +
+      '<div class="card"><div class="small">Reason you gave</div><div style="font-weight:600;margin-top:4px">' + esc(st.notNow) + '</div></div>' +
+      '<div class="row"><a class="btn btn-p" href="lead-magnet.html">Start a fresh outline' + ic("arrow") + '</a><button class="btn btn-g" data-act="reopen">Reopen this outline</button></div>';
+  }
+
+  /* ---------- Router ---------- */
+  function route(){
+    var h = (location.hash || "").replace("#", "") || (st.notNow ? "notnow" : st.sentTo.length ? "status" : "outline");
+    if ((h === "status" || h === "book") && !st.sentTo.length) h = "outline";
+    var v = document.getElementById("view"), bar = document.getElementById("bar");
+    bar.className = "actionbar";
+    if (h === "send") { v.innerHTML = vSend(); bar.innerHTML = barSend(); }
+    else if (h === "status") { v.innerHTML = vStatus(); bar.className = "hidden"; }
+    else if (h === "book") { v.innerHTML = vBook(); bar.innerHTML = barBook(); }
+    else if (h === "notnow") { v.innerHTML = vNotNow(); bar.className = "hidden"; }
+    else { v.innerHTML = vOutline(); bar.innerHTML = barOutline(); }
+    window.scrollTo(0, 0);
+  }
+  function go(h){ if (location.hash === "#" + h) route(); else location.hash = h; }
+  window.addEventListener("hashchange", route);
+
+  function modal(html){
+    var bg = document.createElement("div"); bg.className = "modal-bg"; bg.innerHTML = '<div class="modal">' + html + '</div>';
+    bg.addEventListener("click", function(e){ if (e.target === bg || e.target.getAttribute("data-close") != null) bg.remove(); });
+    document.body.appendChild(bg); return bg;
+  }
+
+  document.addEventListener("change", function(e){
+    var k = e.target.getAttribute && e.target.getAttribute("data-h");
+    if (k) { st.house[k] = e.target.value; persist(); }
+  });
+  document.addEventListener("input", function(e){
+    var k = e.target.getAttribute && e.target.getAttribute("data-h");
+    if (k === "listing") { st.house.listing = e.target.value; persist(); }
+  });
+  document.addEventListener("click", function(e){
+    var t = e.target.closest ? e.target.closest("[data-go],[data-pick],[data-act],[data-day],[data-time]") : null;
+    if (!t || t.disabled) return;
+    var g = t.getAttribute("data-go"), p = t.getAttribute("data-pick"), a = t.getAttribute("data-act"), dy = t.getAttribute("data-day"), tm = t.getAttribute("data-time");
+    if (g) { go(g); return; }
+    if (p) { var i = st.sel.indexOf(p); if (i >= 0) st.sel.splice(i, 1); else st.sel.push(p); persist(); route(); return; }
+    if (dy != null) { st.pickDay = +dy; persist(); route(); return; }
+    if (tm) { st.pickTime = tm; persist(); route(); return; }
+    if (a === "send") { st.sentTo = st.sentTo.concat(st.sel.filter(function(x){ return st.sentTo.indexOf(x) < 0; })); st.sel = []; persist(); SC.toast("Sent. We emailed you a copy."); go("status"); }
+    if (a === "confirm") {
+      var day = st._days[st.pickDay], MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], DN = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+      st.booking = { arch: st.sentTo[0], label: DN[day.getDay()] + " " + MN[day.getMonth()] + " " + day.getDate() + " · " + st.pickTime };
+      if (st.rescheduling) { st.reschedules = 1; st.rescheduling = false; }
+      persist(); SC.toast("Booked. $199 hold placed."); go("status");
+    }
+    if (a === "resched") { st.rescheduling = true; st.pickTime = null; persist(); go("book"); }
+    if (a === "reopen") { st.notNow = null; st.booking = null; persist(); go("outline"); }
+    if (a === "notnow") {
+      var m = modal('<h3>Not right now?</h3><p class="small" style="margin:0 0 16px">This closes your request and releases the $199 hold. A reason helps the architect, but it&rsquo;s up to you.</p>' +
+        '<div class="field"><select class="select" id="nnReason"><option>Timing isn\u2019t right</option><option>The budget is more than we expected</option><option>We\u2019re going with someone else</option><option>We decided not to do the project</option><option>Prefer not to say</option></select></div>' +
+        '<div class="row" style="justify-content:flex-end"><button class="btn btn-g" data-close>Keep my booking</button><button class="btn btn-d" id="nnGo">Close request</button></div>');
+      m.querySelector("#nnGo").addEventListener("click", function(){ st.notNow = m.querySelector("#nnReason").value; st.booking = null; persist(); m.remove(); go("notnow"); });
+    }
+  });
+  route();
+})();
+</script>
+</body>
+</html>

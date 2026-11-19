@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scopify3 Build Brief</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../scopify-app.css">
+<style>
+.wrap{max-width:900px}
+.files .li .l code{font-size:12.5px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.86em;background:var(--teal-light);color:var(--forest);padding:1px 6px;border-radius:5px}
+.prompt{background:#0b241a;border-radius:15px;overflow:hidden;margin:12px 0 20px}
+.prompt-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.65);font-size:12px;font-weight:600}
+.prompt-bar .btn{margin-left:auto}
+.prompt pre{margin:0;padding:20px 22px;color:#dceee6;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.65;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:2px solid var(--border)}
+td{padding:9px 10px;border-bottom:1px solid #eef4f1;vertical-align:top;color:var(--sec)}
+td b{color:var(--text)}
+</style>
+</head>
+<body>
+<header class="appbar"><div class="appbar-in"><span id="logoSlot"></span><span class="pill">Build brief · Scopify3</span></div></header>
+<main class="wrap">
+<span class="eb">Replit handoff · 15 Oct 2026</span>
+<h1 class="h1">Wire these screens to <span class="em">Scopify3.</span></h1>
+<p class="lede">The designs below follow the Scopify3 scope (Mike&rsquo;s 5 October bundle). They&rsquo;re the visual source of truth: rebuild each screen to look like them, then connect it to the existing Netlify functions and HubSpot. Don&rsquo;t change the backend.</p>
+
+<div class="note warn"><span class="ni" id="i1"></span><div><b>HubSpot stays the data store.</b> Scopify3&rsquo;s <code>replit.md</code> forbids swapping it without a separate decision. Earlier briefs that said Supabase are archived in <code>archive/pre-scopify3/</code> and should not be used.</div></div>
+
+<div class="card files"><div class="card-h"><span class="ic" id="i2"></span><span class="t">Design files</span></div>
+<table>
+<tr><th>File</th><th>What it is</th><th>Wires to</th></tr>
+<tr><td><b>lead-magnet.html</b> + <code>lead-magnet/</code></td><td>Calculator: home, 15 goal chips, 7 room groups, room cards, whole house, contact gate, &ldquo;Show me the number&rdquo;</td><td><code>calculator-site/index.html</code>, <code>scopify-data.js</code>, <code>scopify-data-additions.js</code>, <code>qpo-cost.js</code>, <code>get-multiplier.js</code></td></tr>
+<tr><td><b>qpo.html</b></td><td>Outline with cost range + cost of delay, status timeline, top 3 send, house questions, slot picker, $199 hold, reschedule once, &ldquo;Not right now&rdquo;</td><td><code>get-qpo.js</code>, <code>match-architects.js</code>, <code>send.html</code>, booking + Stripe hold functions</td></tr>
+<tr><td><b>myscopify.html</b></td><td>Sign-in (email + last 4), myProjects / myProperties / myProfile, draft contract with comments, sign, Daily room + wrap-up</td><td>myScopify session functions, contract functions, Daily.co room</td></tr>
+<tr><td><b>scopify-os.html</b></td><td>Architect side: Overview KPIs, QPO inbox (36h accept), 7-stage consultations, lead detail, Clients, My Practice (5 tabs), read-only Archive</td><td><code>stage-config.js</code>, stage sweeps, practice + billing functions</td></tr>
+<tr><td><b>qpo-email.html</b></td><td>&ldquo;Your outline is ready&rdquo; email, no-reply footer, act-in-myScopify link</td><td><code>send-notification.js</code> templates</td></tr>
+<tr><td><b>Scopify Landing.html</b></td><td>Architect-led landing page with a market reel (Fairfield County shown)</td><td>One page served at each market path, content per market</td></tr>
+<tr><td><b>scopify-app.css / .js</b></td><td>Shared brand tokens, components, icons, helpers</td><td>Map to Tailwind tokens if the build uses Tailwind</td></tr>
+</table></div>
+
+<div class="card"><div class="card-h"><span class="ic" id="i3"></span><span class="t">Placeholders to replace with real data</span></div>
+<ul style="margin:0;padding-left:18px;color:var(--sec);font-size:14px">
+<li>Per-room cost and size, the built-in price bump and the room-upgrade list (calculator catalog)</li>
+<li>Architect and designer cards, portfolio photos and aspirations</li>
+<li>Booking availability, KPI numbers, statements, contract clauses and fee</li>
+<li>All sample leads and homeowners in Scopify OS</li>
+</ul></div>
+
+<h2 class="h2" style="margin-top:28px">Paste-ready prompt</h2>
+<div class="prompt"><div class="prompt-bar">Replit prompt<button class="btn btn-t btn-sm" id="copy">Copy</button></div><pre id="pt">The files in design/ are the VISUAL source of truth. Rebuild the UI of every screen to match them exactly — layout, colors, type, spacing, states. Where the current UI (e.g. calculator-site/index.html) looks different, replace it with the design. Do NOT change the backend: keep the Netlify functions, pricing math and HubSpot as the data store.
+
+Visual source of truth: design/ (start at design/index.html). For the calculator, follow design/docs/CALCULATOR-UI-SPEC.md and the 12 screenshots in design/docs/calculator-screens/ — match them side by side at 1440px and 375px.
+Data + logic source of truth: client-source/october-05 (calculator-site data, Pre-Alpha functions, Scopify OS) and replit.md.
+
+1. Calculator (lead-magnet/): keep the flow Home → Goals (15 chips, 1–6, saved as qpo_goal_tags) → Renovations → Additions → Whole house → Contact (email + mobile required) → "Show me the number" → Results. Replace catalog placeholders with scopify-data.js + scopify-data-additions.js (trunks, variants, room upgrades, built-in vs free-standing). Price with qpo-cost.js and the per-ZIP index from get-multiplier.js. Fail closed when a ZIP has no index.
+
+2. QPO (qpo.html): load the deal via get-qpo.js. Show the low/high cost range, cost of delay (0.5%/month), status timeline, and only two actions: Change Scope and See available architects. Top 3 come from match-architects.js ranked by goal overlap (no percentages); refinish-only outlines show interior designers. Send creates leads with a 36-business-hour accept window. Booking reads the architect's availability, places a $199 Stripe hold (released if both attend, captured on homeowner no-show), allows one reschedule 24h+ ahead, and "Not right now" closes with a reason.
+
+3. myScopify (myscopify.html): email + last 4 of phone, 7-day session, 30-min idle. Tabs myProjects / myProperties / myProfile. Draft contract with per-clause comments; final contract sign; contact details released after signature. Consultation room uses Daily.co.
+
+4. Scopify OS (scopify-os.html): nav Overview · QPO inbox · Consultations · Clients · My Practice · Archive. Stages and clocks exactly as stage-config.js (Scheduling Discovery 36h HO → Scheduled Discovery → Preparing Draft 48h architect, extendable → Draft Under Review 72h HO → Issuing Final Contract 24h architect, every comment dispositioned → Awaiting Signature 36h HO → Client Converted). Business hours Mon–Fri in the homeowner's time zone; expiries 23:00–09:00 roll to 09:00. Card on file required before first accept; $99 per 30-day cycle + $399 per consultation after the free period. Portfolio photos are placed by Scopify; architects edit captions only. Archive is read-only.
+
+5. Emails: no-reply sender; every email ends with where to act (myScopify or Scopify OS). Use qpo-email.html as the visual shell for the send-notification.js templates.
+
+6. Landing: one page served at each market path with per-market eyebrow, headline and architect reel.
+
+Private label is parked — do not build it.</pre></div>
+</main>
+<script src="../scopify-app.js"></script>
+<script>
+(function(){
+  document.getElementById("logoSlot").innerHTML = SC.logo(false);
+  document.getElementById("i1").innerHTML = SC.icon("alert");
+  document.getElementById("i2").innerHTML = SC.icon("file");
+  document.getElementById("i3").innerHTML = SC.icon("info");
+  document.getElementById("copy").addEventListener("click", function(){
+    var t = document.getElementById("pt").innerText;
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ SC.toast("Prompt copied"); });
+  });
+})();
+</script>
+</body>
+</html>
