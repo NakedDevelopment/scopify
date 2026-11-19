@@ -18,10 +18,6 @@ run = "pnpm --filter @workspace/scopify-architect run dev"
 build = [ "pnpm", "--filter", "@workspace/scopify-architect", "run", "build" ]
 run = ["node", "artifacts/scopify-architect/server.mjs"]
 
-[services.production.build.env]
-PORT = "24874"
-BASE_PATH = "/architect/"
-
 [services.production.health.startup]
 path = "/architect/healthz"
 
