@@ -497,3 +497,18 @@
 .cl-formFieldInput:focus { border-color: #129788 !important; box-shadow: 0 0 0 4px rgba(18, 151, 136, 0.12); }
 .cl-formButtonPrimary:hover { opacity: 0.92; }
 .cl-footerActionLink:hover { color: #0d7d70 !important; }
+
+/* Scopify OS shell (presentation) — matches scopify-os.html sidebar */
+.sc-os-shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: calc(100dvh - 72px); gap: 0; }
+.sc-os-side { background: #fff; border-right: 1px solid #dbefeb; padding: 18px 14px; display: flex; flex-direction: column; gap: 4px; }
+.sc-os-nav { appearance: none; border: 0; background: transparent; display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 500; color: #3b4751; text-align: left; width: 100%; }
+.sc-os-nav.on { background: #094427; color: #fff; }
+.sc-os-main { padding: 28px 24px 80px; min-width: 0; background: rgba(255, 255, 255, 0.45); }
+.sc-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-top: 18px; }
+.sc-kpi { background: #fff; border: 1px solid #dbefeb; border-radius: 15px; padding: 16px; box-shadow: 0 5px 11px rgba(0, 0, 0, 0.04); }
+.sc-kpi .k { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #687f8f; }
+.sc-kpi .v { font-size: 28px; font-weight: 700; color: #094427; margin-top: 6px; }
+@media (max-width: 900px) {
+  .sc-os-shell { grid-template-columns: 1fr; }
+  .sc-os-side { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid #dbefeb; }
+}

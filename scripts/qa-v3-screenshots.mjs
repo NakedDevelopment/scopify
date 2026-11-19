@@ -11,9 +11,23 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'docs/scopify3-design/qa-screenshots');
-const LIVE = 'https://scopify-starter.replit.app';
+const liveBaseArg = process.argv.find((a) => a.startsWith('--live-base='))?.split('=')[1];
+const architectBaseArg = process.argv.find((a) => a.startsWith('--architect-base='))?.split('=')[1];
+const shotPrefix = process.argv.find((a) => a.startsWith('--prefix='))?.split('=')[1] || 'live';
+const skipDesign = process.argv.includes('--skip-design');
+const LIVE = liveBaseArg || 'https://scopify-starter.replit.app';
+const ARCHITECT = architectBaseArg || LIVE;
 const designPort = parseInt(process.argv.find((a) => a.startsWith('--design-port='))?.split('=')[1] || '8765', 10);
 const DESIGN = `http://127.0.0.1:${designPort}`;
+
+function architectUrl(path) {
+  if (path.startsWith('/architect')) {
+    if (ARCHITECT === LIVE) return `${LIVE}${path}`;
+    const tail = path.replace(/^\/architect/, '') || '/';
+    return `${ARCHITECT}${tail}`;
+  }
+  return `${LIVE}${path}`;
+}
 
 const VIEWPORTS = [
   { name: '1440', width: 1440, height: 900 },
@@ -85,8 +99,10 @@ async function main() {
     ['design/os-overview', `${DESIGN}/scopify-os.html`],
   ];
 
-  for (const [name, url] of designPages) {
-    await shot(page, `${name}.png`, url, { waitMs: 2000 });
+  if (!skipDesign) {
+    for (const [name, url] of designPages) {
+      await shot(page, `${name}.png`, url, { waitMs: 2000 });
+    }
   }
 
   const calcSteps = [
@@ -98,17 +114,20 @@ async function main() {
     [6, 'contact'],
     [7, 'generating'],
   ];
-  for (const [step, label] of calcSteps) {
-    await shot(page, `design/calc-${label}.png`, `${DESIGN}/lead-magnet.html`, {
-      setup: async (p) => designCalcStep(p, step),
+  if (!skipDesign) {
+    for (const [step, label] of calcSteps) {
+      await shot(page, `design/calc-${label}.png`, `${DESIGN}/lead-magnet.html`, {
+        setup: async (p) => designCalcStep(p, step),
+        waitMs: 2500,
+      });
+    }
+    await shot(page, `design/calc-results.png`, `${DESIGN}/lead-magnet.html`, {
+      setup: async (p) => designCalcStep(p, 8),
       waitMs: 2500,
     });
   }
-  await shot(page, `design/calc-results.png`, `${DESIGN}/lead-magnet.html`, {
-    setup: async (p) => designCalcStep(p, 8),
-    waitMs: 2500,
-  });
 
+  if (!skipDesign) {
   // myScopify design states
   await shot(page, `design/myscopify-signin.png`, `${DESIGN}/myscopify.html`);
   await shot(page, `design/myscopify-projects.png`, `${DESIGN}/myscopify.html#home`, {
@@ -157,40 +176,41 @@ async function main() {
       });
     },
   });
+  }
 
   const markets = ['', 'boston', 'new-jersey', 'philadelphia', 'denver', 'los-angeles'];
   for (const m of markets) {
     const slug = m || 'home';
     const pathPart = m ? `/${m}` : '/';
-    await shot(page, `live/landing-${slug}.png`, `${LIVE}${pathPart}`, { waitMs: 1500 });
+    await shot(page, `${shotPrefix}/landing-${slug}.png`, `${LIVE}${pathPart}`, { waitMs: 1500 });
   }
 
-  for (let s = 1; s <= 5; s++) {
-    await shot(page, `live/calc-step-${s}.png`, `${LIVE}/?v3fixture=1&calcStep=${s}`, { waitMs: 800 });
+  for (let s = 1; s <= 7; s++) {
+    await shot(page, `${shotPrefix}/calc-step-${s}.png`, `${LIVE}/?v3fixture=1&calcStep=${s}`, { waitMs: 1200 });
   }
-  await shot(page, `live/calc-generating.png`, `${LIVE}/?v3fixture=1&calcStep=5&submitting=1`, { waitMs: 800 });
+  await shot(page, `${shotPrefix}/calc-generating.png`, `${LIVE}/?v3fixture=1&calcStep=7&submitting=1`, { waitMs: 1200 });
 
   const liveStatic = [
-    ['live/qpo', '/qpo.html'],
-    ['live/send', '/send.html'],
-    ['live/success', '/success.html'],
-    ['live/nj-success', '/nj-success.html'],
-    ['live/myscopify', '/myscopify'],
-    ['live/contract', '/contract.html'],
-    ['live/consult-wrapup', '/consult-wrapup.html'],
-    ['live/architect-sign-in', '/architect/sign-in'],
-    ['live/architect-sign-up', '/architect/sign-up'],
-    ['live/architect-home', '/architect/'],
-    ['live/qpo-detail', '/architect/qpo-detail.html?v3fixture=1'],
-    ['live/revisions', '/architect/revisions.html?v3fixture=1&dealId=fixture'],
-    ['live/audit-editor', '/architect/audit-editor.html?v3fixture=1&dealId=fixture'],
-    ['live/audit-print', '/architect/audit-print.html?v3fixture=1'],
-    ['live/architect-terms', '/architect/architect-terms.html'],
-    ['live/privacy', '/privacy-policy'],
-    ['live/terms', '/terms-and-conditions'],
+    [`${shotPrefix}/qpo`, '/qpo.html?v3fixture=1'],
+    [`${shotPrefix}/send`, '/send.html?v3fixture=1'],
+    [`${shotPrefix}/success`, '/success.html'],
+    [`${shotPrefix}/nj-success`, '/nj-success.html'],
+    [`${shotPrefix}/myscopify`, '/myscopify'],
+    [`${shotPrefix}/contract`, '/contract.html'],
+    [`${shotPrefix}/consult-wrapup`, '/consult-wrapup.html'],
+    [`${shotPrefix}/architect-sign-in`, '/architect/sign-in'],
+    [`${shotPrefix}/architect-sign-up`, '/architect/sign-up'],
+    [`${shotPrefix}/architect-home`, '/architect/'],
+    [`${shotPrefix}/qpo-detail`, '/architect/qpo-detail.html?v3fixture=1'],
+    [`${shotPrefix}/revisions`, '/architect/revisions.html?v3fixture=1&dealId=fixture'],
+    [`${shotPrefix}/audit-editor`, '/architect/audit-editor.html?v3fixture=1&dealId=fixture'],
+    [`${shotPrefix}/audit-print`, '/architect/audit-print.html?v3fixture=1'],
+    [`${shotPrefix}/architect-terms`, '/architect/architect-terms.html'],
+    [`${shotPrefix}/privacy`, '/privacy-policy'],
+    [`${shotPrefix}/terms`, '/terms-and-conditions'],
   ];
   for (const [name, p] of liveStatic) {
-    await shot(page, `${name}.png`, `${LIVE}${p}`, { waitMs: 1200 });
+    await shot(page, `${name}.png`, architectUrl(p), { waitMs: 1200 });
   }
 
   await browser.close();

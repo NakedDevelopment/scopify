@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite build --mode development && node server.mjs",
-    "build": "vite build && node --check server.mjs",
+    "build": "PORT=${PORT:-24874} BASE_PATH=${BASE_PATH:-/architect/} vite build && node --check server.mjs",
     "serve": "node server.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node server.mjs"
