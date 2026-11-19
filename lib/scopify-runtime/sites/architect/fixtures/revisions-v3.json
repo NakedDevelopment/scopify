@@ -1,0 +1,13 @@
+{
+  "properties": {
+    "qpo_workflow_stage": "preparing-draft",
+    "qpo_fee_rate": 0.12,
+    "qpo_homeowner_name": "Jordan Example",
+    "qpo_homeowner_address": "12 Oak Street",
+    "homeowner_city": "Montclair",
+    "homeowner_state": "NJ",
+    "qpo_homeowner_zip": "07042",
+    "qpo_project_goals": "open-concept-living, working-kitchen",
+    "qpo_form_data": "{\"schemaVersion\":2,\"context\":{\"cci\":1.05},\"spaces\":[{\"uid\":\"sp-fixture-1\",\"activity\":\"COOKING\",\"roomId\":\"kitchen\",\"mode\":\"renovation\",\"floor\":\"1st\",\"finish\":\"Good\",\"intensity\":\"Full Gut / From Scratch\",\"selections\":[{\"tier\":\"main\",\"id\":\"refrigerator\",\"qty\":1}],\"label\":\"Kitchen\"}],\"upgrades\":[]}"
+  }
+}

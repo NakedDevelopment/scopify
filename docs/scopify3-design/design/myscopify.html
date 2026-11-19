@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>myScopify</title>
+<link rel="icon" type="image/svg+xml" href="assets/logos/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="scopify-app.css">
+<style>
+.signin{max-width:420px;margin:60px auto 0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:22px;overflow-x:auto}
+.tab{appearance:none;background:transparent;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:12px 14px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tab:hover{color:var(--forest)}.tab.on{color:var(--forest);border-color:var(--teal)}
+.proj{display:flex;gap:16px;align-items:flex-start}
+.proj .b{flex:1;min-width:0}
+.proj .n{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.next{display:flex;align-items:center;gap:12px;background:var(--teal-light);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-top:14px}
+.next .b{flex:1;min-width:0;font-size:13.5px}
+/* contract */
+.doc{background:#fff;border:1px solid var(--border);border-radius:var(--r-card);box-shadow:var(--sh);overflow:hidden}
+.doc-h{padding:24px 26px;border-bottom:1px solid var(--border);position:relative}
+.doc-h::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--forest),var(--teal),var(--forest))}
+.doc-title{font-family:var(--serif);font-weight:600;font-size:28px;color:var(--forest);margin:4px 0}
+.clause{padding:16px 26px;border-bottom:1px solid #eef4f1;display:flex;gap:16px}
+.clause:last-child{border-bottom:0}
+.clause .cn{font-family:var(--serif);font-weight:600;color:var(--teal);font-size:18px;width:26px;flex-shrink:0}
+.clause .cb{flex:1;min-width:0}.clause h4{margin:0 0 4px;font-size:14.5px}.clause p{margin:0;font-size:13.5px;color:var(--sec)}
+.cmt-btn{appearance:none;border:1px solid var(--border);background:#fff;color:var(--muted);font-size:12px;font-weight:600;padding:5px 10px;border-radius:var(--r-pill);display:inline-flex;align-items:center;gap:5px;margin-top:8px}
+.cmt-btn svg{width:12px;height:12px}.cmt-btn:hover{border-color:var(--teal);color:var(--forest)}
+.cmt{background:var(--warn-bg);border:1px solid #f0e0b0;border-radius:10px;padding:9px 12px;margin-top:8px;font-size:13px;color:var(--sec)}
+.cmt b{color:var(--text)}
+.sigbox{border:1.5px dashed var(--border);border-radius:12px;padding:16px;font-family:var(--serif);font-style:italic;font-size:28px;color:var(--forest);min-height:66px}
+/* room */
+.room{background:#0b241a;border-radius:18px;overflow:hidden;color:#fff}
+.stage{aspect-ratio:16/9;position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+.tile{background:#13372a;border-radius:12px;display:flex;align-items:flex-end;padding:12px;position:relative;overflow:hidden}
+.tile .who{font-size:12.5px;font-weight:600;background:rgba(0,0,0,.35);padding:4px 10px;border-radius:var(--r-pill)}
+.tile .ini{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:48px;font-weight:600;color:#5fd1c4}
+.ctrls{display:flex;justify-content:center;gap:10px;padding:14px;border-top:1px solid rgba(255,255,255,.08)}
+.cbtn{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.cbtn svg{width:19px;height:19px}.cbtn.end{background:#b3412f;width:auto;padding:0 20px;border-radius:var(--r-pill);font-weight:600;font-size:14px;gap:8px}
+.waiting{padding:10px 14px 0;font-size:12.5px;color:rgba(255,255,255,.65)}
+@media(max-width:560px){.stage{grid-template-columns:1fr;aspect-ratio:auto}.tile{min-height:150px}}
+
+.cmt-edit{margin-top:10px}
+.cmt-edit .textarea{min-height:80px}
+@media(max-width:640px){.signin{margin-top:20px}.tab,.cmt-btn{min-height:44px}.cbtn{width:50px;height:50px}}
+</style>
+</head>
+<body>
+<header class="appbar"><div class="appbar-in"><a href="Scopify Landing.html" id="logoSlot" aria-label="Scopify home"></a><span class="pill" style="margin-left:4px">myScopify</span><div class="appbar-right" id="acct"></div></div></header>
+<main class="wrap" id="view"></main>
+<script src="scopify-app.js"></script>
+<script>
+/* ES5 only. Homeowner account: sign-in (email + last 4 of phone), tabs, contract review, consultation room. */
+(function(){
+  "use strict";
+  var ic = SC.icon, esc = SC.esc, usd = SC.usd;
+  document.getElementById("logoSlot").innerHTML = SC.logo(false);
+  var Q = SC.load("scopify-qpo-v1", null);
+  var D = (Q && Q.data) || { firstName: "Maria", lastName: "Marchetti", email: "maria@example.com", phone: "(203) 555-0148", zip: "06880" };
+  var S = (Q && Q.summary) || { directCostsTotal: 412500, grandTotal: 470250 };
+  var Qs = SC.load("scopify-qpo-state-v1", { sentTo: [], booking: null });
+  var archName = (Q && Q.top && Q.top[0] && Q.top[0].name) || "Hollow Architecture";
+  var KEY = "scopify-my-v1";
+  var me = SC.load(KEY, { session: false, tab: "projects", comments: {}, signed: false, sig: "" });
+  me.editing = null;
+  function persist(){ var e = me.editing; me.editing = null; SC.save(KEY, me); me.editing = e; }
+  var last4 = String(D.phone || "").replace(/\D/g, "").slice(-4) || "0148";
+
+  function vSignIn(err){
+    return '<div class="signin"><span class="eb">myScopify</span><h1 class="h1">Welcome <span class="em">back.</span></h1>' +
+      '<p class="lede">Sign in with the email you used and the last 4 digits of your mobile number. No password.</p>' +
+      '<div class="card"><div class="field"><label>Email</label><input class="input" id="em" type="email" value="' + esc(D.email) + '"></div>' +
+      '<div class="field"><label>Last 4 digits of your mobile</label><input class="input tabular" id="l4" inputmode="numeric" maxlength="4" placeholder="0000" style="letter-spacing:.3em;max-width:160px"></div>' +
+      (err ? '<p class="small" style="color:var(--err);font-weight:600">That doesn&rsquo;t match our records. Check both and try again.</p>' : '') +
+      '<button class="btn btn-p" data-act="signin" style="width:100%">Sign in' + ic("arrow") + '</button>' +
+      '<p class="small" style="margin:14px 0 0;text-align:center">You stay signed in for 7 days. We sign you out after 30 minutes idle. <br>Demo: last 4 is <b class="tabular">' + last4 + '</b></p></div></div>';
+  }
+  function tabs(){
+    var T = [["projects","myProjects"],["properties","myProperties"],["profile","myProfile"]];
+    return '<div class="tabs">' + T.map(function(t){ return '<button class="tab' + (me.tab === t[0] ? " on" : "") + '" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join("") + '</div>';
+  }
+  function vProjects(){
+    var hasDraft = !!Qs.booking;
+    var next = me.signed
+      ? '<span class="tag ok">' + ic("check") + 'Signed</span><div class="b">Contract signed. ' + esc(archName) + '&rsquo;s contact details are below.</div>'
+      : hasDraft
+        ? SC.clockLabel(58, false) + '<div class="b"><b>Draft contract ready.</b> Read it, leave comments, then wait for the final version.</div><a class="btn btn-p btn-sm" href="#contract">' + ic("file") + 'Review draft</a>'
+        : Qs.sentTo && Qs.sentTo.length
+          ? '<span class="tag ar">' + ic("clock") + 'Waiting</span><div class="b">Sent to ' + Qs.sentTo.length + ' ' + (Qs.sentTo.length === 1 ? "architect" : "architects") + '. They have 36 business hours to accept.</div><a class="btn btn-g btn-sm" href="qpo.html#status">View</a>'
+          : '<span class="tag ho">Your move</span><div class="b">Your outline is ready to send.</div><a class="btn btn-p btn-sm" href="qpo.html#send">Send it</a>';
+    return '<div class="card"><div class="proj"><span class="av">' + ic("home") + '</span><div class="b"><div class="n">' + esc(D.firstName) + '&rsquo;s renovation · ZIP ' + esc(D.zip) + '</div><div class="small tabular">' + usd(S.directCostsTotal) + '&ndash;' + usd(S.grandTotal) + ' · outline open 5 more days</div>' +
+      '<div class="next">' + next + '</div>' +
+      (Qs.booking && !me.signed ? '<div class="row" style="margin-top:12px"><a class="btn btn-g btn-sm" href="#room">' + ic("video") + 'Consultation room</a><a class="btn btn-g btn-sm" href="qpo.html">Open outline</a></div>' : '<div class="row" style="margin-top:12px"><a class="btn btn-g btn-sm" href="qpo.html">Open outline</a><a class="btn btn-g btn-sm" href="lead-magnet.html">Change scope</a></div>') +
+      (me.signed ? '<div class="card" style="margin:14px 0 0;box-shadow:none"><div class="small">Released after signature</div><div style="font-weight:700;margin-top:4px">' + esc(archName) + '</div><div class="small">Dana Hollow, RA · dana@hollowarch.com · (203) 555-0172</div></div>' : '') +
+      '</div></div></div>';
+  }
+  function vProperties(){
+    return '<div class="card"><div class="card-h"><span class="ic">' + ic("pin") + '</span><span class="t">Your properties</span><span class="r"><button class="btn btn-g btn-sm" data-act="addprop">' + ic("plus") + 'Add</button></span></div>' +
+      '<div class="li"><span class="l">ZIP ' + esc(D.zip) + '<span class="s">1 outline · current</span></span><span class="f">Primary home</span></div></div>';
+  }
+  function vProfile(){
+    return '<div class="card"><div class="grid2" style="gap:12px"><div class="field"><label>First name</label><input class="input" value="' + esc(D.firstName) + '"></div><div class="field"><label>Last name</label><input class="input" value="' + esc(D.lastName) + '"></div></div>' +
+      '<div class="field"><label>Email</label><input class="input" value="' + esc(D.email) + '"></div><div class="field"><label>Mobile <span class="opt">the last 4 digits are your sign-in</span></label><input class="input tabular" value="' + esc(D.phone) + '"></div>' +
+      '<div class="row"><button class="btn btn-p" data-act="saveprof">Save</button><button class="btn btn-g" data-act="signout">Sign out</button></div></div>' +
+      '<p class="small">Emails from Scopify come from a no-reply address. To act on anything, sign in here.</p>';
+  }
+  function vHome(){
+    return '<span class="eb">myScopify</span><h1 class="h1">Hi, <span class="em">' + esc(D.firstName) + '.</span></h1>' + tabs() +
+      (me.tab === "properties" ? vProperties() : me.tab === "profile" ? vProfile() : vProjects());
+  }
+
+  var CLAUSES = [
+    ["Scope of services", "Schematic design, design development and construction documents for the renovations, additions and whole-house items in your outline."],
+    ["Fee", "A fixed design fee of $38,400, billed in four phases. This is separate from construction cost."],
+    ["Schedule", "Design begins within 10 business days of signature. Estimated 21 design days to permit-ready drawings."],
+    ["Revisions", "Two rounds of revisions per phase are included. Additional rounds are billed hourly at $185."],
+    ["Termination", "Either party may end the agreement with 14 days&rsquo; written notice. Work completed to date is billed."]
+  ];
+  function vContract(){
+    var final = !!me.finalIssued;
+    return '<a class="linkbtn" href="#home" style="padding-left:0">' + ic("back") + ' myProjects</a>' +
+      '<div class="note' + (final ? "" : " warn") + '" style="margin-top:12px"><span class="ni">' + ic(final ? "pen" : "info") + '</span><div>' + (final
+        ? '<b>Final contract issued.</b> ' + esc(archName) + ' answered every comment. Sign within 36 business hours, or the price expires and they&rsquo;ll need to re-issue.'
+        : '<b>This draft is non-binding.</b> Leave comments on anything you want changed. You have 72 business hours; the clock doesn&rsquo;t pause while you comment.') + '</div></div>' +
+      '<div class="doc"><div class="doc-h"><span class="eb">' + (final ? "Final contract" : "Draft contract") + '</span><div class="doc-title">Design services agreement</div><div class="small">' + esc(archName) + ' &amp; ' + esc(D.firstName + " " + D.lastName) + ' · ZIP ' + esc(D.zip) + '</div></div>' +
+      CLAUSES.map(function(c, i){
+        var cm = me.comments[i];
+        return '<div class="clause"><span class="cn">' + (i + 1) + '</span><div class="cb"><h4>' + c[0] + '</h4><p>' + c[1] + '</p>' +
+          (cm ? '<div class="cmt"><b>You:</b> ' + esc(cm) + (final ? '<div class="small" style="margin-top:6px"><b>' + esc(archName) + ':</b> Accepted &mdash; updated in the final version.</div>' : '') + '</div>' : '') +
+          (!final ? (me.editing === i ? '<div class="cmt-edit"><textarea class="textarea" id="cmtTxt" maxlength="500" placeholder="What would you like changed?">' + esc(cm || "") + '</textarea><div class="row" style="margin-top:8px"><button class="btn btn-p btn-sm" data-act="cmtsave">Save comment</button><button class="btn btn-g btn-sm" data-act="cmtcancel">Cancel</button></div></div>' : '<button class="cmt-btn" data-cmt="' + i + '">' + ic("msg") + (cm ? "Edit comment" : "Comment") + '</button>') : '') + '</div></div>';
+      }).join("") + '</div>' +
+      (final
+        ? '<div class="card" style="margin-top:16px"><div class="card-h"><span class="ic">' + ic("pen") + '</span><span class="t">Sign</span></div><div class="field"><label>Type your full name</label><input class="input" id="sigIn" value="' + esc(me.sig) + '" placeholder="' + esc(D.firstName + " " + D.lastName) + '"></div><div class="sigbox" id="sigBox">' + esc(me.sig) + '</div>' +
+          '<div class="row" style="margin-top:14px"><button class="btn btn-p" data-act="sign">' + ic("pen") + 'Sign contract</button><span class="small">Contact details are released to both of you after signature.</span></div></div>'
+        : '<div class="row" style="margin-top:16px"><button class="btn btn-p" data-act="donecmt">Done commenting' + ic("arrow") + '</button><span class="small">' + Object.keys(me.comments).length + ' comment' + (Object.keys(me.comments).length === 1 ? "" : "s") + ' · ' + esc(archName) + ' must answer each one</span></div>');
+  }
+  function vRoom(){
+    if (me.wrapped) {
+      return '<a class="linkbtn" href="#home" style="padding-left:0">' + ic("back") + ' myProjects</a><span class="eb" style="display:flex;margin-top:12px">Consultation complete</span><h1 class="h1">Thanks for <span class="em">meeting.</span></h1>' +
+        '<p class="lede">Both of you attended, so your $199 hold has been released. ' + esc(archName) + ' now has 48 business hours to send a non-binding draft contract.</p>' +
+        '<div class="card"><div class="card-h"><span class="ic">' + ic("msg") + '</span><span class="t">How did it go?</span></div><div class="chips">' + ["Great fit","Good, a few questions","Not the right fit"].map(function(x){ return '<button class="chip">' + x + '</button>'; }).join("") + '</div></div>' +
+        '<a class="btn btn-p" href="#home">Back to myProjects</a>';
+    }
+    return '<a class="linkbtn" href="#home" style="padding-left:0">' + ic("back") + ' myProjects</a>' +
+      '<span class="eb" style="display:flex;margin-top:12px">Discovery consultation</span><h1 class="h1" style="font-size:28px">' + esc(archName) + '</h1>' +
+      '<p class="small" style="margin:0 0 16px">' + esc((Qs.booking && Qs.booking.label) || "Today") + ' · 45 minutes · private room, recorded only with both parties&rsquo; consent</p>' +
+      '<div class="room"><div class="waiting">' + (me.joined ? "In the room" : "You&rsquo;re in the waiting room. " + esc(archName) + " will join shortly.") + '</div><div class="stage">' +
+      '<div class="tile"><span class="ini">' + esc((archName || "A").charAt(0)) + '</span><span class="who">' + esc(archName) + '</span></div>' +
+      '<div class="tile"><image-slot id="room-self" shape="rect" placeholder="Your camera" style="position:absolute;inset:0"></image-slot><span class="who" style="position:relative">You</span></div></div>' +
+      '<div class="ctrls"><button class="cbtn" title="Mute">' + ic("mic") + '</button><button class="cbtn" title="Camera">' + ic("video") + '</button><button class="cbtn" title="Outline" data-act="outline">' + ic("file") + '</button>' +
+      (me.joined ? '<button class="cbtn end" data-act="leave">Leave call</button>' : '<button class="cbtn end" style="background:var(--teal)" data-act="join">Join call</button>') + '</div></div>' +
+      '<p class="small" style="margin-top:12px">Video by Daily.co. Your outline is shared with ' + esc(archName) + ' during the call.</p>';
+  }
+
+  function render(){
+    var h = (location.hash || "").replace("#", "");
+    document.getElementById("acct").innerHTML = me.session ? '<span class="small">' + esc(D.email) + '</span><button class="linkbtn" data-act="signout">Sign out</button>' : '';
+    var v = document.getElementById("view");
+    if (!me.session) { v.innerHTML = vSignIn(); return; }
+    v.innerHTML = h === "contract" ? vContract() : h === "room" ? vRoom() : vHome();
+  }
+  window.addEventListener("hashchange", function(){ render(); window.scrollTo(0, 0); });
+
+  document.addEventListener("input", function(e){
+    if (e.target.id === "sigIn") { me.sig = e.target.value; var b = document.getElementById("sigBox"); if (b) b.textContent = me.sig; persist(); }
+    if (e.target.id === "l4") e.target.value = e.target.value.replace(/\D/g, "");
+  });
+  document.addEventListener("click", function(e){
+    var t = e.target.closest ? e.target.closest("[data-act],[data-tab],[data-cmt]") : null;
+    if (!t) return;
+    var a = t.getAttribute("data-act"), tb = t.getAttribute("data-tab"), c = t.getAttribute("data-cmt");
+    if (tb) { me.tab = tb; persist(); render(); return; }
+    if (c != null) { me.editing = +c; render(); var tx = document.getElementById("cmtTxt"); if (tx) tx.focus(); return; }
+    if (a === "signin") {
+      var l = (document.getElementById("l4").value || "");
+      if (l === last4) { me.session = true; persist(); render(); } else { document.getElementById("view").innerHTML = vSignIn(true); }
+    }
+    if (a === "cmtsave") { var v = (document.getElementById("cmtTxt").value || "").trim(); if (v) me.comments[me.editing] = v; else delete me.comments[me.editing]; me.editing = null; persist(); render(); return; }
+    if (a === "cmtcancel") { me.editing = null; render(); return; }
+    if (a === "signout") { me.session = false; persist(); location.hash = ""; render(); }
+    if (a === "saveprof") SC.toast("Profile saved");
+    if (a === "addprop") SC.toast("Add a property by starting a new outline");
+    if (a === "donecmt") { me.finalIssued = true; persist(); SC.toast(archName + " issued the final contract"); render(); window.scrollTo(0, 0); }
+    if (a === "sign") { if (!me.sig.trim()) { SC.toast("Type your name to sign"); return; } me.signed = true; persist(); SC.toast("Signed. Welcome aboard."); location.hash = "home"; }
+    if (a === "join") { me.joined = true; persist(); render(); }
+    if (a === "leave") { me.wrapped = true; me.joined = false; persist(); render(); }
+    if (a === "outline") window.open("qpo.html", "_blank");
+  });
+  render();
+})();
+</script>
+<script src="image-slot.js"></script>
+</body>
+</html>

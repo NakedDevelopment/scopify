@@ -8,7 +8,9 @@
 <title>Cost Audit — Scopify OS</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon32.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/brand/v3/scopify-v3-tokens.css">
+<link rel="stylesheet" href="/brand/v3/scopify-app.css">
 <style>
   /* ══════════════════════════════════════════════════════════════
      AUDIT-PRINT.HTML — the printable copy of a finalized cost audit
@@ -19,8 +21,8 @@
      the client already knows. The print rules drop the on-screen chrome.
      ══════════════════════════════════════════════════════════════ */
   :root{
-    --ground:#F7F6F1; --card:#FFFFFF; --ink:#17241D; --ink-soft:#63756B;
-    --forest:#1B3B2C; --leaf:#3E8E68; --wash:#EAF3ED; --line:#DFE7E1;
+    --ground:#f0faf8; --card:#FFFFFF; --ink:#23292e; --ink-soft:#687f8f;
+    --forest:#094427; --leaf:#129788; --wash:#effafc; --line:#dbefeb;
     --amber:#8A6B1E; --amber-bg:#FCF6E6; --r:14px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -324,6 +326,16 @@
     window.addEventListener('afterprint', function(){ document.title = shown; });
   }
 
+  if(params.get('v3fixture') === '1'){
+    fetch('/fixtures/audit-print-v3.json')
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        if(!data.audit) throw new Error('Missing audit fixture');
+        renderAudit(data, data.audit);
+      })
+      .catch(function(e){ msg('Couldn\u2019t load fixture', e.message || ''); });
+    return;
+  }
   if(!/^\d+$/.test(DEAL) || !WANT) { msg('Cost audit not found', 'Open it from the client\u2019s cost audits in Scopify OS.'); return; }
   if(!session.email) { msg('Please sign in', 'Sign in to Scopify OS, then reopen this page.'); return; }
 

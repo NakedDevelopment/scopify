@@ -1,0 +1,293 @@
+/* Scopify v3 bridge — maps legacy calculator / LP class names to Claude Design */
+
+html {
+  background: var(--page-gradient);
+  background-attachment: fixed;
+}
+
+body {
+  font-family: var(--sans);
+  color: var(--text);
+  background: var(--page-gradient) !important;
+  background-attachment: fixed;
+}
+
+body::before {
+  display: none !important;
+}
+
+em.s,
+.lp-num,
+.lp-stat-v,
+.lp-pull,
+.lp-quote blockquote,
+.lp-fq,
+.lp-close h2 em,
+.lp-stat-q {
+  font-family: var(--serif) !important;
+  color: var(--forest);
+}
+
+.lp-close h2 em,
+.lp-num {
+  color: var(--teal);
+}
+
+/* Calculator chrome */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.82) !important;
+  border-bottom: 1px solid var(--teal-border) !important;
+  padding: 12px 24px;
+  max-width: none;
+}
+
+.prog {
+  height: 3px;
+  background: var(--teal-border);
+}
+
+.prog span {
+  background: var(--teal) !important;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--teal) !important;
+  gap: 8px;
+}
+
+.eyebrow i {
+  width: 6px;
+  height: 6px;
+  background: var(--teal) !important;
+}
+
+h1,
+h1.big {
+  color: var(--text);
+  letter-spacing: -0.025em;
+}
+
+.lede,
+.lp-lede,
+.lp-card p,
+.lp-list li {
+  color: var(--secondary) !important;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+select,
+textarea {
+  border: 1px solid var(--teal-border) !important;
+  border-radius: var(--r-input) !important;
+  background: #fff;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--teal) !important;
+  box-shadow: 0 0 0 4px rgba(18, 151, 136, 0.12);
+  outline: none;
+}
+
+.go,
+button.go {
+  border: 0;
+  border-radius: var(--r-btn) !important;
+  background: var(--forest) !important;
+  color: #fff !important;
+  font-weight: 600;
+  padding: 14px 26px;
+  box-shadow: none;
+}
+
+.go:hover:not(:disabled) {
+  background: var(--forest-dark) !important;
+  box-shadow: var(--sh-teal);
+}
+
+.go.ghost,
+.back {
+  background: transparent !important;
+  color: var(--secondary) !important;
+  box-shadow: none;
+}
+
+.foot {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-top: 1px solid var(--teal-border);
+  padding: 13px 24px;
+  max-width: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
+.foot .back {
+  border-radius: var(--r-btn);
+  padding: 12px 20px;
+}
+
+.fld {
+  margin-bottom: 28px;
+}
+
+.body,
+.main-inner {
+  max-width: 860px;
+  padding-bottom: 120px;
+}
+
+.chip,
+.rchip,
+.segpill {
+  border-radius: var(--r-pill) !important;
+  border-color: var(--teal-border) !important;
+}
+
+.chip.on,
+.rchip.open,
+.segpill.on {
+  background: var(--teal) !important;
+  border-color: var(--teal) !important;
+  color: #fff !important;
+  box-shadow: var(--sh-teal);
+}
+
+.sc,
+.bandcard,
+.lp-card {
+  border: 1px solid var(--teal-border) !important;
+  border-radius: var(--r-card) !important;
+  box-shadow: var(--sh-card) !important;
+}
+
+.dogear,
+.sc::before {
+  display: none !important;
+}
+
+.sc.selected,
+.rchip.open {
+  box-shadow: var(--sh-teal);
+}
+
+/* Landing page */
+.lp-card {
+  border-color: var(--teal-border) !important;
+}
+
+.lp-how-img img,
+.lp-sample img,
+.lp-founder-img img {
+  border: 1px solid var(--teal-border) !important;
+  box-shadow: var(--sh-card) !important;
+}
+
+.lp-list li::before {
+  background: var(--teal) !important;
+}
+
+.lp-band,
+.lp-close {
+  background: var(--forest) !important;
+  border-color: var(--teal-border) !important;
+}
+
+.lp-stat-v {
+  color: #5fd1c4 !important;
+}
+
+.lp-more {
+  border-color: var(--teal-border) !important;
+}
+
+.lp-more svg {
+  color: var(--teal) !important;
+}
+
+.bandcard .bv,
+.tally li.now,
+.num-card {
+  font-family: var(--serif);
+}
+
+.gen {
+  background: var(--page-gradient) !important;
+}
+
+.stack {
+  background: var(--warn-bg) !important;
+  color: var(--warning) !important;
+}
+
+/* myScopify */
+.gate,
+.card {
+  border: 1px solid var(--teal-border);
+  border-radius: var(--r-card);
+  box-shadow: var(--sh-card);
+}
+
+.gate .btn,
+.btn {
+  border-radius: var(--r-btn);
+  background: var(--forest);
+}
+
+.gate h2,
+.brandbar .title {
+  color: var(--forest);
+}
+
+/* QPO / send shared page chrome */
+.header h1,
+.scope-card h2 {
+  color: var(--forest);
+}
+
+.num-card,
+.total-card {
+  background: var(--forest);
+  border-radius: 20px;
+}
+
+@media (max-width: 640px) {
+  .bar,
+  .foot {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .go,
+  button.go {
+    min-height: 44px;
+  }
+}

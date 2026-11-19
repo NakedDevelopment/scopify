@@ -201,7 +201,7 @@
 <link rel="apple-touch-icon" href="/appletouchicon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <!-- ── Advertising consent gate ──────────────────────────────────
      Runs before any tag. Advertising stays off one way: the browser sends
@@ -230,7 +230,7 @@
     --card:#FFFFFF;
     --ink:#17241D;
     --ink-soft:#63756B;
-    --forest:#1B3B2C;
+    --forest:#094427;
     --leaf:#3E8E68;
     --wash:#EAF3ED;
     --line:#DFE7E1;
@@ -257,7 +257,7 @@
       radial-gradient(var(--b2r) var(--b2r) at var(--b2x) var(--b2y), var(--wash-sage),  transparent 72%);}
   /* 3 Nov 2026: the italic serif words read in leaf green, a touch larger
      than the sans around them (Fraunces italic sits small beside Inter). */
-  em.s{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;color:var(--leaf);font-size:1.1em}
+  em.s{font-family:var(--serif);font-style:italic;font-weight:600;color:var(--leaf);font-size:1.1em}
   [hidden]{display:none !important}
 
   .screen{display:none}
@@ -463,7 +463,7 @@
   /* Trunk picker */
     .trunkwrap{position:relative;margin:6px 0 26px;padding:20px 24px 22px;border-radius:18px;
     background:radial-gradient(120% 90% at 18% 0%,rgba(90,140,105,.55),rgba(27,59,44,0) 55%),
-               linear-gradient(160deg,#2C5A40 0%,#1B3B2C 55%,#15301F 100%);
+               linear-gradient(160deg,#2C5A40 0%,#094427 55%,#15301F 100%);
     border:1px solid rgba(184,151,91,.55);
     box-shadow:0 18px 44px rgba(12,28,18,.35),inset 0 1px 0 rgba(255,255,255,.14)}
   .tierlbl{font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:#C9B07A;margin-bottom:2px}
@@ -478,7 +478,7 @@
   .trunkwrap .rchip{background:rgba(255,255,255,.06);border:1.5px solid rgba(201,176,122,.8);color:#fff}
   .trunkwrap .rchip:hover{background:rgba(201,176,122,.18);border-color:#C9B07A}
   .trunkwrap .rchip.open{background:#C9B07A;border-color:#C9B07A;color:var(--forest)}
-  .trunkwrap .variants{background:linear-gradient(160deg,#274f39 0%,#1B3B2C 100%);border:1px solid rgba(201,176,122,.55);
+  .trunkwrap .variants{background:linear-gradient(160deg,#274f39 0%,#094427 100%);border:1px solid rgba(201,176,122,.55);
     box-shadow:0 14px 34px rgba(8,20,13,.45),inset 0 1px 0 rgba(255,255,255,.1)}
   .trunkwrap .variants::before{background:#274f39;border-color:rgba(201,176,122,.55)}
   .trunkwrap .vlbl{color:#C9B07A}
@@ -519,9 +519,9 @@
   /* space card */
   .sc select{width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}
   .trunkwrap select{max-width:100%;min-width:0;text-overflow:ellipsis}
-  .sc{position:relative;min-width:0;background:var(--card);border:1.5px solid #B8975B;border-radius:var(--r);
+  .sc{position:relative;min-width:0;background:var(--card);border:1.5px solid #dbefeb;border-radius:var(--r);
     padding:20px 22px;margin-bottom:14px;box-shadow:0 0 0 3px rgba(184,151,91,.12)}
-  .dogear{position:absolute;top:-1.5px;left:-1.5px;background:#B8975B;color:#fff;border:0;border-radius:var(--r) 0 12px 0;
+  .dogear{position:absolute;top:-1.5px;left:-1.5px;background:#dbefeb;color:#fff;border:0;border-radius:var(--r) 0 12px 0;
     padding:6px 14px 6px 12px;font:inherit;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
   .dogear:hover{background:#A3844A}
   .sc .sc-h{margin-top:14px}
@@ -600,9 +600,9 @@
   .sc.relocated .sc-body{opacity:.45}
   .sc.relocated .sc-body select,.sc.relocated .sc-body button{filter:grayscale(1)}
   .segpills{display:flex;flex-wrap:nowrap;gap:8px;margin:0 0 16px}
-  .segpill{flex:1 1 0;min-width:0;background:#fff;border:1.5px solid #B8975B;border-radius:999px;padding:8px 10px;font:inherit;font-size:13px;font-weight:600;color:var(--forest);cursor:pointer;white-space:nowrap;text-align:center}
+  .segpill{flex:1 1 0;min-width:0;background:#fff;border:1.5px solid #dbefeb;border-radius:999px;padding:8px 10px;font:inherit;font-size:13px;font-weight:600;color:var(--forest);cursor:pointer;white-space:nowrap;text-align:center}
   .segpill:hover{background:var(--wash)}
-  .segpill.on{background:var(--forest);border-color:#B8975B;color:#fff;box-shadow:0 0 0 2px #fff inset}
+  .segpill.on{background:var(--forest);border-color:#dbefeb;color:#fff;box-shadow:0 0 0 2px #fff inset}
   @media(max-width:640px){.segpills{flex-wrap:wrap}.segpill{flex:1 1 auto}}
   .reloc-note{background:var(--wash);border-radius:10px;padding:12px 14px;margin:10px 0 4px}
   .reloc-note p{margin:0 0 10px;font-size:13px;color:var(--forest);line-height:1.5}
@@ -631,7 +631,7 @@
   .step .q{width:38px;height:32px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
     display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--card)}
   /* Section band (28 Oct 2026): same brass rim as the room card. */
-  .bandcard{background:var(--card);border:1.5px solid #B8975B;border-radius:var(--r);
+  .bandcard{background:var(--card);border:1.5px solid #dbefeb;border-radius:var(--r);
     padding:22px 24px;margin:0 0 14px;box-shadow:0 0 0 3px rgba(184,151,91,.12)}
   .bandcard .bk{font-size:12px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--leaf)}
   .bandcard .bv{font-size:38px;font-weight:700;letter-spacing:-.02em;color:var(--forest);
@@ -695,7 +695,7 @@
   .fy .fy-q{font-size:14px;font-weight:600;margin:0 0 8px}
   .corner label,.fy label{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:600;cursor:pointer}
   .corner input,.fy input{margin-top:2px;flex:0 0 auto;accent-color:var(--forest);width:16px;height:16px}
-  .fy{border:1.5px dashed #B8975B;border-radius:10px;padding:11px 14px;margin:10px 0 14px;color:var(--forest)}
+  .fy{border:1.5px dashed #dbefeb;border-radius:10px;padding:11px 14px;margin:10px 0 14px;color:var(--forest)}
   .fy.on{border-style:solid;background:var(--amber-bg)}
   .fy-note{margin:8px 0 0 26px;font-size:13px;line-height:1.5;color:var(--amber);text-wrap:pretty}
 
@@ -803,7 +803,7 @@
      gesture; at mobile there is no measure to indent within, so it goes.
      Ratio and weight are both DOWN: at .75em and inherited 700 the promise
      ran four mobile lines and outweighed the question it answers. */
-  .hero h1 .mkt-word{color:var(--leaf);font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-size:1.1em}
+  .hero h1 .mkt-word{color:var(--leaf);font-family:var(--serif);font-style:italic;font-weight:600;font-size:1.1em}
   .hero h1 .h1-b{display:block;font-size:.55em;font-weight:600;line-height:1.2;
     margin-top:.62em;margin-left:.8em;text-align:left;text-wrap:balance}
   /* The ratio DROPS as the ask grows. Scaling both together would have kept
@@ -921,21 +921,21 @@
   .lp-how.noimg .lp-cards.two{grid-template-columns:repeat(4,minmax(0,1fr))}
   .lp-how-img{margin:0}
   .lp-how-img img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;
-    border-radius:var(--r);border:1.5px solid #B8975B;box-shadow:0 0 0 3px rgba(184,151,91,.12)}
+    border-radius:var(--r);border:1.5px solid #dbefeb;box-shadow:0 0 0 3px rgba(184,151,91,.12)}
   .lp-how-img figcaption{margin-top:10px;font-size:12.5px;color:var(--ink-soft);text-align:center;text-wrap:balance}
   @media(max-width:900px){.lp-how{grid-template-columns:minmax(0,1fr);gap:22px}
     .lp-how-img{max-width:560px;margin:0 auto;width:100%}
     .lp-how.noimg .lp-cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:900px){.lp-cards,.lp-cards.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:640px){.lp-cards,.lp-cards.four,.lp-cards.two,.lp-how.noimg .lp-cards.two{grid-template-columns:minmax(0,1fr)}}
-  .lp-card{margin:0;background:var(--card);border:1.5px solid #B8975B;border-radius:var(--r);
+  .lp-card{margin:0;background:var(--card);border:1.5px solid #dbefeb;border-radius:var(--r);
     padding:22px 22px 20px;box-shadow:0 0 0 3px rgba(184,151,91,.12)}
   .lp-card h3{margin:0 0 8px;font-size:17px;line-height:1.3;color:var(--forest);
     letter-spacing:-.01em;text-wrap:balance}
   .lp-card p{margin:0;font-size:14.5px;line-height:1.55;color:#3D4F45;text-wrap:pretty}
-  .lp-num{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-size:32px;
-    line-height:1;color:#B8975B;margin-bottom:12px}
-  .lp-pull{margin:56px auto 0;max-width:760px;text-align:center;font-family:Fraunces,Georgia,serif;
+  .lp-num{font-family:var(--serif);font-style:italic;font-weight:600;font-size:32px;
+    line-height:1;color:#dbefeb;margin-bottom:12px}
+  .lp-pull{margin:56px auto 0;max-width:760px;text-align:center;font-family:var(--serif);
     font-style:italic;font-weight:600;font-size:28px;line-height:1.3;color:var(--forest);text-wrap:balance}
   @media(max-width:640px){.lp-pull{font-size:22px}}
   .lp-cta{text-align:center;margin-top:40px}
@@ -946,15 +946,15 @@
   .lp-list{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-direction:column;gap:14px;max-width:640px}
   .lp-list li{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;line-height:1.5;color:#3D4F45}
   .lp-list li::before{content:'';flex:0 0 auto;width:9px;height:9px;border-radius:50%;
-    background:#B8975B;margin-top:8px}
+    background:#dbefeb;margin-top:8px}
   .lp-list b{color:var(--forest)}
   .lp-sample{margin:0}
   .lp-sample figcaption{margin-top:10px;font-size:12.5px;color:var(--ink-soft);text-align:center;text-wrap:balance}
-  .lp-sample img{display:block;max-width:480px;margin:0 auto;width:100%;border-radius:var(--r);border:1.5px solid #B8975B;
+  .lp-sample img{display:block;max-width:480px;margin:0 auto;width:100%;border-radius:var(--r);border:1.5px solid #dbefeb;
     box-shadow:0 18px 44px rgba(12,28,18,.18)}
   .lp-band{margin-top:96px;color:#fff;
     background:radial-gradient(120% 90% at 18% 0%,rgba(90,140,105,.55),rgba(27,59,44,0) 55%),
-               linear-gradient(160deg,#2C5A40 0%,#1B3B2C 55%,#15301F 100%);
+               linear-gradient(160deg,#2C5A40 0%,#094427 55%,#15301F 100%);
     border-top:1px solid rgba(184,151,91,.55);border-bottom:1px solid rgba(184,151,91,.55)}
   .lp-band .lp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px;padding-top:52px;padding-bottom:52px}
   /* 2 Nov 2026: the band is three stats with a market tally, two without. */
@@ -964,7 +964,7 @@
   @media(max-width:520px){.lp-band .lp{grid-template-columns:minmax(0,1fr)}}
   /* 2 Nov 2026: figures in Fraunces italic, larger, light green — the same
      serif as the market word in the hero headline. */
-  .lp-stat-v{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;
+  .lp-stat-v{font-family:var(--serif);font-style:italic;font-weight:600;
     font-size:58px;letter-spacing:-.01em;line-height:1;color:#B4DCC3;
     font-variant-numeric:lining-nums;margin-bottom:12px;white-space:nowrap}
   @media(max-width:900px){.lp-stat-v{font-size:50px}}
@@ -975,12 +975,12 @@
   @media(max-width:900px){.lp-band-3 .lp-stat-pair .lp-stat-v{font-size:34px}}
   .lp-band-note{grid-column:1/-1;margin:6px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.14);
     font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.62)}
-  .lp-stat-v em{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;color:#C9B07A;font-size:.62em}
-  .lp-stat-q{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-size:20px;
+  .lp-stat-v em{font-family:var(--serif);font-style:italic;font-weight:600;color:#C9B07A;font-size:.62em}
+  .lp-stat-q{font-family:var(--serif);font-style:italic;font-weight:600;font-size:20px;
     line-height:1.3;color:#fff;margin-bottom:10px;text-wrap:balance}
   .lp-stat-l{font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.76);text-wrap:pretty}
   .lp-quote{display:flex;flex-direction:column}
-  .lp-quote blockquote{margin:0;flex:1;font-family:Fraunces,Georgia,serif;font-style:italic;
+  .lp-quote blockquote{margin:0;flex:1;font-family:var(--serif);font-style:italic;
     font-weight:500;font-size:18px;line-height:1.45;color:var(--ink);text-wrap:pretty}
   .lp-quote figcaption{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
     font-size:13px;color:var(--ink-soft)}
@@ -989,10 +989,10 @@
   .lp-founder.noimg{grid-template-columns:minmax(0,1fr)}
   @media(max-width:900px){.lp-founder{grid-template-columns:minmax(0,1fr);gap:28px}}
   .lp-founder-img img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 40%;
-    border-radius:var(--r);border:1.5px solid #B8975B;box-shadow:0 18px 44px rgba(12,28,18,.18)}
+    border-radius:var(--r);border:1.5px solid #dbefeb;box-shadow:0 18px 44px rgba(12,28,18,.18)}
   .lp-founder-img{margin:0}
   .lp-founder-img figcaption{margin-top:10px;font-size:12.5px;color:var(--ink-soft);text-align:center}
-  .lp-fq{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-size:26px;
+  .lp-fq{font-family:var(--serif);font-style:italic;font-weight:600;font-size:26px;
     line-height:1.3;color:var(--forest);margin:0 0 18px;text-wrap:balance}
   @media(max-width:640px){.lp-fq{font-size:22px}}
   .lp-fb{font-size:15.5px;line-height:1.6;color:#3D4F45;margin:0 0 18px;max-width:560px;text-wrap:pretty}
@@ -1002,11 +1002,11 @@
   .lp-faq h3{font-size:16px}
   .lp-close{margin-top:96px;text-align:center;color:#fff;
     background:radial-gradient(120% 90% at 82% 0%,rgba(90,140,105,.5),rgba(27,59,44,0) 55%),
-               linear-gradient(160deg,#2C5A40 0%,#1B3B2C 55%,#15301F 100%);
+               linear-gradient(160deg,#2C5A40 0%,#094427 55%,#15301F 100%);
     border-top:1px solid rgba(184,151,91,.55)}
   .lp-close .lp{padding-top:72px;padding-bottom:72px}
   .lp-close h2{color:#fff;margin:0 auto 30px;max-width:720px}
-  .lp-close h2 em{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;color:#C9B07A}
+  .lp-close h2 em{font-family:var(--serif);font-style:italic;font-weight:600;color:#C9B07A}
   .lp-close .go{background:#fff;color:var(--forest)}
   .lp-close .go:hover{background:var(--wash)}
   .lp-arch{margin:40px 0 0;font-size:14px;color:rgba(255,255,255,.72)}
@@ -1021,11 +1021,11 @@
      clear of the centred button and creed. */
   .lp-more{position:fixed;left:50%;bottom:22px;z-index:40;transform:translateX(-50%);
     display:inline-flex;align-items:center;gap:7px;padding:9px 16px 9px 18px;border-radius:99px;
-    background:rgba(255,255,255,.94);color:var(--forest);border:1.5px solid #B8975B;font:inherit;
+    background:rgba(255,255,255,.94);color:var(--forest);border:1.5px solid #dbefeb;font:inherit;
     font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 8px 22px rgba(12,28,18,.16);
     transition:opacity .35s ease;animation:lp-nudge 2.4s ease-in-out infinite}
   .lp-more:hover{background:var(--wash)}
-  .lp-more svg{color:#B8975B}
+  .lp-more svg{color:#dbefeb}
   .lp-more.gone{opacity:0;pointer-events:none}
   @keyframes lp-nudge{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,5px)}}
   @media(max-width:640px){
@@ -1106,7 +1106,7 @@
   .wl-step h3{margin:0;font-family:var(--wl-btn);font-size:19px;font-weight:700;color:#303030}
   .wl-step p{margin:0;font-size:16px;line-height:1.6;color:#3D3D3D}
   .wl-foot{max-width:1200px;margin:0 auto;padding:24px;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;font-size:14px;color:#5A5A5A}
-  .wl-foot b{font-family:var(--wl-btn);color:#1B3B2C}
+  .wl-foot b{font-family:var(--wl-btn);color:#094427}
   .wl-down{max-width:640px;margin:0 auto;padding:96px 24px;text-align:center}
   .wl-down h1{font-family:var(--wl-head);color:var(--wl-p);font-weight:500}
   @media (max-width:640px){
@@ -1115,6 +1115,11 @@
     .wl-card{padding:22px 18px}
   }
 </style>
+<link rel="stylesheet" href="/brand/v3/scopify-v3-tokens.css">
+<link rel="stylesheet" href="/brand/v3/scopify-app.css">
+<link rel="stylesheet" href="/brand/v3/scopify-v3-bridge.css">
+<link rel="stylesheet" href="/brand/v3/calculator-v3.css">
+
 <script>
 /* Ground wash: two large blobs, repositioned on every load. Each is
    confined to its own diagonal half so they can never stack on top of
@@ -1746,21 +1751,27 @@ function chrome(step){
   var rail = '';
   STEPS.forEach(function(name, i){
     var n = i + 1;
-    var cls = n === step ? 'st now' : (n < step ? 'st done' : 'st');
+    var cls = 'stepper-item' + (n === step ? ' active' : (n < step ? ' done' : ''));
     // Completed steps are reachable; steps ahead are not, so the rail
     // can't be used to skip a required field.
     if(n < step){
-      rail += '<button class="' + cls + '" data-step="' + n + '"><i></i>' + esc(name) + '</button>';
+      rail += '<button type="button" class="' + cls + '" data-step="' + n + '"><span class="stepper-dot"></span>' + esc(name) + '</button>';
     } else {
-      rail += '<span class="' + cls + '"><i></i>' + esc(name) + '</span>';
+      rail += '<span class="' + cls + '"><span class="stepper-dot"></span>' + esc(name) + '</span>';
     }
-    if(n < STEPS.length) rail += '<span class="sep"></span>';
+    if(n < STEPS.length) rail += '<span class="stepper-sep" aria-hidden="true"></span>';
   });
-  return '<div class="bar">' +
-    '<div class="logo"><img class="mk" src="' + MARK + '" alt=""><span>Scopify' + TM + '</span></div>' +
-    (S.dealId ? '<button class="exit" data-exit="1">Back to my outline</button>' : '') +
+  var exit = S.dealId
+    ? '<a href="#" class="exit-link" data-exit="1">Back to my outline</a>'
+    : '';
+  return '<header class="appbar">' +
+    '<div class="appbar-inner">' +
+      '<a class="appbar-logo" href="/"><img class="mk" src="' + MARK + '" alt="Scopify"></a>' +
+      '<nav class="stepper" aria-label="Progress">' + rail + '</nav>' +
+      '<div class="appbar-right">' + exit + '</div>' +
     '</div>' +
-    '<div class="prog"><span style="width:' + Math.round(step / 5 * 100) + '%"></span></div>';
+    '<div class="progress-bar" aria-hidden="true"><span class="progress-bar-fill" style="width:' + Math.round(step / 5 * 100) + '%"></span></div>' +
+  '</header>';
 }
 
 // Every step names where Back goes, so the pair reads as a route rather
@@ -1769,13 +1780,14 @@ function chrome(step){
 var BACK_LABEL = ['landing', 'start', 'renovations', 'additions', 'upgrades'];
 
 function foot(backLabel, backStep, count, goLabel, goStep, ghost){
-  return '<div class="foot">' +
+  return '<footer class="actionbar">' +
+    '<div class="actionbar-inner">' +
     (backStep == null ? '<span></span>' :
-      '<button class="go back" data-step="' + backStep + '">\u2190 Back to ' +
+      '<button type="button" class="btn btn-ghost go back" data-step="' + backStep + '">\u2190 Back to ' +
         esc(BACK_LABEL[backStep]) + '</button>') +
-
-    '<button class="go' + (ghost ? ' ghost' : '') + '" data-go="' + goStep + '">' + esc(goLabel) + ' \u2192</button>' +
-    '</div>';
+    '<span class="actionbar-meta">' + esc(count) + '</span>' +
+    '<button type="button" class="btn btn-primary go' + (ghost ? ' ghost' : '') + '" data-go="' + goStep + '">' + esc(goLabel) + ' \u2192</button>' +
+    '</div></footer>';
 }
 
 // ── Section bands ─────────────────────────────────────────────
@@ -1801,12 +1813,13 @@ function sectionFoot(sec, step){
   var label = busy ? 'Pricing\u2026'
     : (empty ? (sec === 'house' ? 'No whole-house work' : 'No ' + SECTION_WORD[sec])
              : 'That\u2019s all my ' + SECTION_WORD[sec]);
-  return '<div class="foot">' +
-    (S.bandError ? '<p class="ferr" role="alert">' + esc(S.bandError) + '</p>' : '') +
-    '<button class="go back" data-step="' + (step - 1) + '">\u2190 Back to ' + esc(BACK_LABEL[step - 1]) + '</button>' +
-    '<button class="go" data-reveal="' + sec + '"' + (busy ? ' disabled' : '') + '>' + esc(label) +
+  return '<footer class="actionbar"><div class="actionbar-inner">' +
+    (S.bandError ? '<p class="ferr" role="alert" style="flex:1 1 100%">' + esc(S.bandError) + '</p>' : '') +
+    '<button type="button" class="btn btn-ghost go back" data-step="' + (step - 1) + '">\u2190 Back to ' + esc(BACK_LABEL[step - 1]) + '</button>' +
+    '<span class="actionbar-meta">' + esc(SECTION_WORD[sec]) + '</span>' +
+    '<button type="button" class="btn btn-primary go" data-reveal="' + sec + '"' + (busy ? ' disabled' : '') + '>' + esc(label) +
       (busy ? '' : ' \u2192') + '</button>' +
-  '</div>';
+  '</div></footer>';
 }
 
 function revealSection(sec){
@@ -1883,8 +1896,8 @@ function lockedSectionHtml(sec, step){
     return '<li class="' + cls.trim() + '"><span>' + LABEL[x] + '</span><b>' + v + '</b></li>';
   }).join('') +
     '<li class="total"><span>Your full estimate</span><b>On your outline</b></li>';
-  var h = chrome(step) + '<div class="body">' +
-    '<h1 class="big">Running project costs so far</h1>' +
+  var h = chrome(step) + '<main class="main"><div class="main-inner">' +
+    '<h1 class="step-h1">Running project costs so far</h1>' +
     '<p class="subtitle" style="margin-bottom:20px">Part ' + part + ' of 3 \u00B7 ' + title + ' only</p>' +
     '<div class="bandcard">' +
       '<div class="bv">' + esc(S.bands[sec]) + '</div>' +
@@ -1923,7 +1936,7 @@ function lockedSectionHtml(sec, step){
       }).join('') + '</ul></div>';
     }
   }
-  return h + '</div>' + foot('Back', step - 1, '', NEXT_LABEL[sec], step + 1);
+  return h + '</div></main>' + foot('Back', step - 1, '', NEXT_LABEL[sec], step + 1);
 }
 
 // ── Funnel events (GA4) ───────────────────────────────────────
@@ -2856,10 +2869,12 @@ function heroHtmlLegacy(){
 // ── Step 1 · your home ────────────────────────────────────────
 function step1Html(){
   var f = S.form;
-  var h = chrome(1) + '<div class="body">' +
-    '<div class="eyebrow"><i></i>Step 1 of 5 \u00B7 Your home and goals</div>' +
-    '<h1>What would make this house <em class="s">work</em> for your family?</h1>' +
-    '<p class="lede">Tell us who you are and where the house is — then pick what you want it to give you. This is the first thing the architects you choose will read; the details are for the consultation.</p>';
+  var h = chrome(1) + '<main class="main"><div class="main-inner">' +
+    '<span class="eyebrow">Step 1 of 6 · Your home</span>' +
+    '<h1 class="step-h1">What would make this house <span class="em">work</span> for your family?</h1>' +
+    '<p class="step-lede">Tell us who you are and where the house is — then pick what you want it to give you. This is the first thing the architects you choose will read; the details are for the consultation.</p>' +
+    '<p class="section-heading">Your goals</p>' +
+    '<span class="eyebrow">Step 2 of 6 · Your goals</span>';
 
   if(S.prefilled){
     h += '<div class="banner info"><strong>Picking up where you left off.</strong>' +
@@ -2898,7 +2913,7 @@ function step1Html(){
       errFor('goalTags') +
     '</div>' +
 
-  '</div>' + foot('Back', null, 'Step 1 of 5', 'Continue to renovations', 2);
+  '</div></main>' + foot('Back', null, 'Step 1 of 6', 'Continue to renovations', 2);
   return h;
 }
 
@@ -3091,7 +3106,7 @@ function spaceCardHtml(sp, label){
   S.collapsed = S.collapsed || {};
   var idx = spacesIn(sp.mode).indexOf(sp) + 1;
   var collapsed = !!S.collapsed[sp.uid];
-  var h = '<div class="sc' +
+  var h = '<div class="sc space-card' +
     (sp.mode === 'renovation' && sp.relocation === 'into-addition' ? ' relocated' : '') +
     (collapsed ? ' collapsed' : '') +
     '" id="sc-' + esc(sp.uid) + '">' +
@@ -3488,10 +3503,11 @@ function scopeStepHtml(mode){
   var list = labelledSpaces(mode);
   var sub = isReno ? 'Changing rooms you already have' : 'Building floor area you don\u2019t have';
   if(bandsOn() && S.bands[mode] != null) return lockedSectionHtml(mode, step);
-  var h = chrome(step) + '<div class="body">';
+  var h = chrome(step) + '<main class="main"><div class="main-inner">';
 
   if(!list.length){
-    h += '<h1 class="big">' + (isReno ? 'Renovations' : 'Additions') + '</h1><p class="subtitle">' + sub + '</p>' +
+    h += '<span class="eyebrow">Step ' + (isReno ? '3' : '4') + ' of 6 · ' + (isReno ? 'Renovations' : 'Additions') + '</span>' +
+      '<h1 class="step-h1">' + (isReno ? 'Renovations' : 'Additions') + '</h1><p class="subtitle">' + sub + '</p>' +
       '<p class="lede tight">' + (isReno
         ? 'A renovation is work in a space that already exists in your home. Nothing here makes ' +
           'the house bigger. If you need floor area that isn\u2019t there today, that\u2019s an ' +
@@ -3503,14 +3519,15 @@ function scopeStepHtml(mode){
       instructionHtml(isReno);
     if(S.scopeDropped && isReno) h += v1Banner();
     h += trunkPickerHtml(mode) +
-      '</div>' + (bandsOn() ? sectionFoot(mode, step) : foot('Back', step - 1,
+      '</div></main>' + (bandsOn() ? sectionFoot(mode, step) : foot('Back', step - 1,
         isReno ? 'Nothing added yet' : 'Nothing added yet',
         isReno ? 'Skip \u2014 no renovations' : 'Skip \u2014 no additions', step + 1));
     return h;
   }
 
   var first = list[0];
-  h += '<h1 class="big">' + (isReno ? 'Renovations' : 'Additions') + '</h1><p class="subtitle">' + sub + '</p>' +
+  h += '<span class="eyebrow">Step ' + (isReno ? '3' : '4') + ' of 6 · ' + (isReno ? 'Renovations' : 'Additions') + '</span>' +
+    '<h1 class="step-h1">' + (isReno ? 'Renovations' : 'Additions') + '</h1><p class="subtitle">' + sub + '</p>' +
     '<p class="lede tight">These are the things each room usually holds. Add what you want, take out what you ' +
       'don\u2019t \u2014 that\u2019s how the room gets its size.' +
       (isReno
@@ -3527,7 +3544,7 @@ function scopeStepHtml(mode){
     (isReno ? 'renovate' : 'build') + '</button>';
 
   var n = list.length;
-  h += '</div>' + (bandsOn() ? sectionFoot(mode, step) : foot('Back', step - 1,
+  h += '</div></main>' + (bandsOn() ? sectionFoot(mode, step) : foot('Back', step - 1,
     n + (n === 1 ? ' room' : ' rooms') + ' to ' + (isReno ? 'renovate' : 'build'),
     isReno ? 'Continue to additions' : 'Continue to upgrades', step + 1));
   return h;
@@ -3546,8 +3563,9 @@ function step5Html(){
   var picked = {};
   S.upgrades.forEach(function(u){ if(!u.spaceUid) picked[u.id] = u; });
 
-  var h = chrome(4) + '<div class="body">' +
-    '<h1 class="big">Whole-house work</h1><p class="subtitle">Work that isn\u2019t tied to one room</p>' +
+  var h = chrome(4) + '<main class="main"><div class="main-inner">' +
+    '<span class="eyebrow">Step 5 of 6 · Whole-house work</span>' +
+    '<h1 class="step-h1">Whole-house work</h1><p class="subtitle">Work that isn\u2019t tied to one room</p>' +
     '<p class="lede tight">Roofing, siding, heating and cooling, electrical, plumbing, insulation, flooring. ' +
       'Windows, doors and openings for a specific room belong on that room\u2019s card. ' +
       'Tell us roughly where each item happens \u2014 the architect needs to know which floor to look at.</p>' +
@@ -3608,7 +3626,7 @@ function step5Html(){
   });
 
   var n = S.upgrades.filter(function(u){ return u.qty > 0; }).length;
-  return h + '</div>' + (bandsOn() ? sectionFoot('house', 4) : foot('Back', 3,
+  return h + '</div></main>' + (bandsOn() ? sectionFoot('house', 4) : foot('Back', 3,
     n ? n + (n === 1 ? ' upgrade added' : ' upgrades added') : 'Nothing added yet',
     'Continue to review', 5));
 }
@@ -3616,9 +3634,9 @@ function step5Html(){
 // ── Step 6 · review ───────────────────────────────────────────
 // A scope review, not a cost summary. There is no number on this page.
 function step6Html(){
-  var h = chrome(5) + '<div class="body">' +
-    '<div class="eyebrow"><i></i>Step 5 of 5 \u00B7 Review</div>' +
-    '<h1>This is what you\u2019ve asked for.</h1>' +
+  var h = chrome(5) + '<main class="main"><div class="main-inner">' +
+    '<span class="eyebrow">Step 6 of 6 · Review</span>' +
+    '<h1 class="step-h1">This is what you\u2019ve asked for.</h1>' +
     (bandsOn()
       ? '<p class="lede">Read it once. Your outline is built entirely from what\u2019s below, and you can ' +
           'fine-tune any of it there before you send it to an architect.</p>'
@@ -3735,12 +3753,12 @@ function step6Html(){
   }
 
   var can = canSubmit();
-  h += '</div><div class="foot">' +
-    '<button class="go back" data-step="4">\u2190 Back to upgrades</button>' +
-    '<span class="count">' + (S.submitting ? 'Building your outline\u2026' : 'Step 5 of 5') + '</span>' +
-    '<button class="go" data-submit="1"' + (can && !S.submitting ? '' : ' disabled') + '>' +
+  h += '</div></main><footer class="actionbar"><div class="actionbar-inner">' +
+    '<button type="button" class="btn btn-ghost go back" data-step="4">\u2190 Back to upgrades</button>' +
+    '<span class="actionbar-meta">' + (S.submitting ? 'Building your outline\u2026' : 'Step 6 of 6') + '</span>' +
+    '<button type="button" class="btn btn-primary go" data-submit="1"' + (can && !S.submitting ? '' : ' disabled') + '>' +
       (S.submitting ? 'Working\u2026' : 'Show me the number \u2192') + '</button>' +
-  '</div>';
+  '</div></footer>';
   return h;
 }
 
@@ -3776,6 +3794,9 @@ function render(){
   }
   if(S.creds && !S.submitting) h += credsHtml();
   if(S.ask && !S.submitting) h += askHtml();
+  if(!S.locked && !S.submitting && S.step >= 1 && S.step <= 5){
+    h = '<div class="app">' + h + '</div>';
+  }
   var app = byId('app');
   app.innerHTML = h;
   app.hidden = false;
@@ -4280,7 +4301,7 @@ var WL_BRANDS = {
   }
 };
 var WL_DEFAULT_BRAND = {
-  primary: '#1B3B2C', accent: '#E6EFE9', accentInk: '#17241D', rule: '#C9B07A',
+  primary: '#094427', accent: '#E6EFE9', accentInk: '#17241D', rule: '#C9B07A',
   head: 'Georgia, serif', body: 'Arial, sans-serif', btn: 'Arial, sans-serif',
   fonts: '', logo: '', hero: ''
 };
@@ -4501,6 +4522,38 @@ function wlStart(){
   goTo(1, true);
 }
 
+function applyV3Fixture(params){
+  if(params.get('v3fixture') !== '1') return false;
+  S.form.firstName = 'Jordan';
+  S.form.lastName = 'Example';
+  S.form.zipCode = '07042';
+  S.form.goalTags = ['open-concept-living', 'working-kitchen'];
+  S.form.email = 'fixture@example.com';
+  S.form.cellPhone = '5555550199';
+  var step = parseInt(params.get('calcStep') || '1', 10);
+  if(isNaN(step)) step = 1;
+  if(step < 0) step = 0;
+  if(step > 5) step = 5;
+  S.step = step;
+  if(params.get('submitting') === '1'){
+    S.submitting = true;
+    S.step = 5;
+  }
+  if(step >= 2 && !spacesIn('renovation').length){
+  var kitchenActs = Object.keys(SD.activities || {}).filter(function(k){
+      return SD.activities[k] && SD.activities[k].rooms && SD.activities[k].rooms.kitchen;
+    });
+    var act = kitchenActs[0] || Object.keys(SD.activities || {})[0];
+    if(act) addSpace(act, 'kitchen', 'renovation', null);
+  }
+  if(step >= 4 && !S.upgrades.filter(function(u){ return u.qty > 0; }).length){
+    var list = SD.houseUpgrades ? SD.houseUpgrades() : (SD.upgrades || []);
+    if(list[0]) S.upgrades.push({ id: list[0].id, qty: 1, floor: 'exterior', spaceUid: null });
+  }
+  render();
+  return true;
+}
+
 function boot(){
   if(SD && SD.trunks) addBedroomClosetChip();
   if(SD) houseScopeFireplaces();
@@ -4509,6 +4562,7 @@ function boot(){
     return;
   }
   var params = new URLSearchParams(window.location.search);
+  if(applyV3Fixture(params)) return;
   var dealId = params.get('dealId') || '';
 
   // White Label: the architect's own entry page replaces the hero, and
