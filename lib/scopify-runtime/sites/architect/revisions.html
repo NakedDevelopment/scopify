@@ -6,10 +6,12 @@
 <!-- Carries a homeowner's name and street address. Never indexed. -->
 <meta name="robots" content="noindex, nofollow">
 <title>Revise Scope — Scopify OS</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/brand/v3/scopify-v3-tokens.css">
+<link rel="stylesheet" href="/brand/v3/scopify-app.css">
 <style>
   :root{
-    --green:#2B5B3C; --green-dark:#1a3d28; --green-pale:#E8F5EC;
+    --green:#094427; --green-dark:#094427; --green-pale:#effafc;
     --border:#C8D8CD; --border-light:#E3EDE6; --muted:#6B7F72;
     --body:#2C3A31; --off:#F7FAF8; --white:#fff;
     --amber:#8a6d1f; --amber-bg:#FDF6E3; --danger:#9B2C2C;
@@ -358,6 +360,15 @@ function recalcLocal(){
 function boot(){
   var raw = sessionStorage.getItem('scopify-os-session') || localStorage.getItem('scopify-os-session') || '{}';
   try { S.session = JSON.parse(raw); } catch(e){ S.session = {}; }
+
+  if(params.get('v3fixture') === '1'){
+    S.session = S.session && S.session.email ? S.session : { email: 'fixture@scopifyapp.com' };
+    if(!SD || !QC) return fatal('Pricing module failed to load', 'Refresh the page. If it persists, email support@scopifyapp.com.');
+    return fetch('/fixtures/revisions-v3.json')
+      .then(function(r){ return r.json(); })
+      .then(function(j){ hydrate(j.properties || j); render(); })
+      .catch(function(e){ fatal("Couldn't load fixture", e.message); });
+  }
 
   if(!DEAL_ID) return fatal('No QPO specified.', 'This link is missing a deal reference.');
   if(!S.session || !S.session.email) return fatal('Please sign in', 'Sign in to Scopify OS, then reopen this QPO.');

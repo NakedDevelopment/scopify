@@ -1,0 +1,60 @@
+/* Scopify v3 design tokens — shared across homeowner pages */
+:root {
+  --forest: #094427;
+  --forest-dark: #063018;
+  --forest-light: #0d5c38;
+  --teal: #129788;
+  --teal-deep: #0d7d70;
+  --teal-light: #effafc;
+  --teal-card: rgba(235, 250, 253, 0.8);
+  --teal-border: #dbefeb;
+  --teal-badge: #bee3df;
+  --text: #23292e;
+  --secondary: #3b4751;
+  --muted: #687f8f;
+  --body: #5e5e5e;
+  --caption: #898a8d;
+  --placeholder: #879ca9;
+  --link: #007eff;
+  --disabled: #c1c6c3;
+  --disabled-text: #919e97;
+  --success: #129788;
+  --warning: #b88500;
+  --warn-bg: #fff8e6;
+  --error: #802926;
+  --err-bg: #fde9e7;
+  --info: #007eff;
+  --page-gradient: linear-gradient(135deg, #f0faf8 0%, #fef6f0 50%, #f8f4ff 100%);
+  --auth-gradient: linear-gradient(160deg, #fdf6f0 0%, #fce8e8 50%, #f5d5e0 100%);
+  --sans: -apple-system, "SF Pro Display", "SF Pro Text", Inter, system-ui, "Helvetica Neue", Arial, sans-serif;
+  --serif: "EB Garamond", Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r-pill: 9999px;
+  --r-btn: 57px;
+  --r-input: 30px;
+  --r-card: 15px;
+  --r-box: 10px;
+  --r-sm: 6px;
+  --sh-input: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --sh-card: 0 5px 11px rgba(0, 0, 0, 0.06);
+  --sh-teal: 0 4px 12px rgba(18, 151, 136, 0.25);
+  --border: var(--teal-border);
+  --sec: var(--secondary);
+  --ph: var(--placeholder);
+  --sh: var(--sh-card);
+
+  /* Legacy aliases used by existing calculator / QPO markup */
+  --ground: transparent;
+  --card: #fff;
+  --ink: var(--text);
+  --ink-soft: var(--muted);
+  --leaf: var(--teal);
+  --wash: var(--teal-light);
+  --line: var(--teal-border);
+  --amber: var(--warning);
+  --amber-bg: var(--warn-bg);
+  --red: var(--error);
+  --red-bg: var(--err-bg);
+  --r: var(--r-card);
+  --brass: var(--teal);
+}

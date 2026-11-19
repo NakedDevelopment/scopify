@@ -7,9 +7,20 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon32.png?v=2">
   <link rel="apple-touch-icon" href="/appletouchicon.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="brand/v3/scopify-v3-tokens.css">
+  <link rel="stylesheet" href="brand/v3/scopify-app.css">
+  <link rel="stylesheet" href="brand/v3/scopify-auth-shell.css">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #F0EDE6; }
+    body {
+      background: var(--page-gradient);
+      background-attachment: fixed;
+      font-family: var(--sans);
+      color: var(--text);
+    }
     #root { min-height: 100vh; }
   </style>
 </head>
@@ -27,6 +38,6 @@
   <script src="stage-config.js?v=2026-10-14b"></script>
   <script src="qpo-cost.js?v=2026-10-14b"></script>
   <script src="contract-render.js?v=2026-10-14b"></script>
-  <script type="text/babel" src="app.jsx?v=2026-10-16a"></script>
+  <script type="text/babel" src="app.jsx?v=2026-11-19b"></script>
 </body>
 </html>
