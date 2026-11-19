@@ -7190,8 +7190,8 @@ function LoginScreen({ onLogin, onSwitch }) {
     <div className="sc-auth-ground">
       <div className="sc-auth-card">
         <div className="sc-auth-head">
-          <motionlessWordmark />
-          <img className="sc-auth-mark" src="/scopify-mark.png" alt="Scopify" />
+          <AuthWordmark />
+          <img className="sc-auth-mark" src="/scopify-mark.png" alt="" aria-hidden="true" />
           <div className="sc-auth-kicker">Architect workspace</div>
         </div>
 
@@ -7242,9 +7242,9 @@ function LoginScreen({ onLogin, onSwitch }) {
   );
 }
 
-function motionlessWordmark() {
+function AuthWordmark() {
   return (
-    <div>
+    <div className="sc-auth-title" aria-label="Scopify OS">
       <span className="sc-auth-wordmark">Scopify<span className="sc-auth-reg">®</span></span>
       <span className="sc-auth-os">OS</span>
     </div>
@@ -7303,7 +7303,8 @@ function SignUpScreen({ onLogin, onSwitch }) {
     <div className="sc-auth-ground">
       <div className="sc-auth-card">
         <div className="sc-auth-head">
-          <motionlessWordmark />
+          <AuthWordmark />
+          <img className="sc-auth-mark" src="/scopify-mark.png" alt="" aria-hidden="true" />
           <div className="sc-auth-kicker">Create your account</div>
         </div>
 

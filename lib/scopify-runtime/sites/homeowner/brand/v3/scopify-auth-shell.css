@@ -29,6 +29,11 @@
   margin-bottom: 28px;
 }
 
+.sc-auth-title {
+  margin-bottom: 20px;
+  line-height: 1.15;
+}
+
 .sc-auth-wordmark {
   font-family: var(--serif);
   font-weight: 600;
