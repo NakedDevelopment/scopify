@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scopify — Brand Identity</title>
+<link rel="icon" type="image/svg+xml" href="assets/logos/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #094427;
+    --forest-dark: #063018;
+    --forest-light: #0d5c38;
+    --teal: #129788;
+    --teal-light: #effafc;
+    --teal-card: rgba(235,250,253,0.8);
+    --teal-border: #dbefeb;
+    --teal-badge: #bee3df;
+    --text: #23292e;
+    --secondary: #3b4751;
+    --muted: #687f8f;
+    --body: #5e5e5e;
+    --caption: #898a8d;
+    --placeholder: #879ca9;
+    --link: #007eff;
+    --disabled: #c1c6c3;
+    --disabled-text: #919e97;
+    --success: #129788;
+    --warning: #b88500;
+    --error: #802926;
+    --info: #007eff;
+    --page-gradient: linear-gradient(135deg, #f0faf8 0%, #fef6f0 50%, #f8f4ff 100%);
+    --auth-gradient: linear-gradient(160deg, #fdf6f0 0%, #fce8e8 50%, #f5d5e0 100%);
+    --sans: -apple-system, "SF Pro Display", "SF Pro Text", Inter, system-ui, "Helvetica Neue", Arial, sans-serif;
+    --serif: "EB Garamond", Georgia, serif;
+    --shadow-input: 0 1px 2px rgba(16,24,40,0.05);
+    --shadow-card: 0 5px 11px rgba(0,0,0,0.15);
+    --shadow-teal: 0 4px 4px rgba(18,151,136,0.25);
+    --shadow-logo: 0 6.594px 21.979px rgba(0,0,0,0.1);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    color: var(--text);
+    background: var(--page-gradient);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+    font-size: 14px;
+  }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+
+  /* --- Top nav --- */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.72);
+    border-bottom: 1px solid var(--teal-border);
+  }
+  .nav-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .nav-logo {
+    height: 28px;
+    width: auto;
+    flex-shrink: 0;
+  }
+  .nav-meta {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .nav-links {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    color: var(--secondary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    transition: background 200ms ease-out, color 200ms ease-out;
+  }
+  .nav-links a:hover {
+    background: var(--teal-light);
+    color: var(--forest);
+  }
+
+  /* --- Sections --- */
+  section {
+    padding: 120px 32px;
+    position: relative;
+  }
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--teal);
+    margin-bottom: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--teal);
+  }
+  .section-title {
+    font-size: 48px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    margin: 0 0 12px;
+    color: var(--text);
+  }
+  .section-lede {
+    font-size: 18px;
+    color: var(--secondary);
+    margin: 0 0 64px;
+    max-width: 720px;
+    line-height: 1.55;
+  }
+
+  /* --- Cover --- */
+  .cover {
+    background: var(--forest);
+    color: #fff;
+    padding: 100px 32px 120px;
+    min-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 80% 20%, rgba(18,151,136,0.22), transparent 55%),
+                radial-gradient(ellipse at 10% 90%, rgba(13,92,56,0.55), transparent 50%);
+    pointer-events: none;
+  }
+  .cover-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    color: rgba(255,255,255,0.6);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-weight: 500;
+  }
+  .cover-tag-l { display: flex; flex-direction: column; gap: 6px; }
+  .cover-tag-r { text-align: right; display: flex; flex-direction: column; gap: 6px; }
+  .cover-center {
+    position: relative;
+    z-index: 1;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .cover-mark {
+    width: 96px;
+    height: 96px;
+    margin-bottom: 48px;
+  }
+  .cover-h1 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(96px, 16vw, 220px);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    margin: 0 0 32px;
+    color: #fff;
+    text-shadow: 0 6.594px 21.979px rgba(0,0,0,0.1);
+  }
+  .cover-tag {
+    font-size: clamp(24px, 3vw, 36px);
+    line-height: 1.25;
+    color: rgba(255,255,255,0.82);
+    max-width: 760px;
+    font-weight: 400;
+    margin: 0;
+  }
+  .cover-tag em {
+    font-style: normal;
+    color: #fff;
+    font-weight: 500;
+  }
+  .cover-tag .dot {
+    color: var(--teal);
+    font-weight: 700;
+  }
+  .cover-bottom {
+    position: relative;
+    z-index: 1;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+    color: rgba(255,255,255,0.55);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-weight: 500;
+    padding-top: 48px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+  }
+  .cover-bottom .v { color: #fff; font-size: 14px; letter-spacing: -0.01em; text-transform: none; font-weight: 500; margin-top: 4px; }
+
+  /* --- Who --- */
+  .who-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .mission {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 44px;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--forest);
+    margin: 0 0 32px;
+  }
+  .mission .scope-dot {
+    color: var(--teal);
+  }
+  .who-lede {
+    font-size: 17px;
+    color: var(--secondary);
+    line-height: 1.6;
+    margin: 0 0 24px;
+  }
+  .who-lede strong { color: var(--text); font-weight: 600; }
+  .beliefs {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .belief {
+    background: rgba(255,255,255,0.6);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    border: 1px solid var(--teal-border);
+    border-radius: 15px;
+    padding: 24px 24px 22px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .belief-num {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 32px;
+    color: var(--teal);
+    line-height: 1;
+    width: 36px;
+    flex-shrink: 0;
+  }
+  .belief-body h4 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.005em;
+  }
+  .belief-body p {
+    margin: 0;
+    color: var(--secondary);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* --- Color system --- */
+  .color-group {
+    margin-top: 56px;
+  }
+  .color-group:first-of-type { margin-top: 0; }
+  .color-group h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin: 0 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--teal-border);
+  }
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+  .swatch {
+    background: #fff;
+    border: 1px solid var(--teal-border);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    transition: transform 200ms ease-out;
+  }
+  .swatch:hover { transform: translateY(-2px); }
+  .swatch-chip {
+    height: 160px;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 14px 16px;
+  }
+  .swatch-chip .hex-on-chip {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: rgba(255,255,255,0.85);
+    font-variant-numeric: tabular-nums;
+    text-transform: uppercase;
+  }
+  .swatch-chip.light .hex-on-chip { color: rgba(35,41,46,0.55); }
+  .swatch-chip.checker {
+    background-image:
+      linear-gradient(45deg, #f3f3f3 25%, transparent 25%),
+      linear-gradient(-45deg, #f3f3f3 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #f3f3f3 75%),
+      linear-gradient(-45deg, transparent 75%, #f3f3f3 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+  .swatch-body {
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .swatch-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.005em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .swatch-token {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    color: var(--muted);
+    background: var(--teal-light);
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  .swatch-use {
+    font-size: 12.5px;
+    color: var(--secondary);
+    line-height: 1.45;
+    min-height: 32px;
+  }
+  .swatch-values {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 4px 12px;
+    font-size: 11px;
+    color: var(--muted);
+    padding-top: 10px;
+    border-top: 1px solid var(--teal-border);
+    margin-top: 4px;
+  }
+  .swatch-values .k { font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+  .swatch-values .v { color: var(--text); font-variant-numeric: tabular-nums; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 10.5px; }
+
+  /* --- Typography --- */
+  .type-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 56px;
+  }
+  .type-card {
+    background: #fff;
+    border: 1px solid var(--teal-border);
+    border-radius: 15px;
+    padding: 32px;
+    box-shadow: var(--shadow-card);
+  }
+  .type-card .family-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .type-card .family-sample {
+    font-size: 88px;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--forest);
+    margin-bottom: 12px;
+    word-break: break-word;
+  }
+  .type-card.serif .family-sample {
+    font-family: var(--serif);
+    font-weight: 600;
+  }
+  .type-card.sans .family-sample {
+    font-family: var(--sans);
+    font-weight: 700;
+  }
+  .type-card .family-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .type-card .family-src {
+    font-size: 13px;
+    color: var(--secondary);
+    margin-bottom: 14px;
+  }
+  .type-card .family-src a {
+    color: var(--teal);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .type-card .family-src a:hover { text-decoration: underline; }
+  .type-card .family-use {
+    font-size: 13px;
+    color: var(--muted);
+    padding-top: 14px;
+    border-top: 1px solid var(--teal-border);
+    line-height: 1.5;
+  }
+  .weights-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--teal-border);
+    margin-top: 14px;
+  }
+  .weight-sample {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .weight-sample .w {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .type-card.serif .weight-sample .s { font-family: var(--serif); font-size: 24px; color: var(--text); line-height: 1; }
+  .type-card.sans .weight-sample .s { font-family: var(--sans); font-size: 22px; color: var(--text); line-height: 1; letter-spacing: -0.01em; }
+
+  .type-scale {
+    background: #fff;
+    border: 1px solid var(--teal-border);
+    border-radius: 15px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+  .type-row {
+    display: grid;
+    grid-template-columns: 160px 1fr 200px;
+    gap: 32px;
+    padding: 28px 32px;
+    border-top: 1px solid var(--teal-border);
+    align-items: baseline;
+  }
+  .type-row:first-child { border-top: none; }
+  .type-row .label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .type-row .specs {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    line-height: 1.5;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .type-row .sample { color: var(--text); }
+  .ts-wordmark { font-family: var(--serif); font-weight: 600; font-size: 60px; line-height: 1.0; color: var(--forest); letter-spacing: -0.02em; }
+  .ts-display { font-family: var(--sans); font-weight: 700; font-size: 48px; line-height: 1.1; letter-spacing: -0.025em; }
+  .ts-h1 { font-family: var(--sans); font-weight: 700; font-size: 32px; line-height: 1.2; letter-spacing: -0.015em; }
+  .ts-h2 { font-family: var(--sans); font-weight: 700; font-size: 22px; line-height: 1.3; letter-spacing: -0.01em; }
+  .ts-h3 { font-family: var(--sans); font-weight: 600; font-size: 18px; line-height: 1.4; }
+  .ts-body-lg { font-family: var(--sans); font-weight: 400; font-size: 16px; line-height: 1.5; }
+  .ts-body { font-family: var(--sans); font-weight: 400; font-size: 14px; line-height: 1.5; }
+  .ts-body-sm { font-family: var(--sans); font-weight: 400; font-size: 13px; line-height: 1.4; }
+  .ts-caption { font-family: var(--sans); font-weight: 500; font-size: 12px; line-height: 1.4; }
+  .ts-micro { font-family: var(--sans); font-weight: 500; font-size: 11px; line-height: 1.3; }
+
+  /* --- Logo system --- */
+  .logo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 80px;
+  }
+  .logo-card {
+    background: #fff;
+    border: 1px solid var(--teal-border);
+    border-radius: 15px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .logo-stage {
+    aspect-ratio: 5 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    border-bottom: 1px solid var(--teal-border);
+  }
+  .logo-stage.light { background: #ffffff; }
+  .logo-stage.dark { background: var(--forest); }
+  .logo-stage.gradient { background: var(--page-gradient); }
+  .logo-stage.checker {
+    background-color: #f7f7f7;
+    background-image:
+      linear-gradient(45deg, #ececec 25%, transparent 25%),
+      linear-gradient(-45deg, #ececec 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #ececec 75%),
+      linear-gradient(-45deg, transparent 75%, #ececec 75%);
+    background-size: 14px 14px;
+    background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+  }
+  .logo-stage svg {
+    max-width: 80%;
+    max-height: 80%;
+    width: auto;
+    height: auto;
+  }
+  .logo-stage.mark svg { max-width: 38%; }
+  .logo-stage.favicon-stage svg { max-width: 28%; }
+  .logo-info {
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .logo-info-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .logo-info-text .t { font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: -0.005em; }
+  .logo-info-text .s { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .download-btn {
+    appearance: none;
+    border: 0;
+    cursor: pointer;
+    background: var(--forest);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    padding: 9px 16px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    transition: background 150ms ease-out, transform 150ms ease-out;
+  }
+  .download-btn:hover { background: var(--forest-dark); }
+  .download-btn:active { transform: translateY(1px); }
+  .download-btn svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Clear space & min-size */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 24px;
+    margin-bottom: 56px;
+  }
+  .rule-card {
+    background: #fff;
+    border: 1px solid var(--teal-border);
+    border-radius: 15px;
+    box-shadow: var(--shadow-card);
+    padding: 32px;
+  }
+  .rule-card h4 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .rule-card p {
+    margin: 0 0 24px;
+    color: var(--secondary);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .clearspace-demo {
+    position: relative;
+    background: #fafafa;
+    border: 1px dashed var(--teal-border);
+    border-radius: 10px;
+    padding: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .clearspace-demo .cs-box {
+    position: relative;
+    padding: 32px;
+    background:
+      repeating-linear-gradient(45deg, rgba(18,151,136,0.06), rgba(18,151,136,0.06) 6px, transparent 6px, transparent 12px);
+    border: 1px dashed var(--teal);
+    border-radius: 6px;
+  }
+  .clearspace-demo .cs-x {
+    position: absolute;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--teal);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    background: #fff;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--teal);
+  }
+  .clearspace-demo .cs-x.top { top: -10px; left: 50%; transform: translateX(-50%); }
+  .clearspace-demo .cs-x.bottom { bottom: -10px; left: 50%; transform: translateX(-50%); }
+  .clearspace-demo .cs-x.left { left: -16px; top: 50%; transform: translateY(-50%); }
+  .clearspace-demo .cs-x.right { right: -16px; top: 50%; transform: translateY(-50%); }
+  .clearspace-demo .cs-box svg { display: block; width: 80px; height: 80px; }
+  .minsize-demo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 18px;
+    padding: 24px 0 12px;
+  }
+  .minsize-demo .ms { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .minsize-demo svg { display: block; }
+  .minsize-demo .ms-label { font-size: 11px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--muted); font-weight: 500; }
+
+  .donts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .dont {
+    background: #fff;
+    border: 1px solid var(--teal-border);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+  .dont-stage {
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 24px;
+    overflow: hidden;
+  }
+  .dont-stage.stretched { background: #fff; }
+  .dont-stage.stretched svg { transform: scaleX(1.6); }
+  .dont-stage.recolored { background: #fff; }
+  .dont-stage.bg { background: #0e8e7a; }
+  .dont-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top right, transparent calc(50% - 1px), rgba(128,41,38,0.85) 50%, transparent calc(50% + 1px));
+    pointer-events: none;
+  }
+  .dont-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: var(--error);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 4px 8px;
+    border-radius: 9999px;
+    z-index: 2;
+  }
+  .dont-info {
+    padding: 16px 18px;
+  }
+  .dont-info .t { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .dont-info .s { font-size: 12.5px; color: var(--secondary); line-height: 1.45; }
+
+  /* --- Graphics --- */
+  .graphics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .graphic-card {
+    background: #fff;
+    border: 1px solid var(--teal-border);
+    border-radius: 15px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .graphic-stage {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    position: relative;
+  }
+  .graphic-stage.page { background: var(--page-gradient); }
+  .graphic-stage.auth { background: var(--auth-gradient); }
+  .graphic-stage.og {
+    background: var(--page-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .graphic-stage.og svg { width: 100%; height: 100%; display: block; }
+  .graphic-stage.glass {
+    background: var(--page-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+  }
+  .glass-card {
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    border-radius: 15px;
+    padding: 20px 24px;
+    box-shadow: var(--shadow-card);
+    min-width: 60%;
+  }
+  .glass-card .gc-eyebrow {
+    font-size: 11px;
+    color: var(--teal);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 6px;
+  }
+  .glass-card .gc-h {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--forest);
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+  .glass-card .gc-b {
+    font-size: 13px;
+    color: var(--secondary);
+    margin-bottom: 12px;
+  }
+  .glass-card .gc-pill {
+    display: inline-flex;
+    background: var(--teal);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .graphic-info {
+    padding: 18px 22px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .graphic-info-text .t { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .graphic-info-text .s { font-size: 12.5px; color: var(--secondary); line-height: 1.5; max-width: 360px; }
+  .graphic-info-text .css-snip {
+    margin-top: 8px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--teal-light);
+    padding: 6px 10px;
+    border-radius: 6px;
+    display: inline-block;
+    word-break: break-all;
+  }
+
+  /* --- Voice strip --- */
+  .voice {
+    background: var(--forest);
+    color: #fff;
+    border-radius: 24px;
+    padding: 64px;
+    margin-top: 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .voice::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 90% 10%, rgba(18,151,136,0.25), transparent 50%);
+    pointer-events: none;
+  }
+  .voice .eyebrow { color: var(--teal); }
+  .voice .eyebrow::before { background: var(--teal); }
+  .voice h3 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 36px;
+    line-height: 1.2;
+    margin: 0 0 32px;
+    letter-spacing: -0.015em;
+    max-width: 720px;
+    position: relative;
+  }
+  .voice-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    position: relative;
+  }
+  .voice-col h5 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: rgba(255,255,255,0.55);
+    margin: 0 0 14px;
+    font-weight: 600;
+  }
+  .voice-col ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .voice-col li {
+    padding: 10px 0;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    font-size: 15px;
+    line-height: 1.5;
+    color: rgba(255,255,255,0.92);
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .voice-col li:first-child { border-top: none; padding-top: 0; }
+  .voice-col li::before {
+    content: "✓";
+    color: var(--teal);
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .voice-col.dont li::before { content: "✕"; color: #ff8a85; }
+
+  /* --- Footer --- */
+  footer {
+    padding: 56px 32px 80px;
+    border-top: 1px solid var(--teal-border);
+    background: rgba(255,255,255,0.4);
+  }
+  .footer-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .footer-inner .left { display: flex; align-items: center; gap: 14px; }
+  .footer-inner .left img { height: 32px; }
+  .footer-inner .copy { font-size: 12px; color: var(--muted); }
+  .footer-inner .meta { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; font-weight: 500; }
+
+  /* --- Reveals --- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 500ms ease-out, transform 500ms ease-out;
+  }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* --- Mobile --- */
+  @media (max-width: 900px) {
+    section { padding: 80px 24px; }
+    .section-title { font-size: 36px; }
+    .nav-inner { padding: 12px 24px; }
+    .nav-links a { padding: 6px 10px; font-size: 12px; }
+    .nav-meta { display: none; }
+    .swatch-grid { grid-template-columns: repeat(2, 1fr); }
+    .who-grid { grid-template-columns: 1fr; gap: 48px; }
+    .mission { font-size: 32px; }
+    .type-meta { grid-template-columns: 1fr; }
+    .type-row { grid-template-columns: 1fr; gap: 8px; padding: 22px 24px; }
+    .type-row .specs { text-align: left; }
+    .ts-wordmark { font-size: 44px; }
+    .ts-display { font-size: 36px; }
+    .ts-h1 { font-size: 28px; }
+    .logo-grid { grid-template-columns: 1fr; }
+    .rules-grid { grid-template-columns: 1fr; }
+    .donts { grid-template-columns: 1fr; }
+    .graphics-grid { grid-template-columns: 1fr; }
+    .voice { padding: 40px 28px; border-radius: 18px; }
+    .voice h3 { font-size: 26px; }
+    .voice-cols { grid-template-columns: 1fr; gap: 28px; }
+    .cover { padding: 80px 24px 80px; }
+    .cover-mark { width: 72px; height: 72px; margin-bottom: 32px; }
+    .cover-bottom { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .type-card .family-sample { font-size: 64px; }
+    .clearspace-demo { padding: 40px; }
+  }
+  @media (max-width: 540px) {
+    .swatch-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .cover-bottom { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================== NAV ============================== -->
+<nav class="nav">
+  <div class="nav-inner">
+    <img class="nav-logo" src="assets/logos/logo.svg" alt="Scopify" />
+    <span class="nav-meta">Brand Identity · v1.0 · 2026</span>
+    <div class="nav-links">
+      <a href="#cover">Cover</a>
+      <a href="#who">Who</a>
+      <a href="#color">Color</a>
+      <a href="#type">Type</a>
+      <a href="#logo">Logo</a>
+      <a href="#graphics">Graphics</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================== COVER ============================== -->
+<section class="cover" id="cover">
+  <div class="cover-top">
+    <div class="cover-tag-l">
+      <span>Brand Identity</span>
+      <span style="color: rgba(255,255,255,0.4)">Version 1.0</span>
+    </div>
+    <div class="cover-tag-r">
+      <span>May 2026</span>
+      <span style="color: rgba(255,255,255,0.4)">Confidential</span>
+    </div>
+  </div>
+
+  <div class="cover-center">
+    <svg class="cover-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#FFFFFF"></rect>
+      <path d="M17 50 V29 L32 15 L47 29 V33 H37 A3 3 0 0 0 37 39 H47 V50 H26 V44 H39 V39" stroke="#094427" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+      
+      
+    </svg>
+    <h1 class="cover-h1">Scopify</h1>
+    <p class="cover-tag">Know your scope<span class="dot">.</span><br/><em>A real number before the first call.</em></p>
+  </div>
+
+  <div class="cover-bottom">
+    <div><div>Sector</div><div class="v">Home renovation</div></div>
+    <div><div>Wedge</div><div class="v">Cost estimation, first</div></div>
+    <div><div>Audience</div><div class="v">Homeowners &amp; providers</div></div>
+    <div><div>Promise</div><div class="v">Know your scope.</div></div>
+  </div>
+</section>
+
+<!-- ============================== WHO ============================== -->
+<section id="who">
+  <div class="container">
+    <div class="reveal">
+      <span class="eyebrow">01 · Who we are</span>
+      <h2 class="section-title">Confidence, before the first call.</h2>
+    </div>
+
+    <div class="who-grid">
+      <div class="reveal">
+        <p class="mission">Scopify is the layer that delivers a <span class="scope-dot">confident estimate</span> and a curated provider — in that order.</p>
+        <p class="who-lede">Homeowners begin renovations blind. They don&rsquo;t know what something should cost or how long it should take. We hand them <strong>the number</strong> before they hand a check to anyone.</p>
+        <p class="who-lede">Providers — architects, contractors, designers — are tired of tire-kickers and consults that go nowhere. Scopify pre-screens for fit so the work that lands on their desk is real.</p>
+      </div>
+
+      <div class="beliefs reveal">
+        <div class="belief">
+          <div class="belief-num">01</div>
+          <div class="belief-body">
+            <h4>The estimate comes first.</h4>
+            <p>Before plans. Before consults. Before drawings. A homeowner deserves a number they can trust on day one.</p>
+          </div>
+        </div>
+        <div class="belief">
+          <div class="belief-num">02</div>
+          <div class="belief-body">
+            <h4>Plain-spoken, never sales-y.</h4>
+            <p>We say what something costs in dollars. We say what something takes in days. No buzzwords. No hype.</p>
+          </div>
+        </div>
+        <div class="belief">
+          <div class="belief-num">03</div>
+          <div class="belief-body">
+            <h4>Match for fit, not volume.</h4>
+            <p>Curated providers, pre-screened scope. The first introduction should already feel like the right one.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== COLOR ============================== -->
+<section id="color">
+  <div class="container">
+    <div class="reveal">
+      <span class="eyebrow">02 · Color system</span>
+      <h2 class="section-title">A warm, quietly premium palette.</h2>
+      <p class="section-lede">Forest leads. Teal marks the live state — focus, progress, the number. Warm pastels carry the page. Never yellow stars. Never industrial.</p>
+    </div>
+
+    <div class="color-group reveal">
+      <h3>Primary · Forest &amp; Teal</h3>
+      <div class="swatch-grid" data-swatches="primary"></div>
+    </div>
+
+    <div class="color-group reveal">
+      <h3>Neutrals · Text &amp; surface</h3>
+      <div class="swatch-grid" data-swatches="neutral"></div>
+    </div>
+
+    <div class="color-group reveal">
+      <h3>Semantic · Status &amp; feedback</h3>
+      <div class="swatch-grid" data-swatches="semantic"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== TYPOGRAPHY ============================== -->
+<section id="type">
+  <div class="container">
+    <div class="reveal">
+      <span class="eyebrow">03 · Typography</span>
+      <h2 class="section-title">EB Garamond for the name. System sans for everything else.</h2>
+      <p class="section-lede">The wordmark is the only place a serif appears. Body, headings, UI, microcopy — all system sans, native and fast.</p>
+    </div>
+
+    <div class="type-meta">
+      <div class="type-card serif reveal">
+        <div class="family-label">Display · Wordmark only</div>
+        <div class="family-sample">Scopify</div>
+        <div class="family-name">EB Garamond Semibold</div>
+        <div class="family-src">Google Fonts · <a href="https://fonts.google.com/specimen/EB+Garamond" target="_blank" rel="noopener">fonts.google.com/specimen/EB+Garamond</a></div>
+        <div class="weights-row">
+          <div class="weight-sample"><span class="s" style="font-weight:400">Aa</span><span class="w">400 · Regular</span></div>
+          <div class="weight-sample"><span class="s" style="font-weight:500">Aa</span><span class="w">500 · Medium</span></div>
+          <div class="weight-sample"><span class="s" style="font-weight:600">Aa</span><span class="w">600 · Semibold</span></div>
+          <div class="weight-sample"><span class="s" style="font-weight:700">Aa</span><span class="w">700 · Bold</span></div>
+        </div>
+        <p class="family-use">Reserved for the wordmark. Never body. Never CTAs. Letter-spacing -0.02em on the lockup.</p>
+      </div>
+
+      <div class="type-card sans reveal">
+        <div class="family-label">Interface · everything else</div>
+        <div class="family-sample">Know your scope.</div>
+        <div class="family-name">System sans stack</div>
+        <div class="family-src">Native &mdash; <code style="background:var(--teal-light);padding:1px 6px;border-radius:4px;font-size:11.5px;color:var(--secondary)">-apple-system → SF Pro → Inter → system-ui</code></div>
+        <div class="weights-row">
+          <div class="weight-sample"><span class="s" style="font-weight:400">Aa</span><span class="w">400 · Regular</span></div>
+          <div class="weight-sample"><span class="s" style="font-weight:500">Aa</span><span class="w">500 · Medium</span></div>
+          <div class="weight-sample"><span class="s" style="font-weight:600">Aa</span><span class="w">600 · Semibold</span></div>
+          <div class="weight-sample"><span class="s" style="font-weight:700">Aa</span><span class="w">700 · Bold</span></div>
+        </div>
+        <p class="family-use">All UI, marketing copy, headings, body, microcopy. Native renders feel fast — that is the brand.</p>
+      </div>
+    </div>
+
+    <div class="type-scale reveal">
+      <div class="type-row">
+        <span class="label">Wordmark</span>
+        <span class="sample ts-wordmark">Scopify</span>
+        <span class="specs">60px · 1.0<br/>EB Garamond 600 · -0.02em</span>
+      </div>
+      <div class="type-row">
+        <span class="label">Display</span>
+        <span class="sample ts-display">Know your scope.</span>
+        <span class="specs">48px · 1.1<br/>700 · -0.025em</span>
+      </div>
+      <div class="type-row">
+        <span class="label">H1 · Page</span>
+        <span class="sample ts-h1">A real number before the first call.</span>
+        <span class="specs">32px · 1.2<br/>700 · -0.015em</span>
+      </div>
+      <div class="type-row">
+        <span class="label">H2 · Section</span>
+        <span class="sample ts-h2">Your scope is ready.</span>
+        <span class="specs">22px · 1.3<br/>700 · -0.01em</span>
+      </div>
+      <div class="type-row">
+        <span class="label">H3 · Card</span>
+        <span class="sample ts-h3">14 Design Days &middot; 42 Build Days</span>
+        <span class="specs">18px · 1.4<br/>600 · 0em</span>
+      </div>
+      <div class="type-row">
+        <span class="label">Body-lg</span>
+        <span class="sample ts-body-lg">A short, guided process gives you a confident estimate and a shortlist of pre-screened providers — in that order.</span>
+        <span class="specs">16px · 1.5<br/>400 · 0em</span>
+      </div>
+      <div class="type-row">
+        <span class="label">Body</span>
+        <span class="sample ts-body">Default UI text. Plain, calm, instructional. The voice of the product.</span>
+        <span class="specs">14px · 1.5<br/>400 · 0em</span>
+      </div>
+      <div class="type-row">
+        <span class="label">Body-sm</span>
+        <span class="sample ts-body-sm">Helper text under inputs, secondary copy, footnotes.</span>
+        <span class="specs">13px · 1.4<br/>400 · 0em</span>
+      </div>
+      <div class="type-row">
+        <span class="label">Caption</span>
+        <span class="sample ts-caption">PRE-SCREENED PROVIDER &middot; 14 DAYS</span>
+        <span class="specs">12px · 1.4<br/>500 · 0em</span>
+      </div>
+      <div class="type-row">
+        <span class="label">Micro</span>
+        <span class="sample ts-micro">Tabular figures · $45,000–$55,000</span>
+        <span class="specs">11px · 1.3<br/>500 · 0em</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== LOGO ============================== -->
+<section id="logo">
+  <div class="container">
+    <div class="reveal">
+      <span class="eyebrow">04 · Logo system</span>
+      <h2 class="section-title">A house, drawn in one line.</h2>
+      <p class="section-lede">A single continuous stroke traces the house and folds into an S inside it — the home and the plan as one shape. White on forest, or forest on white.</p>
+    </div>
+
+    <div class="logo-grid reveal" id="logoGrid"></div>
+
+    <div class="rules-grid reveal">
+      <div class="rule-card">
+        <h4>Clear space</h4>
+        <p>Always leave clear space around the logo equal to <strong>half the icon mark&rsquo;s height</strong>. Nothing — text, photo edge, button, other logos — enters this zone.</p>
+        <div class="clearspace-demo">
+          <div class="cs-box">
+            <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <rect width="64" height="64" rx="14" fill="#094427"></rect>
+              <path d="M17 50 V29 L32 15 L47 29 V33 H37 A3 3 0 0 0 37 39 H47 V50 H26 V44 H39 V39" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+              
+            </svg>
+            <span class="cs-x top">½ X</span>
+            <span class="cs-x bottom">½ X</span>
+            <span class="cs-x left">½ X</span>
+            <span class="cs-x right">½ X</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <h4>Minimum sizes</h4>
+        <p>Below these sizes the mark loses its weight. The S inside the house fills in. The roof closes up.</p>
+        <div class="minsize-demo">
+          <div class="ms">
+            <svg viewBox="0 0 64 64" width="24" height="24" fill="none">
+              <rect width="64" height="64" rx="14" fill="#094427"></rect>
+              <path d="M17 50 V29 L32 15 L47 29 V33 H37 A3 3 0 0 0 37 39 H47 V50 H26 V44 H39 V39" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+              
+            </svg>
+            <span class="ms-label">24px · icon min</span>
+          </div>
+          <div class="ms">
+            <svg viewBox="0 0 64 64" width="40" height="40" fill="none">
+              <rect width="64" height="64" rx="14" fill="#094427"></rect>
+              <path d="M17 50 V29 L32 15 L47 29 V33 H37 A3 3 0 0 0 37 39 H47 V50 H26 V44 H39 V39" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+              
+            </svg>
+            <span class="ms-label">40px</span>
+          </div>
+          <div class="ms">
+            <svg viewBox="0 0 280 64" width="120" height="auto" style="height:28px" fill="none">
+              <rect width="64" height="64" rx="14" fill="#094427"></rect>
+              <path d="M17 50 V29 L32 15 L47 29 V33 H37 A3 3 0 0 0 37 39 H47 V50 H26 V44 H39 V39" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+              
+              <text x="80" y="46" font-family="EB Garamond, Georgia, serif" font-weight="600" font-size="44" fill="#094427" letter-spacing="-0.5">Scopify</text>
+            </svg>
+            <span class="ms-label">120px · lockup min</span>
+          </div>
+          <div class="ms">
+            <svg viewBox="0 0 32 32" width="16" height="16" fill="none">
+              <rect width="32" height="32" rx="7" fill="#094427"></rect>
+              <path d="M8.5 25 V14.5 L16 7.5 L23.5 14.5 V16.5 H18.5 A1.5 1.5 0 0 0 18.5 19.5 H23.5 V25 H13 V22 H19.5 V19.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+              
+            </svg>
+            <span class="ms-label">16px · favicon</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal" style="margin-bottom: 18px;">
+      <h3 style="font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; margin: 0 0 16px;">Don&rsquo;t</h3>
+    </div>
+    <div class="donts reveal">
+      <div class="dont">
+        <div class="dont-stage stretched">
+          <span class="dont-badge">Don&rsquo;t</span>
+          <svg viewBox="0 0 280 64" width="220" height="50" fill="none">
+            <rect width="64" height="64" rx="14" fill="#094427"></rect>
+            <path d="M17 50 V29 L32 15 L47 29 V33 H37 A3 3 0 0 0 37 39 H47 V50 H26 V44 H39 V39" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+            
+            
+            <text x="80" y="46" font-family="EB Garamond, Georgia, serif" font-weight="600" font-size="44" fill="#094427" letter-spacing="-0.5">Scopify</text>
+          </svg>
+        </div>
+        <div class="dont-info">
+          <div class="t">Don&rsquo;t stretch or skew</div>
+          <div class="s">Preserve aspect ratio. Resize proportionally.</div>
+        </div>
+      </div>
+
+      <div class="dont">
+        <div class="dont-stage recolored">
+          <span class="dont-badge">Don&rsquo;t</span>
+          <svg viewBox="0 0 64 64" width="120" height="120" fill="none">
+            <rect width="64" height="64" rx="14" fill="#f4a300"></rect>
+            <path d="M17 50 V29 L32 15 L47 29 V33 H37 A3 3 0 0 0 37 39 H47 V50 H26 V44 H39 V39" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+            
+            
+          </svg>
+        </div>
+        <div class="dont-info">
+          <div class="t">Don&rsquo;t recolor</div>
+          <div class="s">Forest and white are the only allowed mark colors.</div>
+        </div>
+      </div>
+
+      <div class="dont">
+        <div class="dont-stage bg">
+          <span class="dont-badge">Don&rsquo;t</span>
+          <svg viewBox="0 0 64 64" width="120" height="120" fill="none">
+            <rect width="64" height="64" rx="14" fill="#094427"></rect>
+            <path d="M17 50 V29 L32 15 L47 29 V33 H37 A3 3 0 0 0 37 39 H47 V50 H26 V44 H39 V39" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+            
+            
+          </svg>
+        </div>
+        <div class="dont-info">
+          <div class="t">Don&rsquo;t low-contrast backgrounds</div>
+          <div class="s">Never place the green mark on a similarly saturated green or teal field.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== GRAPHICS ============================== -->
+<section id="graphics">
+  <div class="container">
+    <div class="reveal">
+      <span class="eyebrow">05 · Graphic elements</span>
+      <h2 class="section-title">Gradients, glass, and the social card.</h2>
+      <p class="section-lede">Warm pastel washes behind every page. Frosted glass on splash and modal. One social card for share.</p>
+    </div>
+
+    <div class="graphics-grid reveal">
+      <div class="graphic-card">
+        <div class="graphic-stage page"></div>
+        <div class="graphic-info">
+          <div class="graphic-info-text">
+            <div class="t">Page gradient</div>
+            <div class="s">The warm pastel wash that sits behind every page in the app and on marketing. Always behind, never on a card.</div>
+            <span class="css-snip">linear-gradient(135deg, #f0faf8 0%, #fef6f0 50%, #f8f4ff 100%)</span>
+          </div>
+          <button class="download-btn" data-download="page-gradient.css">Download<svg viewBox="0 0 16 16"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></button>
+        </div>
+      </div>
+
+      <div class="graphic-card">
+        <div class="graphic-stage auth"></div>
+        <div class="graphic-info">
+          <div class="graphic-info-text">
+            <div class="t">Auth gradient</div>
+            <div class="s">The warmer pink/coral wash used on the right panel of sign-in and sign-up screens only.</div>
+            <span class="css-snip">linear-gradient(160deg, #fdf6f0 0%, #fce8e8 50%, #f5d5e0 100%)</span>
+          </div>
+          <button class="download-btn" data-download="auth-gradient.css">Download<svg viewBox="0 0 16 16"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></button>
+        </div>
+      </div>
+
+      <div class="graphic-card">
+        <div class="graphic-stage og">
+          <!-- inline preview of the og image -->
+          <svg viewBox="0 0 1200 630" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="bgPreview" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#f0faf8"/>
+                <stop offset="0.5" stop-color="#fef6f0"/>
+                <stop offset="1" stop-color="#f8f4ff"/>
+              </linearGradient>
+            </defs>
+            <rect width="1200" height="630" fill="url(#bgPreview)"/>
+            <g transform="translate(120,140)">
+              <rect width="120" height="120" rx="26" fill="#094427"/>
+              <path transform="scale(1.875)" d="M17 50 V29 L32 15 L47 29 V33 H37 A3 3 0 0 0 37 39 H47 V50 H26 V44 H39 V39" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              
+              
+            </g>
+            <text x="120" y="380" font-family="EB Garamond, Georgia, serif" font-weight="600" font-size="120" fill="#094427" letter-spacing="-2">Scopify</text>
+            <text x="124" y="450" font-family="-apple-system, SF Pro Display, system-ui, sans-serif" font-weight="500" font-size="32" fill="#3b4751">Know your scope. A real number before the first call.</text>
+            <g transform="translate(124,500)">
+              <rect width="190" height="56" rx="28" fill="#129788"/>
+              <text x="95" y="36" font-family="-apple-system, SF Pro Display, system-ui, sans-serif" font-weight="600" font-size="20" fill="#FFFFFF" text-anchor="middle">scopify.app</text>
+            </g>
+          </svg>
+        </div>
+        <div class="graphic-info">
+          <div class="graphic-info-text">
+            <div class="t">OG / social card</div>
+            <div class="s">1200×630 OpenGraph image for every share — link previews, Twitter, LinkedIn, iMessage.</div>
+            <span class="css-snip">og-image.svg · 1200 × 630</span>
+          </div>
+          <button class="download-btn" data-download="og-image.svg">Download<svg viewBox="0 0 16 16"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></button>
+        </div>
+      </div>
+
+      <div class="graphic-card">
+        <div class="graphic-stage glass">
+          <div class="glass-card">
+            <div class="gc-eyebrow">Scope estimation</div>
+            <div class="gc-h">Your scope is ready.</div>
+            <div class="gc-b">14 Design Days · 42 Build Days</div>
+            <div class="gc-pill tabular-nums">$45,000–$55,000</div>
+          </div>
+        </div>
+        <div class="graphic-info">
+          <div class="graphic-info-text">
+            <div class="t">Frosted glass card</div>
+            <div class="s">Brand signature on splash, hero overlays and modal backdrops. Use sparingly — never on body content.</div>
+            <span class="css-snip">background: rgba(255,255,255,0.7); backdrop-filter: blur(5px);</span>
+          </div>
+          <button class="download-btn" data-download="glass-card.css">Download<svg viewBox="0 0 16 16"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Voice strip -->
+    <div class="voice reveal">
+      <span class="eyebrow">Voice &amp; tone</span>
+      <h3>Short. Declarative. Numbers are confident. <em style="font-style: italic; color: var(--teal);">No exclamation marks. Anywhere. Ever.</em></h3>
+      <div class="voice-cols">
+        <div class="voice-col">
+          <h5>Say this</h5>
+          <ul>
+            <li>Your scope is ready.</li>
+            <li>$45,000–$55,000</li>
+            <li>14 Design Days &middot; 42 Build Days</li>
+            <li>Create your account.</li>
+            <li>Pre-screened provider</li>
+          </ul>
+        </div>
+        <div class="voice-col dont">
+          <h5>Not this</h5>
+          <ul>
+            <li>🎉 Welcome to Scopify!</li>
+            <li>approximately $45k</li>
+            <li>Phase 1 / Phase 2 timeline</li>
+            <li>Let&rsquo;s get you started on your journey!</li>
+            <li>Top-rated pros in your area</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== FOOTER ============================== -->
+<footer>
+  <div class="footer-inner">
+    <div class="left">
+      <img src="assets/logos/logo.svg" alt="Scopify" />
+      <div class="copy">&copy; 2026 Scopify &middot; Brand Identity v1.0</div>
+    </div>
+    <div class="meta">Asset 01 &middot; Acquire stage</div>
+  </div>
+</footer>
+
+<!-- ============================== JS ============================== -->
+<script>
+/* ES5 only — no const, let, arrow, or template literals */
+
+/* ----- Color data ----- */
+var COLOR_GROUPS = {
+  primary: [
+    { name: "Forest",        token: "primary",       hex: "#094427", role: "Primary CTA, wordmark, headings, dark accents." },
+    { name: "Forest Dark",   token: "primary-dark",  hex: "#063018", role: "Primary hover & pressed state." },
+    { name: "Forest Light",  token: "primary-light", hex: "#0d5c38", role: "Light green accents, success-adjacent." },
+    { name: "Teal",          token: "teal",          hex: "#129788", role: "Secondary CTA, cost badges, focus, the live state." },
+    { name: "Teal Light",    token: "teal-light",    hex: "#effafc", role: "Subtle hover surface, chip background." },
+    { name: "Teal Card",     token: "teal-card",     hex: "#ebfafd", alpha: 0.8, role: "Project / panel card background." },
+    { name: "Teal Border",   token: "teal-border",   hex: "#dbefeb", role: "Card border, dividers." },
+    { name: "Teal Badge",    token: "teal-badge",    hex: "#bee3df", role: "Tag and badge fill." }
+  ],
+  neutral: [
+    { name: "Text",          token: "scopify-text",        hex: "#23292e", role: "Primary body text, headings." },
+    { name: "Secondary",     token: "scopify-secondary",   hex: "#3b4751", role: "Secondary text, subheads." },
+    { name: "Muted",         token: "scopify-muted",       hex: "#687f8f", role: "Tertiary text, helper, icons." },
+    { name: "Body",          token: "scopify-body",        hex: "#5e5e5e", role: "Long-form body." },
+    { name: "Caption",       token: "scopify-caption",     hex: "#898a8d", role: "Caption, footer." },
+    { name: "Placeholder",   token: "scopify-placeholder", hex: "#879ca9", role: "Input placeholder." },
+    { name: "Link",          token: "scopify-link",        hex: "#007eff", role: "Inline links — Terms, Privacy." },
+    { name: "Disabled",      token: "scopify-disabled",    hex: "#c1c6c3", role: "Disabled button background." }
+  ],
+  semantic: [
+    { name: "Success",       token: "success", hex: "#129788", role: "Success states. Reuses Teal." },
+    { name: "Warning",       token: "warning", hex: "#b88500", role: "Warnings, attention." },
+    { name: "Error",         token: "error",   hex: "#802926", role: "Errors, destructive actions." },
+    { name: "Info",          token: "info",    hex: "#007eff", role: "Informational messages." }
+  ]
+};
+
+function hexToRgb(hex) {
+  var h = hex.replace("#", "");
+  if (h.length === 3) { h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2]; }
+  return {
+    r: parseInt(h.substr(0,2), 16),
+    g: parseInt(h.substr(2,2), 16),
+    b: parseInt(h.substr(4,2), 16)
+  };
+}
+function rgbToCmyk(rgb) {
+  var r = rgb.r / 255, g = rgb.g / 255, b = rgb.b / 255;
+  var k = 1 - Math.max(r, g, b);
+  if (k >= 0.999) return { c: 0, m: 0, y: 0, k: 100 };
+  var c = (1 - r - k) / (1 - k);
+  var m = (1 - g - k) / (1 - k);
+  var y = (1 - b - k) / (1 - k);
+  return {
+    c: Math.round(c * 100),
+    m: Math.round(m * 100),
+    y: Math.round(y * 100),
+    k: Math.round(k * 100)
+  };
+}
+function luminance(rgb) {
+  var srgb = [rgb.r, rgb.g, rgb.b].map(function(v) {
+    v = v / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * srgb[0] + 0.7152 * srgb[1] + 0.0722 * srgb[2];
+}
+
+function renderSwatches() {
+  for (var key in COLOR_GROUPS) {
+    var host = document.querySelector('[data-swatches="' + key + '"]');
+    if (!host) continue;
+    var list = COLOR_GROUPS[key];
+    var html = "";
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      var rgb = hexToRgb(c.hex);
+      var cmyk = rgbToCmyk(rgb);
+      var isLight = luminance(rgb) > 0.6;
+      var chipBg = c.alpha != null
+        ? "background-color: rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + "," + c.alpha + ")"
+        : "background-color: " + c.hex;
+      var chipClasses = "swatch-chip";
+      if (c.alpha != null) chipClasses += " checker";
+      if (isLight) chipClasses += " light";
+      var hexLabel = c.alpha != null
+        ? "rgba(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ", " + c.alpha + ")"
+        : c.hex.toUpperCase();
+      html +=
+        '<div class="swatch">' +
+          '<div class="' + chipClasses + '" style="' + chipBg + '">' +
+            '<span class="hex-on-chip">' + hexLabel + '</span>' +
+          '</div>' +
+          '<div class="swatch-body">' +
+            '<div class="swatch-name">' + c.name + '<span class="swatch-token">--' + c.token + '</span></div>' +
+            '<div class="swatch-use">' + c.role + '</div>' +
+            '<div class="swatch-values">' +
+              '<span class="k">HEX</span><span class="v">' + c.hex.toUpperCase() + '</span>' +
+              '<span class="k">RGB</span><span class="v">' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + (c.alpha != null ? ', ' + c.alpha : '') + '</span>' +
+              '<span class="k">CMYK</span><span class="v">' + cmyk.c + ', ' + cmyk.m + ', ' + cmyk.y + ', ' + cmyk.k + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }
+    host.innerHTML = html;
+  }
+}
+
+/* ----- Logo data (embedded SVG markup) ----- */
+var LOGO_FILES = {
+  "logo.svg":
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" fill="none">\n'+
+    '  <rect width="64" height="64" rx="14" fill="#094427"></rect>\n'+
+    '  <path d="M17 50 V29 L32 15 L47 29 V33 H37 A3 3 0 0 0 37 39 H47 V50 H26 V44 H39 V39" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>\n'+
+    '  \n'+
+    '  \n'+
+    '  <text x="80" y="46" font-family="\'EB Garamond\', Georgia, serif" font-weight="600" font-size="44" fill="#094427" letter-spacing="-0.5">Scopify</text>\n'+
+    '</svg>',
+  "logo-white.svg":
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" fill="none">\n'+
+    '  <rect width="64" height="64" rx="14" fill="#FFFFFF"></rect>\n'+
+    '  <path d="M17 50 V29 L32 15 L47 29 V33 H37 A3 3 0 0 0 37 39 H47 V50 H26 V44 H39 V39" stroke="#094427" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>\n'+
+    '  \n'+
+    '  \n'+
+    '  <text x="80" y="46" font-family="\'EB Garamond\', Georgia, serif" font-weight="600" font-size="44" fill="#FFFFFF" letter-spacing="-0.5">Scopify</text>\n'+
+    '</svg>',
+  "wordmark.svg":
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 64" fill="none">\n'+
+    '  <text x="0" y="48" font-family="\'EB Garamond\', Georgia, serif" font-weight="600" font-size="52" fill="#094427" letter-spacing="-0.5">Scopify</text>\n'+
+    '</svg>',
+  "logo-mark.svg":
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">\n'+
+    '  <rect width="64" height="64" rx="14" fill="#094427"></rect>\n'+
+    '  <path d="M17 50 V29 L32 15 L47 29 V33 H37 A3 3 0 0 0 37 39 H47 V50 H26 V44 H39 V39" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>\n'+
+    '  \n'+
+    '  \n'+
+    '</svg>',
+  "logo-mark-light.svg":
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">\n'+
+    '  <rect width="64" height="64" rx="14" fill="#FFFFFF" stroke="#dbefeb" stroke-width="1"></rect>\n'+
+    '  <path d="M17 50 V29 L32 15 L47 29 V33 H37 A3 3 0 0 0 37 39 H47 V50 H26 V44 H39 V39" stroke="#094427" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>\n'+
+    '  \n'+
+    '  \n'+
+    '</svg>',
+  "logo-mark-mono.svg":
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">\n'+
+    '  <rect width="64" height="64" rx="14" fill="#094427"></rect>\n'+
+    '  <path d="M17 50 V29 L32 15 L47 29 V33 H37 A3 3 0 0 0 37 39 H47 V50 H26 V44 H39 V39" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>\n'+
+    '  \n'+
+    '  \n'+
+    '</svg>',
+  "favicon.svg":
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">\n'+
+    '  <rect width="32" height="32" rx="7" fill="#094427"></rect>\n'+
+    '  <path d="M8.5 25 V14.5 L16 7.5 L23.5 14.5 V16.5 H18.5 A1.5 1.5 0 0 0 18.5 19.5 H23.5 V25 H13 V22 H19.5 V19.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>\n'+
+    '  \n'+
+    '  \n'+
+    '</svg>',
+  "og-image.svg":
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">\n'+
+    '  <defs>\n'+
+    '    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">\n'+
+    '      <stop offset="0" stop-color="#f0faf8"></stop>\n'+
+    '      <stop offset="0.5" stop-color="#fef6f0"></stop>\n'+
+    '      <stop offset="1" stop-color="#f8f4ff"></stop>\n'+
+    '    </linearGradient>\n'+
+    '  </defs>\n'+
+    '  <rect width="1200" height="630" fill="url(#bg)"></rect>\n'+
+    '  <g transform="translate(120,140)">\n'+
+    '    <rect width="120" height="120" rx="26" fill="#094427"></rect>\n'+
+    '    <path transform="scale(1.875)" d="M17 50 V29 L32 15 L47 29 V33 H37 A3 3 0 0 0 37 39 H47 V50 H26 V44 H39 V39" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>\n'+
+    '    \n'+
+    '    \n'+
+    '  </g>\n'+
+    '  <text x="120" y="380" font-family="\'EB Garamond\', Georgia, serif" font-weight="600" font-size="120" fill="#094427" letter-spacing="-2">Scopify</text>\n'+
+    '  <text x="124" y="450" font-family="-apple-system, \'SF Pro Display\', system-ui, sans-serif" font-weight="500" font-size="32" fill="#3b4751">Know your scope. A real number before the first call.</text>\n'+
+    '  <g transform="translate(124,500)">\n'+
+    '    <rect width="190" height="56" rx="28" fill="#129788"></rect>\n'+
+    '    <text x="95" y="36" font-family="-apple-system, \'SF Pro Display\', system-ui, sans-serif" font-weight="600" font-size="20" fill="#FFFFFF" text-anchor="middle">scopify.app</text>\n'+
+    '  </g>\n'+
+    '</svg>'
+};
+
+var CSS_SNIPPETS = {
+  "page-gradient.css": "/* Scopify · Page gradient — body background */\nbackground: linear-gradient(135deg, #f0faf8 0%, #fef6f0 50%, #f8f4ff 100%);\n",
+  "auth-gradient.css": "/* Scopify · Auth right-panel gradient */\nbackground: linear-gradient(160deg, #fdf6f0 0%, #fce8e8 50%, #f5d5e0 100%);\n",
+  "glass-card.css":    "/* Scopify · Frosted glass card */\nbackground: rgba(255, 255, 255, 0.7);\nbackdrop-filter: blur(5px);\n-webkit-backdrop-filter: blur(5px);\nborder-radius: 15px;\nbox-shadow: 0 5px 11px rgba(0, 0, 0, 0.15);\n"
+};
+
+/* ----- Logo grid ----- */
+var LOGO_CARDS = [
+  { file: "logo.svg",            title: "Primary lockup",        sub: "Mark + wordmark · forest on light",   stage: "light" },
+  { file: "logo-white.svg",      title: "Lockup · on dark",      sub: "White wordmark · white mark · for forest panels",    stage: "dark" },
+  { file: "wordmark.svg",        title: "Wordmark only",         sub: "EB Garamond 600 · tight horizontal use",           stage: "light" },
+  { file: "logo-mark.svg",       title: "Icon mark · primary",   sub: "Forest square · one-line house + S", stage: "gradient", markOnly: true },
+  { file: "logo-mark-light.svg", title: "Icon mark · light",     sub: "Outlined · for dark photography",        stage: "dark", markOnly: true },
+  { file: "logo-mark-mono.svg",  title: "Icon mark · one-color",  sub: "Same mark, single ink · stamps, embossing, print",       stage: "light", markOnly: true },
+  { file: "favicon.svg",         title: "Favicon",               sub: "16–32px optimized",                       stage: "light", favicon: true },
+  { file: "og-image.svg",        title: "OG / social card",      sub: "1200 × 630 · share preview",              stage: "gradient", og: true }
+];
+
+function buildLogoCard(item) {
+  var stageClass = "logo-stage " + item.stage;
+  if (item.markOnly) stageClass += " mark";
+  if (item.favicon) stageClass += " favicon-stage";
+  var inner = LOGO_FILES[item.file];
+  return ''+
+    '<div class="logo-card">' +
+      '<div class="' + stageClass + '">' + inner + '</div>' +
+      '<div class="logo-info">' +
+        '<div class="logo-info-text">' +
+          '<div class="t">' + item.title + '</div>' +
+          '<div class="s">' + item.file + '</div>' +
+        '</div>' +
+        '<button class="download-btn" data-download="' + item.file + '" type="button">Download<svg viewBox="0 0 16 16"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg></button>' +
+      '</div>' +
+    '</div>';
+}
+
+function renderLogos() {
+  var host = document.getElementById("logoGrid");
+  if (!host) return;
+  var html = "";
+  for (var i = 0; i < LOGO_CARDS.length; i++) {
+    html += buildLogoCard(LOGO_CARDS[i]);
+  }
+  host.innerHTML = html;
+}
+
+/* ----- Downloads ----- */
+function downloadFile(name) {
+  var content, mime;
+  if (LOGO_FILES[name]) {
+    content = LOGO_FILES[name];
+    mime = "image/svg+xml";
+  } else if (CSS_SNIPPETS[name]) {
+    content = CSS_SNIPPETS[name];
+    mime = "text/css";
+  } else {
+    return;
+  }
+  var blob = new Blob([content], { type: mime });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+}
+
+function bindDownloads() {
+  document.addEventListener("click", function(e) {
+    var t = e.target;
+    while (t && t !== document.body) {
+      if (t.getAttribute && t.getAttribute("data-download")) {
+        downloadFile(t.getAttribute("data-download"));
+        return;
+      }
+      t = t.parentNode;
+    }
+  });
+}
+
+/* ----- Reveals ----- */
+function bindReveals() {
+  var els = document.querySelectorAll(".reveal");
+  if (!("IntersectionObserver" in window)) {
+    for (var i = 0; i < els.length; i++) { els[i].classList.add("in"); }
+    return;
+  }
+  var io = new IntersectionObserver(function(entries) {
+    for (var j = 0; j < entries.length; j++) {
+      if (entries[j].isIntersecting) {
+        entries[j].target.classList.add("in");
+        io.unobserve(entries[j].target);
+      }
+    }
+  }, { threshold: 0.07 });
+  for (var k = 0; k < els.length; k++) { io.observe(els[k]); }
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  renderSwatches();
+  renderLogos();
+  bindDownloads();
+  bindReveals();
+});
+</script>
+
+</body>
+</html>

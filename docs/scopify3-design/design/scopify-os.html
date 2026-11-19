@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scopify OS</title>
+<link rel="icon" type="image/svg+xml" href="assets/logos/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="scopify-app.css">
+<style>
+body{background:#f4f8f6}
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+.side{background:#fff;border-right:1px solid var(--border);padding:18px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.side .brand{display:flex;align-items:center;gap:8px;padding:4px 8px 18px}
+.side .brand svg{height:24px}
+.side .os{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);background:var(--teal-light);padding:3px 7px;border-radius:6px}
+.nav{appearance:none;border:0;background:transparent;display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:500;color:var(--sec);text-align:left;width:100%}
+.nav svg{width:17px;height:17px;color:var(--muted)}
+.nav:hover{background:var(--teal-light);color:var(--forest)}
+.nav.on{background:var(--forest);color:#fff}.nav.on svg{color:#5fd1c4}
+.nav .ct{margin-left:auto;font-size:11px;font-weight:700;background:var(--teal);color:#fff;border-radius:999px;padding:1px 7px;font-variant-numeric:tabular-nums}
+.side .foot{margin-top:auto;padding:12px;border-top:1px solid var(--border);display:flex;gap:10px;align-items:center;font-size:12.5px}
+.main{padding:28px 32px 80px;min-width:0}
+.top{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.top .h1{font-size:30px;margin:0}
+.top .r{margin-left:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid var(--border);border-radius:var(--r-card);padding:18px;box-shadow:var(--sh)}
+.kpi .k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:6px 0 2px;color:var(--forest)}
+.kpi .s{font-size:12.5px;color:var(--muted)}
+.kpi.dark{background:var(--forest);border-color:var(--forest)}.kpi.dark .k,.kpi.dark .s{color:rgba(255,255,255,.7)}.kpi.dark .v{color:#fff}
+.lead{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:var(--r-card);padding:16px 18px;margin-bottom:10px;box-shadow:var(--sh);cursor:pointer;transition:border-color .18s,transform .18s}
+.lead:hover{border-color:var(--teal);transform:translateY(-1px)}
+.lead .b{flex:1;min-width:0}.lead .n{font-weight:700;font-size:15px}.lead .m{font-size:12.5px;color:var(--muted);margin-top:2px}
+.lead .cost{font-weight:700;color:var(--forest);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.lead .cost span{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px}
+.col{background:rgba(255,255,255,.6);border:1px solid var(--border);border-radius:var(--r-card);padding:12px;min-height:220px}
+.col-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--forest);margin-bottom:10px}
+.col-h .n{margin-left:auto;font-size:11px;color:var(--muted)}
+.col-h .court{font-size:10.5px;font-weight:600;color:var(--muted)}
+.bcard{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;box-shadow:var(--sh)}
+.bcard:hover{border-color:var(--teal)}
+.bcard .n{font-weight:700;font-size:13.5px}.bcard .m{font-size:12px;color:var(--muted);margin:2px 0 8px}
+.bcard .row{gap:6px}
+.empty{border:1.5px dashed var(--border);border-radius:12px;padding:16px;text-align:center;font-size:12.5px;color:var(--muted)}
+.ptabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:20px;overflow-x:auto}
+.ptab{appearance:none;background:transparent;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:11px 14px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.ptab.on{color:var(--forest);border-color:var(--teal)}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.actions{position:sticky;top:20px}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.photo{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff}
+.photo .ph{aspect-ratio:4/3;background:linear-gradient(135deg,#e4f1ec,#f3ede7);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+.photo input{border:0;border-top:1px solid var(--border);width:100%;padding:9px 11px;font-size:13px;outline:0}
+.cmt-row{border:1px solid var(--border);border-radius:10px;padding:11px 12px;margin-bottom:8px}
+.cmt-row .q{font-size:13px;color:var(--sec);margin-bottom:8px}
+.detail .num-card .v{font-size:clamp(26px,3.2vw,40px);white-space:nowrap}
+@media(max-width:1180px){.detail{grid-template-columns:1fr}.actions{position:static}}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px;border-right:0;border-bottom:1px solid var(--border)}.side .brand,.side .foot{display:none}.nav{width:auto;white-space:nowrap}.main{padding:20px 16px 60px}.detail{grid-template-columns:1fr}}
+
+.main>*{max-width:1240px;margin-left:auto;margin-right:auto}
+.board{scroll-snap-type:x mandatory}.col{scroll-snap-align:start}
+@media(max-width:640px){
+.lead{flex-wrap:wrap}.lead .b{flex:1 1 calc(100% - 60px)}
+.lead .cost{flex:1 0 100%;text-align:left;padding-left:58px;display:flex;gap:8px;align-items:baseline}
+.lead .cost span{display:inline}
+.board{grid-auto-columns:85%}
+.nav{min-height:44px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side"></aside>
+<main class="main" id="view"></main>
+</div>
+<script src="scopify-app.js"></script>
+<script>
+/* ES5 only. Scopify OS — architect side. Stages mirror Scopify3 stage-config.js. */
+(function(){
+  "use strict";
+  var ic = SC.icon, esc = SC.esc, usd = SC.usd;
+
+  var STAGES = [
+    { id: "scheduling-discovery",   label: "Scheduling Discovery",   court: "homeowner", hours: 36, expiry: "Auto-archives if not booked" },
+    { id: "scheduled-discovery",    label: "Scheduled Discovery",    court: null,        hours: null, expiry: "Awaiting the video consultation" },
+    { id: "preparing-draft",        label: "Preparing Draft",        court: "architect", hours: 48, expiry: "Draft auto-sends (non-binding). Extendable once." },
+    { id: "draft-under-review",     label: "Draft Under Review",     court: "homeowner", hours: 72, expiry: "Auto-issues; comments don\u2019t pause the clock" },
+    { id: "issuing-final-contract", label: "Issuing Final Contract", court: "architect", hours: 24, expiry: "Every comment must be dispositioned" },
+    { id: "awaiting-signature",     label: "Awaiting Signature",     court: "homeowner", hours: 36, expiry: "Auto-archives; the price expires" },
+    { id: "client-converted",       label: "Client Converted",       court: null,        hours: null, expiry: "Terminal" }
+  ];
+  function stg(id){ for (var i = 0; i < STAGES.length; i++) if (STAGES[i].id === id) return STAGES[i]; return null; }
+  var GOALS = ["Old-house charm and character","Meets my town\u2019s historic preservation rules","Open-concept living areas","Ample natural light","Built-ins and custom millwork","Help with finishes and interiors","Energy efficiency","Design that works with mobility challenges","Room for a growing family","Dedicated office or study space","Strong indoor\u2013outdoor connection","Room to gather and entertain","A kitchen that fits cooks and company","Space for parents or adult kids to live with us","Fits its setting and neighborhood"];
+
+  var SEED = {
+    nav: "overview", practiceTab: "firm",
+    card: false, extended: {},
+    practice: { firm: "Hollow Architecture", contact: "Dana Hollow, RA", license: "CT ARC.0012844", prefixes: "068, 069, 064", minBudget: 150000, aspirations: [3, 8, 12, 10], refinishOptOut: true, feeRate: 8, standing: ["Tue","Thu"], overflow: "Fri", hours: "9:00 am – 4:00 pm", captions: ["Westport kitchen + family room","Greenwich primary suite","Fairfield screened porch","Darien mudroom addition"] },
+    leads: [
+      { id: "L1", name: "Maria Marchetti", city: "Westport, CT", zip: "06880", lo: 412500, hi: 470250, rank: 1, scope: "Kitchen, full bath, primary bedroom + family room addition", shared: [8, 12, 3], stage: "requested", left: 22, paused: false },
+      { id: "L2", name: "Devin & Priya Kuo", city: "Fairfield, CT", zip: "06824", lo: 238000, hi: 271300, rank: 2, scope: "Kitchen + mudroom + windows", shared: [12, 10], stage: "requested", left: 7, paused: false },
+      { id: "L3", name: "Rachel Albright", city: "Darien, CT", zip: "06820", lo: 615000, hi: 701100, rank: 1, scope: "Second-story addition, 3 bedrooms, 2 baths", shared: [8, 13], stage: "scheduling-discovery", left: 30, paused: true },
+      { id: "L4", name: "Tom Whitaker", city: "Westport, CT", zip: "06880", lo: 186000, hi: 212000, rank: 1, scope: "Primary suite + walk-in closet", shared: [4, 3], stage: "scheduled-discovery", when: "Tue Oct 20 · 10:00 am" },
+      { id: "L5", name: "Lena Ortiz", city: "Weston, CT", zip: "06883", lo: 344000, hi: 392200, rank: 2, scope: "Open kitchen + family room, built-ins", shared: [2, 4, 11], stage: "preparing-draft", left: -3, paused: false },
+      { id: "L6", name: "Sam & Jo Bennett", city: "Norwalk, CT", zip: "06851", lo: 152000, hi: 173300, rank: 1, scope: "Kitchen + half bath", shared: [12], stage: "draft-under-review", left: 41, paused: false },
+      { id: "L7", name: "Gwen Hartley", city: "Westport, CT", zip: "06880", lo: 528000, hi: 601900, rank: 1, scope: "Whole-first-floor renovation", shared: [2, 11, 3], stage: "issuing-final-contract", left: 9, paused: false, comments: [{ q: "Can design begin in January instead?", d: null }, { q: "Please include one more revision round in phase 2.", d: null }] },
+      { id: "L8", name: "Aaron Feld", city: "Wilton, CT", zip: "06897", lo: 291000, hi: 331700, rank: 1, scope: "Mudroom + laundry + garage", shared: [9], stage: "awaiting-signature", left: 18, paused: false },
+      { id: "L9", name: "Nina Park", city: "Westport, CT", zip: "06880", lo: 402000, hi: 458300, rank: 1, scope: "Kitchen + family room + deck", shared: [11, 12], stage: "client-converted", phone: "(203) 555-0191", email: "nina.park@example.com" }
+    ],
+    archive: [
+      { name: "Kevin Doyle", zip: "06880", reason: "Homeowner chose \u201cNot right now\u201d \u2014 timing", date: "Oct 2" },
+      { name: "Eli Brandt", zip: "06824", reason: "Scheduling window expired (36h)", date: "Sep 26" },
+      { name: "Ruth Amari", zip: "06820", reason: "Declined by you", date: "Sep 19" }
+    ]
+  };
+  var KEY = "scopify-os-v1";
+  var S = SC.load(KEY, null) || JSON.parse(JSON.stringify(SEED));
+  function persist(){ SC.save(KEY, S); }
+  function byId(id){ for (var i = 0; i < S.leads.length; i++) if (S.leads[i].id === id) return S.leads[i]; return null; }
+  function inStage(id){ return S.leads.filter(function(l){ return l.stage === id; }); }
+  function courtTag(c){ return c === "homeowner" ? '<span class="tag ho">Homeowner&rsquo;s move</span>' : c === "architect" ? '<span class="tag ar">Your move</span>' : '<span class="tag none">No clock</span>'; }
+
+  function side(){
+    var reqN = inStage("requested").length, consN = S.leads.filter(function(l){ return l.stage !== "requested" && l.stage !== "client-converted"; }).length;
+    var N = [["overview","grid","Overview"],["inbox","inbox","QPO inbox",reqN],["consult","cal","Consultations",consN],["clients","users","Clients"],["practice","briefcase","My Practice"],["archive","archive","Archive"]];
+    document.getElementById("side").innerHTML = '<div class="brand">' + SC.logo(false) + '<span class="os">OS</span></div>' +
+      N.map(function(n){ return '<button class="nav' + (S.nav === n[0] ? " on" : "") + '" data-nav="' + n[0] + '">' + ic(n[1]) + n[2] + (n[3] ? '<span class="ct">' + n[3] + '</span>' : '') + '</button>'; }).join("") +
+      '<div class="foot"><span class="av" style="width:34px;height:34px;font-size:14px">DH</span><div><div style="font-weight:700">' + esc(S.practice.contact) + '</div><div class="small">' + esc(S.practice.firm) + '</div></div></div>';
+  }
+
+  function vOverview(){
+    var conv = inStage("client-converted").length, held = S.leads.filter(function(l){ return stg(l.stage) && STAGES.indexOf(stg(l.stage)) >= 2; }).length;
+    var over = S.leads.filter(function(l){ return l.left != null && l.left < 0; });
+    return '<div class="top"><div><span class="eb">This cycle · Oct 1 – Oct 30</span><h1 class="h1">Your <span class="em">front door.</span></h1></div></div>' +
+      '<div class="kpis">' +
+      '<div class="kpi"><div class="k">Budgets that knocked</div><div class="v">23</div><div class="s">Outlines in your ZIPs above your minimum</div></div>' +
+      '<div class="kpi"><div class="k">Asked to meet you</div><div class="v">' + (S.leads.length + S.archive.length) + '</div><div class="s">Sent you their outline</div></div>' +
+      '<div class="kpi"><div class="k">Saw you</div><div class="v">' + held + '</div><div class="s">Consultations held</div></div>' +
+      '<div class="kpi dark"><div class="k">Conversions</div><div class="v">' + conv + '</div><div class="s">Signed contracts</div></div>' +
+      '<div class="kpi"><div class="k">Who didn&rsquo;t bother you</div><div class="v">61</div><div class="s">Below your minimum or outside your area</div></div>' +
+      '<div class="kpi"><div class="k">Spend this cycle</div><div class="v">' + usd(99 + 399 * held) + '</div><div class="s">$99 cycle + $399 × ' + held + ' consultations</div></div></div>' +
+      (over.length ? '<div class="note warn"><span class="ni">' + ic("alert") + '</span><div><b>' + over.length + ' overdue.</b> ' + over.map(function(l){ return esc(l.name) + ' &mdash; ' + stg(l.stage).label; }).join(", ") + '. <a href="#" data-open="' + over[0].id + '">Open it</a></div></div>' : '') +
+      '<div class="card"><div class="card-h"><span class="ic">' + ic("inbox") + '</span><span class="t">Waiting on you</span></div>' +
+      S.leads.filter(function(l){ return l.stage === "requested" || (stg(l.stage) && stg(l.stage).court === "architect"); }).map(leadRow).join("") + '</div>';
+  }
+  function leadRow(l){
+    var s = stg(l.stage);
+    return '<div class="lead" data-open="' + l.id + '"><span class="av">' + esc(l.name.charAt(0)) + '</span><div class="b"><div class="n">' + esc(l.name) + ' <span class="tag none" style="margin-left:4px">Rank #' + l.rank + '</span></div><div class="m">' + esc(l.city) + ' · ' + esc(l.scope) + '</div>' +
+      '<div class="row" style="margin-top:8px;gap:6px">' + (l.stage === "requested" ? '<span class="tag ar">Consultation requested</span>' : '<span class="tag none">' + s.label + '</span>' + courtTag(s.court)) + (l.left != null ? SC.clockLabel(l.left, l.paused) : '') + '</div></div>' +
+      '<div class="cost">' + usd(l.lo) + '<span>to ' + usd(l.hi) + '</span></div></div>';
+  }
+  function vInbox(){
+    var L = inStage("requested");
+    return '<div class="top"><div><span class="eb">QPO inbox</span><h1 class="h1">Asked to <span class="em">meet you.</span></h1></div></div>' +
+      '<p class="lede">Each request has 36 business hours to accept or decline. Do nothing and it auto-declines. Weekends pause the clock.</p>' +
+      (S.card ? '' : '<div class="note warn"><span class="ni">' + ic("card") + '</span><div><b>Add a card before your first accept.</b> You&rsquo;re billed $99 per 30-day cycle and $399 per consultation once your free period ends. <a href="#" data-practice="account">Add card</a></div></div>') +
+      (L.length ? L.map(leadRow).join("") : '<div class="empty">No new requests. Homeowners in your ZIPs above your minimum will appear here.</div>');
+  }
+  function vConsult(){
+    var cols = STAGES.slice(0, 6);
+    return '<div class="top"><div><span class="eb">Consultations</span><h1 class="h1">Every lead, <span class="em">whose move.</span></h1></div></div>' +
+      '<div class="board">' + cols.map(function(s){
+        var L = inStage(s.id);
+        return '<div class="col"><div class="col-h">' + s.label + '<span class="n">' + L.length + '</span></div><div class="court" style="margin:-4px 0 10px">' + courtTag(s.court) + (s.hours ? ' <span class="small">' + s.hours + 'h</span>' : '') + '</div>' +
+          (L.length ? L.map(function(l){ return '<div class="bcard" data-open="' + l.id + '"><div class="n">' + esc(l.name) + '</div><div class="m">' + esc(l.zip) + ' · ' + usd(l.hi) + ' · rank #' + l.rank + '</div><div class="row">' + (l.left != null ? SC.clockLabel(l.left, l.paused) : l.when ? '<span class="tag ok">' + ic("video") + esc(l.when) + '</span>' : '') + '</div></div>'; }).join("") : '<div class="empty">None</div>') + '</div>';
+      }).join("") + '</div><p class="small">Business hours run Mon&ndash;Fri in the homeowner&rsquo;s time zone. Expiries landing between 11 pm and 9 am roll to 9 am.</p>';
+  }
+  function vClients(){
+    var L = inStage("client-converted");
+    return '<div class="top"><div><span class="eb">Clients</span><h1 class="h1">Signed and <span class="em">working.</span></h1></div></div>' +
+      (L.length ? L.map(function(l){ return '<div class="lead" data-open="' + l.id + '"><span class="av">' + esc(l.name.charAt(0)) + '</span><div class="b"><div class="n">' + esc(l.name) + '</div><div class="m">' + esc(l.email || "") + ' · ' + esc(l.phone || "") + '</div><div class="m">' + esc(l.scope) + '</div></div><div class="cost">' + usd(l.hi) + '<span>outline high end</span></div></div>'; }).join("") : '<div class="empty">No clients yet.</div>');
+  }
+  function vArchive(){
+    return '<div class="top"><div><span class="eb">Archive</span><h1 class="h1">Closed <span class="em">leads.</span></h1></div></div>' +
+      '<p class="lede">Read-only. Scopify archives leads when a clock expires or someone steps back. Only Scopify can restore one.</p>' +
+      '<div class="card">' + S.archive.map(function(a){ return '<div class="li"><span class="l">' + esc(a.name) + '<span class="s">' + esc(a.reason) + '</span></span><span class="f">ZIP ' + esc(a.zip) + ' · ' + esc(a.date) + '</span></div>'; }).join("") + '</div>';
+  }
+
+  function vPractice(){
+    var P = S.practice, T = [["firm","Firm"],["avail","Availability"],["portfolio","Portfolio"],["contract","Contract"],["account","My Account"]], t = S.practiceTab, body = "";
+    if (t === "firm") {
+      body = '<div class="card"><div class="grid2" style="gap:12px"><div class="field"><label>Firm name</label><input class="input" data-p="firm" value="' + esc(P.firm) + '"></div><div class="field"><label>Lead architect</label><input class="input" data-p="contact" value="' + esc(P.contact) + '"></div>' +
+        '<div class="field"><label>License</label><input class="input" data-p="license" value="' + esc(P.license) + '"></div><div class="field"><label>Minimum construction budget</label><input class="input tabular" data-p="minBudget" value="' + P.minBudget + '"></div></div>' +
+        '<div class="field"><label>Service ZIP prefixes <span class="opt">first 3 digits, comma-separated</span></label><input class="input tabular" data-p="prefixes" value="' + esc(P.prefixes) + '"></div></div>' +
+        '<div class="card"><div class="card-h"><span class="ic">' + ic("target") + '</span><span class="t">Aspirations</span><span class="r small tabular">' + P.aspirations.length + ' of 3&ndash;6</span></div><p class="small" style="margin:-4px 0 12px">The goals you most want to design for. Homeowners who pick them see you ranked higher.</p>' +
+        '<div class="chips">' + GOALS.map(function(g, i){ var on = P.aspirations.indexOf(i) >= 0; return '<button class="chip' + (on ? " on" : "") + '" data-asp="' + i + '"' + (!on && P.aspirations.length >= 6 ? " disabled" : "") + '>' + esc(g) + '</button>'; }).join("") + '</div></div>' +
+        '<div class="card"><label class="row" style="cursor:pointer"><input type="checkbox" data-p="refinishOptOut"' + (P.refinishOptOut ? " checked" : "") + '> <span><b>Skip refinish-only projects</b><br><span class="small">Surface-only outlines go to interior designers instead.</span></span></label></div>';
+    } else if (t === "avail") {
+      body = '<div class="card"><div class="field"><label>Standing consultation days</label><div class="chips">' + ["Mon","Tue","Wed","Thu","Fri"].map(function(d){ return '<button class="chip' + (P.standing.indexOf(d) >= 0 ? " on" : "") + '" data-day="' + d + '">' + d + '</button>'; }).join("") + '</div></div>' +
+        '<div class="grid2" style="gap:12px"><div class="field"><label>Overflow day</label><select class="select" data-p="overflow">' + ["None","Mon","Tue","Wed","Thu","Fri"].map(function(d){ return '<option' + (P.overflow === d ? " selected" : "") + '>' + d + '</option>'; }).join("") + '</select></div>' +
+        '<div class="field"><label>Hours</label><input class="input" data-p="hours" value="' + esc(P.hours) + '"></div></div>' +
+        '<p class="small" style="margin:0">Consultations are 45-minute video calls. Homeowners can reschedule once, at least 24 hours ahead.</p></div>';
+    } else if (t === "portfolio") {
+      body = '<div class="note"><span class="ni">' + ic("info") + '</span><div>Scopify places your portfolio photos so every architect looks their best. You can edit captions. To change a photo, contact your Scopify rep.</div></div>' +
+        '<div class="photo-grid">' + P.captions.map(function(c, i){ return '<div class="photo"><div class="ph">Photo ' + (i + 1) + ' · placed by Scopify</div><input data-cap="' + i + '" value="' + esc(c) + '"></div>'; }).join("") + '</div>';
+    } else if (t === "contract") {
+      body = '<div class="card"><div class="field"><label>Design fee <span class="opt">% of construction cost, used on drafts</span></label><input class="input tabular" data-p="feeRate" value="' + P.feeRate + '" style="max-width:140px"></div>' +
+        '<div class="field"><label>Contract template</label><div class="li"><span class="l">Hollow Architecture — Design Services v3<span class="s">Uploaded Sep 12 · used for every draft</span></span><button class="btn btn-g btn-sm" data-act="tpl">Replace</button></div></div></div>';
+    } else {
+      body = '<div class="grid2"><div class="card"><div class="card-h"><span class="ic">' + ic("briefcase") + '</span><span class="t">Plan</span></div><div style="font-size:22px;font-weight:700;color:var(--forest)">Practice</div><div class="small">$99 per 30-day cycle · $399 per consultation after your free period</div></div>' +
+        '<div class="card"><div class="card-h"><span class="ic">' + ic("card") + '</span><span class="t">Card on file</span></div>' + (S.card ? '<div style="font-weight:700" class="tabular">Visa •••• 4242</div><div class="small">Expires 08/29</div>' : '<p class="small" style="margin:0 0 12px">Required before your first accept.</p><button class="btn btn-p btn-sm" data-act="addcard">' + ic("plus") + 'Add card</button>') + '</div></div>' +
+        '<div class="card"><div class="card-h"><span class="ic">' + ic("file") + '</span><span class="t">Statements</span></div>' + [["Oct 1 – Oct 30","In progress"],["Sep 1 – Sep 30","$1,296"],["Aug 2 – Aug 31","$894"]].map(function(r){ return '<div class="li"><span class="l">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>'; }).join("") + '</div>';
+    }
+    return '<div class="top"><div><span class="eb">My Practice</span><h1 class="h1">How homeowners <span class="em">find you.</span></h1></div><div class="r"><button class="btn btn-p" data-act="savep">Save</button></div></div>' +
+      '<div class="ptabs">' + T.map(function(x){ return '<button class="ptab' + (t === x[0] ? " on" : "") + '" data-ptab="' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div>' + body;
+  }
+
+  function vLead(l){
+    var s = l.stage === "requested" ? { label: "Consultation Requested", court: "architect", hours: 36, expiry: "Auto-declines" } : stg(l.stage);
+    var act = "";
+    if (l.stage === "requested") act = '<button class="btn btn-p" data-act="accept" style="width:100%">' + ic("check") + 'Accept</button><button class="btn btn-g" data-act="decline" style="width:100%;margin-top:8px">Decline</button>';
+    else if (l.stage === "scheduling-discovery") act = '<p class="small">' + esc(l.name) + ' is choosing a time from your availability.</p><button class="btn btn-g" data-act="nudge" style="width:100%">Send a reminder</button>';
+    else if (l.stage === "scheduled-discovery") act = '<div class="small" style="margin-bottom:10px">' + ic("video") + ' ' + esc(l.when || "") + '</div><a class="btn btn-p" href="myscopify.html#room" style="width:100%">' + ic("video") + 'Open consultation room</a><button class="btn btn-g" data-act="held" style="width:100%;margin-top:8px">Mark consultation held</button>';
+    else if (l.stage === "preparing-draft") act = '<p class="small">Fee at ' + S.practice.feeRate + '% of the low end: <b>' + usd(l.lo * S.practice.feeRate / 100) + '</b>. The draft is non-binding.</p><button class="btn btn-p" data-act="senddraft" style="width:100%">' + ic("file") + 'Send draft</button>' + (S.extended[l.id] ? '<p class="small" style="margin-top:8px">Extended once already.</p>' : '<button class="btn btn-g" data-act="extend" style="width:100%;margin-top:8px">Extend 48 hours</button>');
+    else if (l.stage === "draft-under-review") act = '<p class="small">' + esc(l.name) + ' is reading the draft and can leave comments. You&rsquo;ll answer each one before issuing the final.</p>';
+    else if (l.stage === "issuing-final-contract") {
+      var cs = l.comments || [], pending = cs.filter(function(c){ return !c.d; }).length;
+      act = '<div class="small" style="font-weight:700;margin-bottom:8px">Comments to answer · ' + pending + ' left</div>' + cs.map(function(c, i){ return '<div class="cmt-row"><div class="q">&ldquo;' + esc(c.q) + '&rdquo;</div>' + (c.d ? '<span class="tag ' + (c.d === "Accepted" ? "ok" : "none") + '">' + c.d + '</span>' : '<div class="row"><button class="btn btn-sm btn-t" data-disp="' + i + '|Accepted">Accept</button><button class="btn btn-sm btn-g" data-disp="' + i + '|Declined">Decline</button></div>') + '</div>'; }).join("") +
+        '<button class="btn btn-p" data-act="issue" style="width:100%;margin-top:6px"' + (pending ? " disabled" : "") + '>' + ic("pen") + 'Issue final contract</button>';
+    }
+    else if (l.stage === "awaiting-signature") act = '<p class="small">Final contract issued. ' + esc(l.name) + ' has 36 business hours to sign. Contact details are released after signature.</p>';
+    else act = '<div style="font-weight:700">' + esc(l.email || "") + '</div><div class="small">' + esc(l.phone || "") + '</div>';
+    return '<button class="linkbtn" data-nav="' + (l.stage === "requested" ? "inbox" : l.stage === "client-converted" ? "clients" : "consult") + '" style="padding-left:0">' + ic("back") + ' Back</button>' +
+      '<div class="top" style="margin-top:10px"><div><span class="eb">Rank #' + l.rank + ' · ' + esc(l.city) + '</span><h1 class="h1">' + esc(l.name) + '</h1></div></div>' +
+      '<div class="detail"><div>' +
+      '<div class="num-card"><div class="k">Construction cost · their outline</div><div class="v">' + usd(l.lo) + '<span class="sep">&ndash;</span>' + usd(l.hi) + '</div><div class="s">' + esc(l.scope) + '</div></div>' +
+      '<div class="card"><div class="card-h"><span class="ic">' + ic("target") + '</span><span class="t">Goals you share</span></div><div class="chips">' + (l.shared || []).map(function(i){ return '<span class="pill">' + esc(GOALS[i]) + '</span>'; }).join("") + '</div></div>' +
+      '<div class="card"><div class="card-h"><span class="ic">' + ic("file") + '</span><span class="t">Their outline</span><span class="r"><a class="btn btn-g btn-sm" href="qpo.html" target="_blank">Open full outline</a></span></div>' +
+      '<div class="grp-h">' + ic("hammer") + 'Renovations</div><div class="li"><span class="l">Kitchen</span><span class="f">1st</span><span class="v">' + usd(l.lo * .4) + '</span></div><div class="li"><span class="l">Bathroom · full</span><span class="f">2nd</span><span class="v">' + usd(l.lo * .12) + '</span></div>' +
+      '<div class="grp-h">' + ic("plus") + 'Additions</div><div class="li"><span class="l">Family Room</span><span class="f">1st</span><span class="v">' + usd(l.lo * .31) + '</span></div>' +
+      '<div class="grp-h">' + ic("wrench") + 'Whole house</div><div class="li"><span class="l">Window replacement</span><span class="f">Multiple</span><span class="v">' + usd(l.lo * .02) + '</span></div></div></div>' +
+      '<div class="actions"><div class="card"><div class="small" style="font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">' + esc(s.label) + '</div><div class="row" style="gap:6px;margin-bottom:12px">' + courtTag(s.court) + (l.left != null ? SC.clockLabel(l.left, l.paused) : '') + '</div>' +
+      '<p class="small" style="margin:0 0 14px">' + esc(s.expiry || "") + '</p>' + act + '</div></div></div>';
+  }
+
+  function render(){
+    side();
+    var h = (location.hash || "").replace("#", ""), v = document.getElementById("view");
+    if (h.indexOf("lead/") === 0) { var l = byId(h.slice(5)); if (l) { v.innerHTML = vLead(l); return; } }
+    v.innerHTML = S.nav === "inbox" ? vInbox() : S.nav === "consult" ? vConsult() : S.nav === "clients" ? vClients() : S.nav === "practice" ? vPractice() : S.nav === "archive" ? vArchive() : vOverview();
+  }
+  function goNav(n){ S.nav = n; persist(); if (location.hash) location.hash = ""; else render(); window.scrollTo(0, 0); }
+  window.addEventListener("hashchange", function(){ render(); window.scrollTo(0, 0); });
+  function advance(l, next, left){ l.stage = next; l.left = left; l.paused = false; persist(); render(); }
+
+  document.addEventListener("input", function(e){
+    var p = e.target.getAttribute && e.target.getAttribute("data-p"), c = e.target.getAttribute && e.target.getAttribute("data-cap");
+    if (p) { S.practice[p] = e.target.type === "checkbox" ? e.target.checked : e.target.value; persist(); }
+    if (c != null) { S.practice.captions[+c] = e.target.value; persist(); }
+  });
+  document.addEventListener("change", function(e){ var p = e.target.getAttribute && e.target.getAttribute("data-p"); if (p) { S.practice[p] = e.target.type === "checkbox" ? e.target.checked : e.target.value; persist(); } });
+  document.addEventListener("click", function(e){
+    var t = e.target.closest ? e.target.closest("[data-nav],[data-open],[data-act],[data-ptab],[data-practice],[data-asp],[data-day],[data-disp]") : null;
+    if (!t || t.disabled) return;
+    e.preventDefault();
+    var n = t.getAttribute("data-nav"), o = t.getAttribute("data-open"), a = t.getAttribute("data-act"), pt = t.getAttribute("data-ptab"), pr = t.getAttribute("data-practice"), asp = t.getAttribute("data-asp"), dy = t.getAttribute("data-day"), dp = t.getAttribute("data-disp");
+    if (n) { goNav(n); return; }
+    if (o) { location.hash = "lead/" + o; return; }
+    if (pt) { S.practiceTab = pt; persist(); render(); return; }
+    if (pr) { S.nav = "practice"; S.practiceTab = pr; persist(); location.hash = ""; render(); return; }
+    if (asp != null) { var P = S.practice, i = P.aspirations.indexOf(+asp); if (i >= 0) { if (P.aspirations.length <= 3) { SC.toast("Keep at least 3 aspirations"); return; } P.aspirations.splice(i, 1); } else P.aspirations.push(+asp); persist(); render(); return; }
+    if (dy) { var sd = S.practice.standing, j = sd.indexOf(dy); if (j >= 0) sd.splice(j, 1); else sd.push(dy); persist(); render(); return; }
+    var l = byId((location.hash || "").replace("#lead/", ""));
+    if (dp && l) { var bits = dp.split("|"); l.comments[+bits[0]].d = bits[1]; persist(); render(); return; }
+    if (a === "savep") SC.toast("Practice saved");
+    if (a === "tpl") SC.toast("Upload a new template (PDF or DOCX)");
+    if (a === "addcard") { S.card = true; persist(); SC.toast("Card added"); render(); }
+    if (!l) return;
+    if (a === "accept") { if (!S.card) { SC.toast("Add a card in My Account before your first accept"); S.nav = "practice"; S.practiceTab = "account"; persist(); location.hash = ""; return; } advance(l, "scheduling-discovery", 36); SC.toast("Accepted. " + l.name + " can now book a time."); }
+    if (a === "decline") { S.archive.unshift({ name: l.name, zip: l.zip, reason: "Declined by you", date: "Today" }); S.leads = S.leads.filter(function(x){ return x.id !== l.id; }); persist(); SC.toast("Declined. We\u2019ll let them know."); goNav("inbox"); }
+    if (a === "nudge") SC.toast("Reminder sent to " + l.name);
+    if (a === "held") advance(l, "preparing-draft", 48);
+    if (a === "extend") { S.extended[l.id] = true; l.left = (l.left || 0) + 48; persist(); SC.toast("Extended 48 business hours"); render(); }
+    if (a === "senddraft") { advance(l, "draft-under-review", 72); SC.toast("Draft sent. The homeowner has 72 business hours."); }
+    if (a === "issue") { advance(l, "awaiting-signature", 36); SC.toast("Final contract issued"); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

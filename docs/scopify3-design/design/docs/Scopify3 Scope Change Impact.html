@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scopify3 — Scope Change Impact</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<style>
+:root{--forest:#094427;--teal:#129788;--teal-deep:#0d7d70;--teal-light:#effafc;--border:#dbefeb;--text:#23292e;--sec:#3b4751;--muted:#687f8f;--warn:#b88500;--err:#802926;--sans:-apple-system,"SF Pro Text",Inter,system-ui,"Helvetica Neue",Arial,sans-serif;--serif:"EB Garamond",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);color:var(--text);background:linear-gradient(135deg,#f0faf8 0%,#fef6f0 50%,#f8f4ff 100%);background-attachment:fixed;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--teal-deep)}a:hover{color:var(--forest)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.86em;background:var(--teal-light);color:var(--forest);padding:1px 6px;border-radius:5px}
+.wrap{max-width:1000px;margin:0 auto;padding:56px 28px 96px}
+.eb{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.eb::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--teal)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(36px,5vw,54px);line-height:1.04;letter-spacing:-.02em;color:var(--forest);margin:0 0 14px}
+h2{font-size:24px;font-weight:700;letter-spacing:-.015em;margin:48px 0 8px}
+h3{font-size:16px;font-weight:700;color:var(--forest);margin:24px 0 8px}
+.lede{font-size:17px;color:var(--sec);max-width:720px;margin:0 0 20px;text-wrap:pretty}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#fff;border:1px solid var(--border);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;color:var(--forest)}
+.card{background:#fff;border:1px solid var(--border);border-radius:15px;padding:22px 24px;box-shadow:0 5px 11px rgba(0,0,0,.05);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--border);border-radius:15px;overflow:hidden;font-size:13.5px;margin:10px 0 16px}
+th{background:var(--forest);color:#fff;text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;padding:11px 13px}
+td{padding:10px 13px;border-top:1px solid var(--border);vertical-align:top;color:var(--sec)}
+td b{color:var(--text)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-new{background:#e6f6ef;color:var(--forest)}.t-chg{background:#fff4dc;color:var(--warn)}.t-rm{background:#fde9e7;color:var(--err)}.t-ok{background:var(--teal-light);color:var(--teal-deep)}
+.note{display:flex;gap:12px;background:#fff8e6;border:1px solid #f0e0b0;border-radius:15px;padding:16px 18px;font-size:13.5px;color:var(--sec);margin:12px 0}
+.note b{color:var(--text)}
+ul{margin:6px 0 0;padding-left:18px}li{margin:4px 0;color:var(--sec)}
+ol.plan{padding-left:20px}ol.plan li{margin:10px 0}
+@media(max-width:640px){.wrap{padding:36px 18px 72px}td,th{padding:8px 9px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="eb">Scope change review · 15 Oct 2026</span>
+<h1>What Scopify3 changes in our designs.</h1>
+<p class="lede">Scopify3 restores Mike Sweebe&rsquo;s 5 October production bundle: three Netlify sites (homeowner calculator, backend, Scopify OS) on HubSpot, Stripe and Daily.co. It is a much larger, more opinionated product than the one our designs were built against. Below is every place our work drifts from it, grouped by surface, with a proposed rebuild order.</p>
+<div class="chips"><span class="chip">Source: NakedDevelopment/Scopify3 @ 74a806a</span><span class="chip">Bundle: client-source/october-05</span><span class="chip">Brief: State-of-Sweebe&rsquo;s-App, 5 Oct</span></div>
+
+<h2>The five biggest shifts</h2>
+<div class="grid">
+<div class="card"><h3>1 · Goals are chips, and they drive matching</h3>Step 1 is 15 fixed goal chips (pick 1&ndash;6), not free text. The same 15 ids are each architect&rsquo;s &ldquo;aspirations&rdquo;, and matching ranks architects by the overlap.</div>
+<div class="card"><h3>2 · Scope is 7 room &ldquo;trunks&rdquo;</h3>Living · Thinking · Recharging · Bathing · Cooking · Storing/Utility · Getting Around. Homeowners tap rooms they recognise (with variants like &ldquo;Bedroom → primary&rdquo;); the pricing activity is hidden. Upgrades split into room-scoped and whole-house.</div>
+<div class="card"><h3>3 · The number is shown</h3>&ldquo;Show me the number&rdquo; is the climax of the calculator, and the QPO page leads with it plus a cost-of-delay callout (0.5%/month). This reverses the &ldquo;no cost numbers&rdquo; direction from June.</div>
+<div class="card"><h3>4 · Booking, video and a $199 hold</h3>The homeowner books a slot from the architect&rsquo;s calendar, a $199 Stripe hold is placed, and the consultation happens in a Daily.co room. Reschedule once; &ldquo;Not right now&rdquo; closes it.</div>
+<div class="card"><h3>5 · A new 7-stage pipeline built around a draft contract</h3>The on-site visit and outline-revision stages are gone. After discovery, the architect prepares a non-binding draft, the homeowner comments, the architect issues the final contract, the homeowner signs.</div>
+</div>
+
+<h2>Surface by surface</h2>
+
+<h3>Homeowner calculator (our <code>lead-magnet.html</code>)</h3>
+<table>
+<tr><th>Area</th><th>Our design</th><th>Scopify3</th><th>Change</th></tr>
+<tr><td><b>First screen</b></td><td>Photo hero + &ldquo;No drawings? No problem.&rdquo;</td><td>Hero reel of local architects, named market, then the calculator</td><td><span class="tag t-chg">Rework</span></td></tr>
+<tr><td><b>Goals</b></td><td>Free-text textarea + prompt chips</td><td>15 fixed chips, pick 1&ndash;6 (<code>qpo_goal_tags</code>)</td><td><span class="tag t-chg">Rebuild</span></td></tr>
+<tr><td><b>Home basics</b></td><td>Name, ZIP, beds/baths, floor + foundation tiles</td><td>ZIP drives market + cost index; contact gated by email + phone</td><td><span class="tag t-chg">Adjust</span></td></tr>
+<tr><td><b>Scope</b></td><td>3 activities, feature counters by tier</td><td>7 trunks → room chips → variants → room card (floor, intensity, finish, Built-in / Free-standing, room upgrades)</td><td><span class="tag t-chg">Rebuild</span></td></tr>
+<tr><td><b>Upgrades</b></td><td>Separate whole-home step</td><td>Room-scoped upgrades inside each card + whole-house step</td><td><span class="tag t-chg">Split</span></td></tr>
+<tr><td><b>Climax</b></td><td>Summary card, no number</td><td>&ldquo;Show me the number&rdquo; full-screen generating screen</td><td><span class="tag t-new">New</span></td></tr>
+</table>
+
+<h3>QPO page and send flow (our <code>qpo.html</code> + results step)</h3>
+<table>
+<tr><th>Area</th><th>Our design</th><th>Scopify3</th><th>Change</th></tr>
+<tr><td><b>QPO actions</b></td><td>Change scope · Send to an architect</td><td>Two moves only: Change Scope, See available architects. Auto-saved. Cost-of-delay callout.</td><td><span class="tag t-chg">Adjust</span></td></tr>
+<tr><td><b>Status timeline</b></td><td>None</td><td>Status timeline, time booking and $199 card form live on the QPO page</td><td><span class="tag t-new">New</span></td></tr>
+<tr><td><b>Matching</b></td><td>3 ranked cards, &ldquo;Match #1&rdquo;</td><td>&ldquo;Your top 3 architects&rdquo; ranked by goal fit, no percentages; refinish-only homeowners see interior designers</td><td><span class="tag t-chg">Adjust</span></td></tr>
+<tr><td><b>Send page</b></td><td>Inline on results</td><td>Dedicated page: deadline arc, $199 hold disclosure, house questions, optional listing URL</td><td><span class="tag t-new">New</span></td></tr>
+<tr><td><b>Booking</b></td><td>&mdash;</td><td>Slot picker (standing days, overflow day, on-site days Wed&ndash;Fri), $199 hold, reschedule once 24h+ ahead, &ldquo;Not right now&rdquo; with reason</td><td><span class="tag t-new">New</span></td></tr>
+<tr><td><b>Consultation</b></td><td>&mdash;</td><td>Daily.co video room page + post-call wrap-up</td><td><span class="tag t-new">New</span></td></tr>
+<tr><td><b>Contract</b></td><td>&mdash;</td><td>Homeowner reviews draft, comments, signs; contact details released after signature</td><td><span class="tag t-new">New</span></td></tr>
+<tr><td><b>myScopify</b></td><td>Sign-in mentioned only</td><td>Email + last 4 of phone, 7-day session, 30-min idle. Tabs: myProjects / myProperties / myProfile</td><td><span class="tag t-new">New</span></td></tr>
+</table>
+
+<h3>Architect portal → &ldquo;Scopify OS&rdquo; (our <code>architect-portal.html</code>)</h3>
+<table>
+<tr><th>Area</th><th>Our design</th><th>Scopify3</th><th>Change</th></tr>
+<tr><td><b>Navigation</b></td><td>Pipeline · Notifications · Profile · Private label</td><td>Overview · QPO inbox · Consultations · Clients · My Practice · Archive</td><td><span class="tag t-chg">Rebuild</span></td></tr>
+<tr><td><b>Overview</b></td><td>Board summary counts</td><td>Front-door KPIs: budgets that knocked, asked to meet you, saw you, conversions, &ldquo;who didn&rsquo;t bother you&rdquo;, spend</td><td><span class="tag t-new">New</span></td></tr>
+<tr><td><b>Pipeline</b></td><td>Routing + 9 stages incl. on-site + two revise stages</td><td>Routing + 7 stages (table below)</td><td><span class="tag t-chg">Rebuild</span></td></tr>
+<tr><td><b>Archive</b></td><td>&mdash;</td><td>Read-only; architects can&rsquo;t trash or restore</td><td><span class="tag t-new">New</span></td></tr>
+<tr><td><b>My Practice</b></td><td>One profile page</td><td>Tabs: Firm · Availability · Portfolio · Contract · My Account. Aspirations (3&ndash;6 of the 15 goals), refinish-only opt-out, fee rate, contract template, card on file, billing statements</td><td><span class="tag t-chg">Rebuild</span></td></tr>
+<tr><td><b>Portfolio</b></td><td>Architect uploads</td><td>Scopify places photos via admin; architects edit captions only</td><td><span class="tag t-chg">Adjust</span></td></tr>
+<tr><td><b>Private label</b></td><td>Subdomain + co-branded estimator</td><td>Not in Scopify3 at all</td><td><span class="tag t-rm">Park</span></td></tr>
+</table>
+
+<h3>Pipeline: old vs new</h3>
+<table>
+<tr><th>#</th><th>Scopify3 stage</th><th>Whose move</th><th>Clock</th><th>On expiry</th></tr>
+<tr><td>1</td><td><b>Scheduling Discovery</b></td><td>Homeowner</td><td>36h</td><td>Auto-archive</td></tr>
+<tr><td>2</td><td><b>Scheduled Discovery</b></td><td>&mdash;</td><td>&mdash;</td><td>Awaiting the video consultation</td></tr>
+<tr><td>3</td><td><b>Preparing Draft</b></td><td>Architect</td><td>48h, extendable</td><td>Draft auto-sends (non-binding)</td></tr>
+<tr><td>4</td><td><b>Draft Under Review</b></td><td>Homeowner</td><td>72h</td><td>Auto-issue; comments don&rsquo;t pause the clock</td></tr>
+<tr><td>5</td><td><b>Issuing Final Contract</b></td><td>Architect</td><td>24h</td><td>Auto-issue or escalate; every comment must be dispositioned</td></tr>
+<tr><td>6</td><td><b>Awaiting Signature</b></td><td>Homeowner</td><td>36h</td><td>Auto-archive (the price expires; architect re-issues)</td></tr>
+<tr><td>7</td><td><b>Client Converted</b></td><td>&mdash;</td><td>&mdash;</td><td>Terminal</td></tr>
+</table>
+<p style="font-size:13px;color:var(--muted)">Removed from our design: Revising Outline (post-discovery), Scheduling On-Site, Scheduled On-Site, Revising Outline (post-on-site), Preparing Contract, Contract Sent. Business hours are Mon&ndash;Fri in the homeowner&rsquo;s time zone; expiries landing 23:00&ndash;09:00 roll to 09:00.</p>
+
+<h3>Emails and money</h3>
+<table>
+<tr><th>Area</th><th>Our design</th><th>Scopify3</th><th>Change</th></tr>
+<tr><td><b>Emails</b></td><td>&ldquo;QPO is ready&rdquo; with reply-to-us footer</td><td>All no-reply (replies bounce); every email ends with where to act: myScopify or Scopify OS. ~40 templates in <code>send-notification.js</code></td><td><span class="tag t-chg">Adjust</span></td></tr>
+<tr><td><b>Homeowner money</b></td><td>&ldquo;Free consultation, architect covered it&rdquo;</td><td>$199 hold at booking: released if both attend, captured on homeowner no-show</td><td><span class="tag t-chg">Copy fix</span></td></tr>
+<tr><td><b>Architect billing</b></td><td>Excluded</td><td>$99 per 30-day cycle + $399 per consultation after free period; 4 plans; card required before first accept</td><td><span class="tag t-new">New</span></td></tr>
+</table>
+
+<h3>Landing page and handoff docs</h3>
+<ul>
+<li><b>Landing page:</b> launch strategy is now &ldquo;sell the architect, not the estimate&rdquo; &mdash; one page at 11 market paths with per-market eyebrow, headline and a reel of that market&rsquo;s architects. Our cost-led hero and invented testimonials/stats (2,300 homeowners, ±8%, $184M) conflict with real traction (48 outlines) and should go.</li>
+<li><b>Brand ID, partnership deck, proposal:</b> no impact.</li>
+<li><b>Replit brief, Architect Portal scope doc, Claude Code prompts:</b> obsolete. They assume Supabase, our old pipeline and no billing. Scopify3&rsquo;s own <code>replit.md</code> says HubSpot stays the data store and forbids swapping it without a separate decision.</li>
+</ul>
+
+<div class="note"><span>&#9888;</span><div><b>Decisions before we redesign.</b> (1) Show the cost number in-flow? Scopify3 says yes; Mike&rsquo;s June meeting said no. (2) Keep or park the private-label feature, which has no backend in Scopify3. (3) Brand: Scopify3 pages are Mike&rsquo;s own styling, not our brand system &mdash; do we restyle them into our system, or match his?</div></div>
+
+<h2>Proposed rebuild order</h2>
+<ol class="plan">
+<li><b>Calculator</b> &mdash; goal chips, 7 trunks with variants, room cards with built-in / free-standing and room upgrades, whole-house step, &ldquo;Show me the number&rdquo;. Highest traffic; everything downstream reads its output.</li>
+<li><b>QPO + Send + Booking</b> &mdash; QPO page with status timeline and cost-of-delay, send page with top 3 by goal fit and $199 disclosure, slot picker, &ldquo;Not right now&rdquo;.</li>
+<li><b>Scopify OS</b> &mdash; Overview KPIs, QPO inbox, 7-stage consultations, Clients, My Practice tabs, read-only Archive.</li>
+<li><b>Contract + consultation room + myScopify</b> &mdash; draft review with comments, signing, Daily room shell, homeowner account tabs.</li>
+<li><b>Landing page per market</b> &mdash; architect-led hero and reel, remove invented proof.</li>
+<li><b>Emails + handoff docs</b> &mdash; no-reply footer, act-in links, rewrite Replit docs against HubSpot.</li>
+</ol>
+</div>
+</body>
+</html>

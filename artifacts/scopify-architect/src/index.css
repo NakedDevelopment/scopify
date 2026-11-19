@@ -433,29 +433,67 @@
   }
 }
 
-/* ── Scopify brand surfaces (from legacy architect login) ── */
-.sc-ground { background: radial-gradient(120% 80% at 50% 16%, #2F6845 0%, #1E4630 44%, #12291C 100%); color: #fff; --brass-lip:#E3CB96; --brass-body:#B08D57; --brass-tarnish:#6E5327; --brass-return:#C4A468; }
-.sc-orbs { position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; transform: translateZ(0); }
-.sc-orb { position: absolute; border-radius: 50%; }
-.sc-orb-1 { width:62vw; height:62vw; top:6vh; left:-18vw; filter: blur(46px); background: radial-gradient(circle, rgba(6,20,13,0.86) 0%, rgba(6,20,13,0.44) 45%, rgba(6,20,13,0) 72%); }
-.sc-orb-2 { width:54vw; height:54vw; top:34vh; right:-20vw; filter: blur(52px); background: radial-gradient(circle, rgba(10,32,21,0.80) 0%, rgba(10,32,21,0.36) 48%, rgba(10,32,21,0) 74%); }
-.sc-orb-3 { width:78vw; height:78vw; bottom:-22vh; left:12vw; filter: blur(60px); background: radial-gradient(circle, rgba(4,16,10,0.82) 0%, rgba(4,16,10,0.38) 46%, rgba(4,16,10,0) 73%); }
-.sc-orb-4 { width:30vw; height:30vw; top:-6vh; right:6vw; filter: blur(38px); background: radial-gradient(circle, rgba(8,26,17,0.74) 0%, rgba(8,26,17,0) 70%); }
-.sc-glass { background: linear-gradient(160deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.07) 55%, rgba(255,255,255,0.12) 100%); backdrop-filter: blur(26px) saturate(165%); -webkit-backdrop-filter: blur(26px) saturate(165%); border: 1px solid rgba(255,255,255,0.24); box-shadow: 0 24px 60px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -1px 0 rgba(255,255,255,0.10); }
-.sc-wordmark { color: var(--brass-lip); background: linear-gradient(170deg, #F3E2BC 0%, #E3CB96 52%, #C9AC74 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.sc-os { background: linear-gradient(178deg, #fff 0%, rgba(255,255,255,0.72) 22%, rgba(255,255,255,0.52) 52%, rgba(255,255,255,0.82) 84%, rgba(255,255,255,0.98) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.sc-brass-rule { height: 1.5px; background: linear-gradient(90deg, transparent, #E3CB96 20%, #B08D57 50%, #6E5327 80%, transparent); }
-.sc-btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #16331F; background: linear-gradient(178deg, rgba(255,255,255,0.86) 0%, rgba(255,255,255,0.66) 46%, rgba(255,255,255,0.74) 100%); box-shadow: 0 6px 18px rgba(0,0,0,0.26), inset 0 1px 0 rgba(255,255,255,0.95); transition: transform .18s ease, opacity .18s ease; }
-.sc-btn:hover { transform: translateY(-1px); }
-.sc-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #F3E2BC; border: 1.5px solid #A9885A; transition: transform .18s ease; }
-.sc-btn-ghost:hover { transform: translateY(-1px); }
-.sc-btn[disabled], .sc-btn-ghost[disabled] { opacity: .42; cursor: not-allowed; transform: none; }
-.sc-label { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; color: rgba(255,255,255,0.58); text-transform: uppercase; }
+/* ── Scopify v3 auth shell (Claude Design) ── */
+.sc-ground {
+  background: linear-gradient(160deg, #fdf6f0 0%, #fce8e8 50%, #f5d5e0 100%);
+  background-attachment: fixed;
+  color: #23292e;
+  --app-font-sans: -apple-system, "SF Pro Display", "SF Pro Text", Inter, system-ui, "Helvetica Neue", Arial, sans-serif;
+  --app-font-serif: "EB Garamond", Georgia, serif;
+}
+.sc-orbs { display: none; }
+.sc-glass {
+  background: #fff;
+  border: 1px solid #dbefeb;
+  border-radius: 18px;
+  box-shadow: 0 5px 11px rgba(0, 0, 0, 0.06);
+}
+.sc-wordmark {
+  font-family: var(--app-font-serif);
+  font-weight: 600;
+  color: #094427;
+  background: none;
+  -webkit-text-fill-color: #094427;
+}
+.sc-os { color: #129788; -webkit-text-fill-color: #129788; background: none; }
+.sc-brass-rule { height: 1px; background: #dbefeb; }
+.sc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 57px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: #094427;
+  border: none;
+  box-shadow: 0 4px 12px rgba(18, 151, 136, 0.25);
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+.sc-btn:hover { background: #063018; transform: none; }
+.sc-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 57px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3b4751;
+  background: transparent;
+  border: none;
+}
+.sc-btn-ghost:hover { background: #effafc; color: #094427; transform: none; }
+.sc-btn[disabled], .sc-btn-ghost[disabled] { opacity: 0.45; cursor: not-allowed; }
+.sc-label { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; color: #129788; text-transform: uppercase; }
 .sc-rise { animation: sc-rise .7s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes sc-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .sc-skel { background: rgba(255,255,255,0.10); border-radius: 6px; animation: sc-pulse 1.4s ease-in-out infinite; }
 @keyframes sc-pulse { 50% { opacity: .45; } }
-.cl-formFieldInput::placeholder { color: rgba(255,255,255,0.40); opacity: 1; }
-.cl-formFieldInput:focus { background: rgba(255,255,255,0.16) !important; border-color: #D8BC80 !important; }
-.cl-formButtonPrimary:hover { opacity: .92; }
-.cl-footerActionLink:hover { color: #F3E2BC !important; }
+.cl-formFieldInput::placeholder { color: #879ca9; opacity: 1; }
+.cl-formFieldInput:focus { border-color: #129788 !important; box-shadow: 0 0 0 4px rgba(18, 151, 136, 0.12); }
+.cl-formButtonPrimary:hover { opacity: 0.92; }
+.cl-footerActionLink:hover { color: #0d7d70 !important; }

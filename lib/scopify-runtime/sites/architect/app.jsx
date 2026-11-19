@@ -13,14 +13,14 @@ const { useState, useEffect } = React;
 // SCOPIFY BRAND
 // ══════════════════════════════════════
 const S = {
-  green: "#2B5B3C", greenLight: "#3A7A50", greenPale: "#E8F5EC",
-  greenDark: "#1A3D28", greenMuted: "#5A8A6A",
-  cream: "#F0EDE6", white: "#FFFFFF", offWhite: "#F8F6F2",
+  green: "#094427", greenLight: "#0d5c38", greenPale: "#effafc",
+  greenDark: "#063018", greenMuted: "#687f8f",
+  cream: "transparent", white: "#FFFFFF", offWhite: "#F8F6F2",
   dark: "#1A1A1A", body: "#2A2A2A", muted: "#888", light: "#B0AAA0",
   border: "#E4E0D8", borderLight: "#EDE9E2",
-  accent: "#D4A76A", accentBg: "#FBF5ED",
-  amber: "#B07830", amberLight: "#D4A76A",
-  urgent: "#C0392B", urgentBg: "#FDECEB",
+  accent: "#129788", accentBg: "#effafc",
+  amber: "#b88500", amberLight: "#129788",
+  urgent: "#802926", urgentBg: "#fde9e7",
 };
 
 
@@ -1508,7 +1508,7 @@ function CardForm({ session, submitLabel, onSaved, onCancel, chargesNow }) {
               fontFamily: "'Open Sans', sans-serif", fontSize: "14px", color: "#2A2A2A",
               "::placeholder": { color: "#B0AAA0" },
             },
-            invalid: { color: "#C0392B" },
+            invalid: { color: "#802926" },
           },
         });
         card.mount(mountRef.current);
@@ -3616,10 +3616,10 @@ function ScopeEditor({ p, currentStage, onAction, isLoading }) {
 // Pursue bills the consultation like any other and restarts the drafting
 // window from that click; Pass closes it with no charge and tells the
 // homeowner. Rules: update-qpo.js (light-decision) and set-light.js.
-const LIGHT_DOT = { green: '#2E9E5B', yellow: '#D9A520', red: '#C0392B' };
+const LIGHT_DOT = { green: '#2E9E5B', yellow: '#D9A520', red: '#802926' };
 // The box behind the reason: light green, yellow, rose. Mirrored in the
 // architect-light email (send-notification.js).
-const LIGHT_TINT = { green: '#E8F5EC', yellow: '#FDF3D0', red: '#FBE4E6' };
+const LIGHT_TINT = { green: '#effafc', yellow: '#FDF3D0', red: '#FBE4E6' };
 
 function LightPanel({ p, onAction, isLoading }) {
   const sans = "'Open Sans',sans-serif";
@@ -6434,10 +6434,10 @@ function ScopifyOS({ session: initialSession }) {
           font-family:'Open Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:.01em;
           color:#8A857B}
         .sc-ptab:hover{color:#2A2A2A}
-        .sc-ptab.on{color:#1A3D28;border-bottom-color:#2B5B3C}
-        .sc-ptab:focus-visible{outline:2px solid #3A7A50;outline-offset:3px;border-radius:2px}
+        .sc-ptab.on{color:#063018;border-bottom-color:#094427}
+        .sc-ptab:focus-visible{outline:2px solid #0d5c38;outline-offset:3px;border-radius:2px}
         .sc-phead{font-family:'Open Sans',sans-serif;font-size:17px;font-weight:600;
-          color:#1A3D28;text-wrap:balance}
+          color:#063018;text-wrap:balance}
         .sc-psub{font-family:'Open Sans',sans-serif;font-size:12.5px;color:#888;
           margin:2px 0 12px;text-wrap:balance}
 
@@ -6606,7 +6606,7 @@ function ScopifyOS({ session: initialSession }) {
           display:flex;align-items:center;justify-content:center;text-align:center;
           padding:8px 12px;border-radius:4px;border:none;cursor:pointer;
           font-family:'Roboto Mono',monospace;font-size:11px;font-weight:600;
-          color:#1A3D28;line-height:1.3;
+          color:#063018;line-height:1.3;
           background:rgba(255,255,255,0.42);
           box-shadow:0 1px 4px rgba(20,48,31,0.10),
                      inset 0 1px 0 rgba(255,255,255,0.85);

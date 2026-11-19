@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scopify — Asset Review</title>
+<link rel="icon" type="image/svg+xml" href="assets/logos/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@600&display=swap" rel="stylesheet">
+<style>
+  /* ===== Scopify client brand only — no Naked Dev styling ===== */
+  :root {
+    --forest: #094427;
+    --forest-dark: #063018;
+    --teal: #129788;
+    --teal-deep: #0d7d70;
+    --teal-light: #effafc;
+    --teal-border: #dbefeb;
+    --teal-card: rgba(235,250,253,0.8);
+    --text: #23292e;
+    --secondary: #3b4751;
+    --muted: #687f8f;
+    --placeholder: #879ca9;
+    --page: linear-gradient(135deg, #f0faf8 0%, #fef6f0 50%, #f8f4ff 100%);
+    --sans: -apple-system, "SF Pro Display", "SF Pro Text", Inter, system-ui, "Helvetica Neue", Arial, sans-serif;
+    --serif: "EB Garamond", Georgia, serif;
+    --r-card: 15px;
+    --r-btn: 57px;
+    --sh-card: 0 5px 11px rgba(0,0,0,0.06);
+    --ease: cubic-bezier(0.2,0,0,1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    color: var(--text);
+    background: var(--page);
+    background-attachment: fixed;
+    line-height: 1.55;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  button { font-family: inherit; cursor: pointer; }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 64px 24px 48px; }
+
+  /* ===== Header ===== */
+  header { margin-bottom: 40px; }
+  .logo { margin-bottom: 28px; }
+  .logo svg { height: 34px; }
+  header h1 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin: 0 0 10px;
+  }
+  header .sub {
+    font-size: 16px;
+    color: var(--secondary);
+    margin: 0;
+    max-width: 560px;
+    line-height: 1.55;
+  }
+
+  /* ===== Asset list ===== */
+  .asset-list {
+    background: #fff;
+    border: 1px solid var(--teal-border);
+    border-radius: var(--r-card);
+    box-shadow: var(--sh-card);
+    overflow: hidden;
+  }
+  .asset-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 22px 24px;
+    border-top: 1px solid var(--teal-border);
+    transition: background var(--ease) 180ms;
+  }
+  .asset-row:first-child { border-top: 0; }
+  .asset-row:hover { background: var(--teal-light); }
+  .asset-meta { flex: 1; min-width: 0; }
+  .asset-name {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .asset-actions { display: flex; gap: 10px; flex-shrink: 0; }
+
+  .btn {
+    appearance: none;
+    border: 0;
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: -0.005em;
+    border-radius: var(--r-btn);
+    padding: 11px 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: background var(--ease) 180ms, transform var(--ease) 150ms, box-shadow var(--ease) 180ms, color var(--ease) 180ms;
+    white-space: nowrap;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--forest); color: #fff; }
+  .btn-primary:hover { background: var(--forest-dark); box-shadow: 0 4px 14px rgba(9,68,39,0.22); }
+  .btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ===== Footer ===== */
+  footer {
+    margin-top: 36px;
+    padding-top: 22px;
+    border-top: 1px solid var(--teal-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  footer .f-logo svg { height: 22px; display: block; }
+  footer .powered {
+    font-size: 12.5px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  footer .powered:hover { color: var(--forest); }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 40px 18px 36px; }
+    header h1 { font-size: 25px; }
+    .asset-row { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .asset-actions { width: 100%; }
+    .asset-actions .btn { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== Header ===== -->
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 280 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Scopify">
+        <rect width="64" height="64" rx="14" fill="#094427"></rect>
+        <path d="M17 50 V29 L32 15 L47 29 V33 H37 A3 3 0 0 0 37 39 H47 V50 H26 V44 H39 V39" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+        
+        
+        <text x="80" y="46" font-family="'EB Garamond', Georgia, serif" font-weight="600" font-size="44" fill="#094427" letter-spacing="-0.5">Scopify</text>
+      </svg>
+    </div>
+    <h1>Scopify — Asset Review</h1>
+    <p class="sub">Select an asset below to open and review it.</p>
+  </header>
+
+  <!-- ===== Asset list ===== -->
+  <div class="asset-list" id="assetList"></div>
+
+  <!-- ===== Footer ===== -->
+  <footer>
+    <span class="f-logo">
+      <svg viewBox="0 0 64 64" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Scopify">
+        <rect width="64" height="64" rx="14" fill="#094427"></rect>
+        <path d="M17 50 V29 L32 15 L47 29 V33 H37 A3 3 0 0 0 37 39 H47 V50 H26 V44 H39 V39" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+        
+        
+      </svg>
+    </span>
+    <a class="powered" href="https://nakeddev.com" target="_blank" rel="noopener">Powered by Naked Development</a>
+  </footer>
+
+</div>
+
+<script>
+/* ===== ES5 only — Scopify Asset Review ===== */
+(function(){
+  "use strict";
+
+  /* ---- Assets ready for review (only ready items appear) ---- */
+  var ASSETS = [
+    { name: "Brand Identity",                file: "scopify-brand-id.html" },
+    { name: "Landing Page",                  file: "Scopify Landing.html" },
+    { name: "Cost Calculator",               file: "lead-magnet.html" },
+    { name: "Project Outline, Send & Booking", file: "qpo.html" },
+    { name: "myScopify (homeowner account)", file: "myscopify.html" },
+    { name: "Scopify OS (architect side)",   file: "scopify-os.html" },
+    { name: "Outline-ready email",           file: "qpo-email.html" },
+    { name: "Build brief (Replit / Claude Code)", file: "docs/Scopify3 Build Brief.html" },
+    { name: "Scope change impact",          file: "docs/Scopify3 Scope Change Impact.html" }
+  ];
+
+  function enc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+  var listEl = document.getElementById("assetList");
+  var html = "";
+  for (var i = 0; i < ASSETS.length; i++) {
+    var a = ASSETS[i];
+    html +=
+      '<div class="asset-row">' +
+        '<div class="asset-meta">' +
+          '<div class="asset-name">' + enc(a.name) + '</div>' +
+        '</div>' +
+        '<div class="asset-actions">' +
+          '<a class="btn btn-primary" href="' + encodeURI(a.file) + '">' +
+            '<svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>' +
+            'Open Asset</a>' +
+        '</div>' +
+      '</div>';
+  }
+  listEl.innerHTML = html;
+})();
+</script>
+
+</body>
+</html>
