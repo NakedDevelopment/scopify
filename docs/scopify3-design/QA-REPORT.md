@@ -1,31 +1,37 @@
 # Scopify v3 design QA report
 
-**Date:** 2026-11-19  
-**Target:** https://scopify-starter.replit.app (main `7300302` — auth shell republish confirmed: `/brand/v3/scopify-auth-shell.css` returns 200; `/architect/sign-in` shows AuthWordmark card)  
-**Reference:** `docs/scopify3-design/design/*`, `SCREEN-MAPPING.md`, `V3-FIXTURE-HARNESS.md`  
+**Date:** 2026-11-19 (updated after routing review)  
+**Target:** https://scopify-starter.replit.app  
+**Reference:** `docs/scopify3-design/design/*`, `SCREEN-MAPPING.md`, `V3-FIXTURE-HARNESS.md`, **`LIVE-ROUTING.md`**  
 **Evidence:** `docs/scopify3-design/qa-screenshots/` (1440px + 375px pairs)  
-**Harness:** Live `?v3fixture=1` for calculator steps; architect pages use `?v3fixture=1` (fixture JSON paths partially broken on deployed preview — see below)
+**Harness:** Live `?v3fixture=1` for calculator steps; architect HTML tools use `?v3fixture=1` (fixture path fix in `index.cjs` on this branch)
+
+### Routing correction (read first)
+
+`/architect/sign-in`, `/sign-up`, `/user-portal`, `/account`, and `/architect/` are served by the **Vite React build** in `artifacts/scopify-architect/dist/public` (`index-*.js`), wired in `lib/scopify-runtime/index.cjs` → `createArchitectApp()`. They are **not** `lib/scopify-runtime/sites/architect/app.jsx` (410).  
+
+Homeowner `brand/v3/scopify-auth-shell.css` returning 200 does **not** mean the Clerk SPA picked up v3: live bundle `index-Ba8QHfS3.js` still contains dark-glass tokens (`#1E4630`). PR #2 source on `main` updated the React artifact, but **preview must rebuild and redeploy** that artifact for users to see it.
 
 ## Summary
 
 | Verdict | Count |
 |--------|------:|
-| **Pass** | 9 |
+| **Pass** | 7 |
 | **Minor** | 14 |
-| **Major** | 22 |
+| **Major** | 24 |
 
 **Top 10 fixes (highest impact first)**
 
-1. **Homeowner landing** — Rebuild `index.html` / `market-copy.js` hero and below-the-fold sections to match `Scopify Landing.html` (market eyebrow, “We connect you with {market} architects”, four-step row, architect preview cards, FAQ grid, forest CTA “Start my outline →”). Live still uses the legacy “Tell us how you want to *live*” long-scroll marketing page.
-2. **Scopify OS dashboard** — `scopify-os.html` sidebar + Overview KPIs + “Waiting on you” list are not reachable on live; `/architect/` serves the migration landing (“Renovation work, signed in properly”) instead of the Babel/React OS shell.
-3. **Homeowner QPO + send flow** — `qpo.html` / `send.html` require `dealId` + sign-in; without a session they render the myScopify gate, not the v3 QPO layout in `qpo.html` (cost hero, delay banner, timeline, scope cards).
-4. **Calculator information architecture** — Design uses separate Welcome, Home, Goals, and a 6-label stepper; live merges home + goals in step 1, uses a 5-label stepper (`STEPS`), and `calcStep` fixture maps 1–5 to different screens than design steps 1–6.
-5. **V3 fixture static paths** — Architect pages fetch `/fixtures/*.json` but files are served at `/architect/fixtures/*.json` (404 on preview). Breaks `revisions.html`, `audit-editor.html`, and likely `audit-print.html` under `?v3fixture=1`.
-6. **Generating interstitial** — Live `submitting=1` state still shows **gold line-art** house mark and “Reading your rooms” / brass-adjacent palette; design uses teal progress on white (`lead-magnet` gen step / `docs/calculator-screens/09-calculating.png`).
-7. **myScopify sign-in gate** — Live gate lacks design app bar, “myScopify” pill, serif “Welcome *back.*”, and demo helper copy; form labels are all-caps utility style.
-8. **Market landing mobile** — At 375px, live landing stacks legacy sections with different CTA copy (“Start my outline” vs design’s tighter hero); spacing and architect-card carousel from design are absent.
-9. **Renovations scope picker** — Live step 2 uses full-width **forest** activity rail (tan accent text); design renovations step uses light cards on white with teal chips — closer v3 polish needed on `scopeStepHtml`.
-10. **QPO email** — Design `qpo-email.html` tokenized forest header + pill CTA ready; no rendered live email screenshot in this pass (backend template parity not verified here).
+1. **Architect auth shell (React artifact)** — **Major #1.** Restyle `artifacts/scopify-architect` (Clerk `appearance`, `index.css`, landing/portal/account shells): peach auth gradient, white card, EB Garamond titles, forest pill buttons, teal `OS` wordmark — not dark glass / brass Clerk theme. **This branch** restores v3 from `main` + removes remaining dark glass on UserProfile; requires **`pnpm --filter @workspace/scopify-architect run build`** with `PORT` + `BASE_PATH=/architect/` on deploy.
+2. **Homeowner landing** — Rebuild `index.html` / `market-copy.js` hero and below-the-fold sections to match `Scopify Landing.html` (market eyebrow, “We connect you with {market} architects”, four-step row, architect preview cards, FAQ grid, forest CTA “Start my outline →”). Live still uses the legacy “Tell us how you want to *live*” long-scroll marketing page.
+3. **Scopify OS dashboard** — `scopify-os.html` sidebar + Overview KPIs + “Waiting on you” list are not reachable on live; `/architect/` serves the Clerk **migration landing** (React `Home`), not the Babel `scopify-os.html` dashboard.
+4. **Homeowner QPO + send flow** — `qpo.html` / `send.html` require `dealId` + sign-in; without a session they render the myScopify gate, not the v3 QPO layout in `qpo.html` (cost hero, delay banner, timeline, scope cards).
+5. **Calculator information architecture** — Design uses separate Welcome, Home, Goals, and a 6-label stepper; live merges home + goals in step 1, uses a 5-label stepper (`STEPS`), and `calcStep` fixture maps 1–5 to different screens than design steps 1–6.
+6. **V3 fixture static paths** — Architect pages fetch `/fixtures/*.json` (site root). Alias added on this branch in `createHomeownerApp()`; re-test revisions/audit after deploy.
+7. **Generating interstitial** — Live `submitting=1` state still shows **gold line-art** house mark and “Reading your rooms” / brass-adjacent palette; design uses teal progress on white (`lead-magnet` gen step / `docs/calculator-screens/09-calculating.png`).
+8. **myScopify sign-in gate** — Live gate lacks design app bar, “myScopify” pill, serif “Welcome *back.*”, and demo helper copy; form labels are all-caps utility style.
+9. **Market landing mobile** — At 375px, live landing stacks legacy sections with different CTA copy (“Start my outline” vs design’s tighter hero); spacing and architect-card carousel from design are absent.
+10. **Renovations scope picker** — Live step 2 uses full-width **forest** activity rail (tan accent text); design renovations step uses light cards on white with teal chips — closer v3 polish needed on `scopeStepHtml`.
 
 ---
 
@@ -82,9 +88,10 @@ Paths are relative to `docs/scopify3-design/qa-screenshots/`. “Design” / “
 
 | Screen | Verdict | Specific differences | Design (before) | Live (after) |
 |--------|---------|---------------------|-----------------|--------------|
-| Sign-in | **Pass** | Gradient ground, forest card, wordmark, EB Garamond title, teal footer link — matches auth shell intent | *(brand ref `scopify-brand-id`)* | `live/architect-sign-in` |
-| Sign-up | **Pass** | Same shell family as sign-in | — | `live/architect-sign-up` |
-| OS Overview / dashboard | **Major** | Design full OS shell; live migration landing only | `design/os-overview` | `live/architect-home` |
+| Sign-in | **Major** | Live React bundle still **dark glass** (`#1E4630`, brass Clerk vars). v3 target: peach gradient + white `sc-glass` card (see `artifacts/scopify-architect` on this branch) | `scopify-brand-id` / v3 auth shell | `live/architect-sign-in` |
+| Sign-up | **Major** | Same stale bundle as sign-in | — | `live/architect-sign-up` |
+| User portal / account | **Minor** | After v3 shell ships: verify portal cards + UserProfile use white `sc-glass` (fix on this branch) | — | *(not re-shot signed-in)* |
+| OS Overview / dashboard | **Major** | Design `scopify-os.html` dashboard; live `/architect/` = Clerk migration **Home** (React), not legacy OS | `design/os-overview` | `live/architect-home` |
 | QPO detail (architect) | **Minor** | Fixture renders; layout is legacy print-style dashboard, not homeowner `qpo.html` design | `design/qpo` (homeowner) | `live/qpo-detail` |
 | Revisions editor | **Major** | Stuck on “Loading this QPO…” — `/fixtures/revisions-v3.json` 404 | — | `live/revisions` |
 | Cost audit editor | **Major** | Same fixture path issue | — | `live/audit-editor` |
@@ -130,10 +137,21 @@ Paths are relative to `docs/scopify3-design/qa-screenshots/`. “Design” / “
 
 ---
 
+## Code changes on this branch (presentation / static routing)
+
+| Area | Change |
+|------|--------|
+| `artifacts/scopify-architect/src/App.tsx` | v3 Clerk `appearance` (from `main`), profile shell, portal copy colors |
+| `artifacts/scopify-architect/src/index.css` | v3 auth gradient + forest/teal tokens (from `main`) |
+| `artifacts/scopify-architect/index.html` | EB Garamond font link (from `main`) |
+| `lib/scopify-runtime/index.cjs` | `GET /fixtures/*` → `sites/architect/fixtures` for v3 harness |
+
+**Verify:** `PORT=5000 BASE_PATH=/architect/ pnpm --filter @workspace/scopify-architect run build` · `pnpm run typecheck` · `node --test lib/scopify-runtime/auth.test.cjs` (all passed locally).
+
 ## Recommended next steps
 
-1. Landing + calculator: implement v3 HTML/CSS per prototypes (largest visual delta).
-2. Add `/fixtures` → `architect/fixtures` static alias (or fix fetch paths) so preview QA matches `V3-FIXTURE-HARNESS.md`.
-3. Add homeowner `qpo.html` fixture mode (or sample `dealId`) for outline/send QA without Clerk/HubSpot.
-4. Replace generating interstitial art with v3 mark/progress.
+1. **Deploy rebuilt architect artifact** so `/architect/sign-in` serves new `index-*.js` (not `index-Ba8QHfS3.js`).
+2. Landing + calculator: implement v3 HTML/CSS per prototypes (largest visual delta).
+3. Re-capture architect auth screenshots after deploy; re-test `?v3fixture=1` on revisions/audit.
+4. Add homeowner `qpo.html` fixture mode for outline/send QA without Clerk/HubSpot.
 5. When CRM gate lifts, re-screenshot OS dashboard against `scopify-os.html`.

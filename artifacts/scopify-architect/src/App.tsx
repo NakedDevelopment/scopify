@@ -1,7 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { ClerkProvider, SignIn, SignUp, Show, UserProfile, useClerk, useAuth, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
-import { dark } from "@clerk/themes";
 import { Switch, Route, Redirect, Link, useLocation, Router as WouterRouter } from "wouter";
 import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { useGetAuthSession, getGetAuthSessionQueryKey } from "@workspace/api-client-react";
@@ -43,11 +42,12 @@ try {
   /* storage unavailable */
 }
 
-const BRASS = "#E3CB96";
-const FONT = "'Open Sans', sans-serif";
+const FOREST = "#094427";
+const TEAL = "#129788";
+const FONT =
+  '-apple-system, "SF Pro Display", "SF Pro Text", Inter, system-ui, "Helvetica Neue", Arial, sans-serif';
 
 const clerkAppearance = {
-  theme: dark,
   cssLayerName: "clerk",
   options: {
     logoPlacement: "inside" as const,
@@ -55,48 +55,47 @@ const clerkAppearance = {
     logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
   },
   variables: {
-    colorPrimary: BRASS,
-    colorForeground: "#F6F1E6",
-    colorMutedForeground: "rgba(246,241,230,0.70)",
-    colorDanger: "#F2A193",
-    colorBackground: "#1A3C29",
-    colorInput: "rgba(255,255,255,0.10)",
-    colorInputForeground: "#FFFFFF",
-    colorNeutral: "#F6F1E6",
+    colorPrimary: FOREST,
+    colorForeground: "#23292e",
+    colorMutedForeground: "#687f8f",
+    colorDanger: "#802926",
+    colorBackground: "#ffffff",
+    colorInput: "#ffffff",
+    colorInputForeground: "#23292e",
+    colorNeutral: "#3b4751",
     fontFamily: FONT,
-    borderRadius: "7px",
+    borderRadius: "1.875rem",
   },
   elements: {
     rootBox: "w-full flex justify-center",
-    cardBox: "sc-glass !bg-[#1E4630]/70 rounded-[18px] w-[420px] max-w-full overflow-hidden",
+    cardBox: "sc-glass w-[420px] max-w-full overflow-hidden",
     card: "!shadow-none !border-0 !bg-transparent !rounded-none",
     footer: "!shadow-none !border-0 !bg-transparent !rounded-none",
-    headerTitle: { color: "#F3E2BC", fontWeight: 700, letterSpacing: "0.01em" },
-    headerSubtitle: { color: "rgba(255,255,255,0.68)" },
-    socialButtonsBlockButtonText: { color: "#FFFFFF", fontWeight: 600 },
-    formFieldLabel: { color: "rgba(255,255,255,0.72)", fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase" as const },
-    footerActionLink: { color: BRASS, fontWeight: 700 },
-    footerActionText: { color: "rgba(255,255,255,0.66)" },
-    dividerText: { color: "rgba(255,255,255,0.60)" },
-    identityPreviewEditButton: { color: BRASS },
-    formFieldSuccessText: { color: "#BFE3C8" },
-    alertText: { color: "#FFFFFF" },
+    headerTitle: { color: FOREST, fontWeight: 700, fontFamily: '"EB Garamond", Georgia, serif' },
+    headerSubtitle: { color: "#687f8f" },
+    footerActionLink: { color: TEAL, fontWeight: 700 },
+    formButtonPrimary: { background: FOREST, color: "#ffffff", fontWeight: 600, borderRadius: "57px" },
+    formFieldInput: { background: "#ffffff", border: "1px solid #dbefeb", color: "#23292e", borderRadius: "30px" },
+    formFieldLabel: { color: "#687f8f", fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" as const },
+    socialButtonsBlockButton: { border: "1px solid #dbefeb", borderRadius: "57px", color: "#23292e" },
+    dividerLine: { background: "#dbefeb" },
+    dividerText: { color: "#687f8f" },
+    footerActionText: { color: "#687f8f" },
     logoBox: "justify-center",
-    logoImage: { height: 44, width: 44 },
-    socialButtonsBlockButton: { background: "rgba(255,255,255,0.08)", border: "1.5px solid #A9885A", color: "#FFFFFF" },
-    formButtonPrimary: { background: "linear-gradient(178deg, rgba(255,255,255,0.90), rgba(255,255,255,0.70))", color: "#16331F", fontWeight: 700, boxShadow: "0 6px 18px rgba(0,0,0,0.26)" },
-    formFieldInput: { background: "rgba(255,255,255,0.10)", border: "1.5px solid #A9885A", color: "#FFFFFF" },
-    footerAction: { background: "transparent" },
-    dividerLine: { background: "rgba(227,203,150,0.35)" },
-    alert: { background: "rgba(120,30,20,0.35)", border: "1px solid rgba(242,161,147,0.5)" },
-    otpCodeFieldInput: { background: "rgba(255,255,255,0.10)", border: "1.5px solid #A9885A", color: "#FFFFFF" },
-    formFieldRow: "gap-3",
-    main: "gap-5",
-    // UserProfile surfaces
-    navbar: { background: "rgba(10,32,21,0.55)" },
-    navbarButton: { color: "#F6F1E6" },
-    profileSectionTitleText: { color: "#F3E2BC" },
-    pageScrollBox: { background: "transparent" },
+    logoImage: { height: 36, width: "auto" },
+  },
+};
+
+/** Clerk surfaces beyond sign-in/up share the same v3 card. */
+const clerkProfileAppearance = {
+  elements: {
+    cardBox: "sc-glass w-full max-w-[880px] overflow-hidden",
+    rootBox: "w-full flex justify-center",
+    navbar: { background: "#effafc", borderBottom: "1px solid #dbefeb" },
+    navbarButton: { color: FOREST },
+    headerTitle: { color: FOREST, fontFamily: '"EB Garamond", Georgia, serif' },
+    profileSectionTitleText: { color: FOREST, fontFamily: '"EB Garamond", Georgia, serif' },
+    formButtonPrimary: { background: FOREST, borderRadius: "57px" },
   },
 };
 
@@ -165,10 +164,10 @@ function Home() {
         <section className="grid gap-12 pt-10 md:grid-cols-[1.25fr_1fr] md:pt-20">
           <div className="sc-rise">
             <p className="sc-label">Architect workspace</p>
-            <h1 className="mt-5 text-4xl font-bold leading-[1.08] md:text-6xl" style={{ color: "#F6F1E6" }}>
+            <h1 className="mt-5 text-4xl font-bold leading-[1.08] md:text-6xl text-[#23292e]">
               Renovation work,<br /><span className="sc-wordmark">signed in properly.</span>
             </h1>
-            <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-white/70">
+            <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-[#3b4751]">
               Scopify now uses managed sign-in for architects. Create an account, verify your email and manage your password securely.
               Workspace access is granted separately by Scopify and is not switched on yet.
             </p>
@@ -178,28 +177,28 @@ function Home() {
             </div>
           </div>
           <div className="sc-glass sc-rise rounded-[18px] p-8 text-center" style={{ animationDelay: ".15s" }}>
-            <img src={`${basePath}/scopify-mark.png`} alt="Scopify" className="mx-auto h-11 w-auto" style={{ filter: "drop-shadow(0 3px 6px rgba(0,0,0,0.34))" }} />
+            <img src={`${basePath}/scopify-mark.png`} alt="Scopify" className="mx-auto h-11 w-auto" style={{ filter: "drop-shadow(0 3px 6px rgba(0,0,0,0.12))" }} />
             <div className="sc-brass-rule my-7" />
             <p className="sc-label">What works today</p>
-            <ul className="mt-5 space-y-3 text-left text-sm text-white/80">
+            <ul className="mt-5 space-y-3 text-left text-sm text-[#3b4751]">
               {["Managed sign-in and sign-up", "Email-verified identity", "Password and account settings", "Sign out on every device you choose"].map((t) => (
-                <li key={t} className="flex items-start gap-3"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" style={{ color: BRASS }} />{t}</li>
+                <li key={t} className="flex items-start gap-3"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" style={{ color: TEAL }} />{t}</li>
               ))}
             </ul>
-            <p className="mt-6 text-xs leading-relaxed text-white/50">Projects, contracts and CRM records stay closed during this migration.</p>
+            <p className="mt-6 text-xs leading-relaxed text-[#687f8f]">Projects, contracts and CRM records stay closed during this migration.</p>
           </div>
         </section>
 
         <section className="mt-24">
           <p className="sc-label">Previews</p>
           <div className="sc-brass-rule mt-4" />
-          <div className="divide-y divide-white/10">
+          <div className="divide-y divide-[#dbefeb]">
             {PREVIEWS.map((p, i) => (
               <a key={p.key} href={p.href} data-testid={`link-preview-${p.key}`}
                 className="sc-rise group grid items-baseline gap-2 py-7 md:grid-cols-[220px_1fr_auto]" style={{ animationDelay: `${0.1 * i}s` }}>
-                <span className="text-2xl font-bold" style={{ color: "#F3E2BC" }}>{p.title}</span>
-                <span className="text-sm text-white/65">{p.text}</span>
-                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/50 transition-transform group-hover:translate-x-1">
+                <span className="text-2xl font-bold text-[#094427]">{p.title}</span>
+                <span className="text-sm text-[#3b4751]">{p.text}</span>
+                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#687f8f] transition-transform group-hover:translate-x-1">
                   {p.current ? "You are here" : "Open"} <ArrowRight className="inline h-3.5 w-3.5" />
                 </span>
               </a>
@@ -207,7 +206,7 @@ function Home() {
           </div>
         </section>
       </main>
-      <footer className="pb-10 text-center text-xs text-white/40">Scopify Architect workspace</footer>
+      <footer className="pb-10 text-center text-xs text-[#687f8f]">Scopify Architect workspace</footer>
     </Ground>
   );
 }
@@ -261,7 +260,7 @@ function Row({ label, value, testId }: { label: string; value: ReactNode; testId
   return (
     <div className="grid gap-1 py-4 sm:grid-cols-[180px_1fr]">
       <dt className="sc-label">{label}</dt>
-      <dd className="text-sm text-white/90 break-all" data-testid={testId}>{value}</dd>
+      <dd className="text-sm text-[#23292e] break-all" data-testid={testId}>{value}</dd>
     </div>
   );
 }
@@ -294,7 +293,7 @@ function UserPortalPage() {
       </>} />
       <main className="mx-auto max-w-3xl px-5 pb-24 pt-6 md:px-8">
         <p className="sc-label sc-rise">Portal</p>
-        <h1 className="sc-rise mt-3 text-3xl font-bold md:text-4xl" style={{ color: "#F6F1E6" }} data-testid="text-greeting">
+        <h1 className="sc-rise mt-3 text-3xl font-bold md:text-4xl text-[#23292e]" data-testid="text-greeting">
           {greeting ? <>Signed in, <span className="sc-wordmark">{greeting}</span>.</> : "Signed in."}
         </h1>
 
@@ -307,8 +306,8 @@ function UserPortalPage() {
         {session.isError && (
           <div className="sc-glass mt-8 rounded-[18px] p-8" role="alert" data-testid="status-error">
             <p className="sc-label" style={{ color: "#F2A193" }}>{status ? `Error ${status}` : "Error"}</p>
-            <h2 className="mt-2 text-xl font-bold text-white">{err.title}</h2>
-            <p className="mt-2 text-sm text-white/70">{err.text}</p>
+            <h2 className="mt-2 text-xl font-bold text-[#23292e]">{err.title}</h2>
+            <p className="mt-2 text-sm text-[#3b4751]">{err.text}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <button type="button" className="sc-btn" onClick={() => session.refetch()} disabled={session.isFetching} data-testid="button-retry">
                 <RefreshCw className={`h-4 w-4 ${session.isFetching ? "animate-spin" : ""}`} /> Retry
@@ -321,8 +320,8 @@ function UserPortalPage() {
         {data && (
           <>
             <section className="sc-glass sc-rise mt-8 rounded-[18px] p-6 md:p-8">
-              <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" style={{ color: BRASS }} /><p className="sc-label">Verified identity</p></div>
-              <dl className="mt-2 divide-y divide-white/10">
+              <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" style={{ color: TEAL }} /><p className="sc-label">Verified identity</p></div>
+              <dl className="mt-2 divide-y divide-[#dbefeb]">
                 <Row label="Name" value={data.user.name || "Not provided"} testId="text-user-name" />
                 <Row label="Email" value={data.user.email} testId="text-user-email" />
                 <Row label="Account ID" value={<span className="font-mono text-xs">{data.user.id}</span>} testId="text-user-id" />
@@ -334,14 +333,14 @@ function UserPortalPage() {
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <span className="rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.12em]"
                   style={data.access.status === "pending"
-                    ? { border: "1.5px solid #A9885A", color: "#F3E2BC" }
+                    ? { border: "1px solid #dbefeb", color: "#094427" }
                     : { background: "rgba(191,227,200,0.16)", color: "#BFE3C8", border: "1.5px solid rgba(191,227,200,0.4)" }}
                   data-testid="status-access">
                   {data.access.status === "pending" ? "Pending" : "Linked"}
                 </span>
-                <span className="text-sm text-white/70" data-testid="text-access-role">Role: {ROLE_LABEL[data.access.role] ?? data.access.role}</span>
+                <span className="text-sm text-[#3b4751]" data-testid="text-access-role">Role: {ROLE_LABEL[data.access.role] ?? data.access.role}</span>
               </div>
-              <p className="mt-4 text-sm leading-relaxed text-white/70">
+              <p className="mt-4 text-sm leading-relaxed text-[#3b4751]">
                 {data.access.status === "pending"
                   ? "Your account is not yet linked to a Scopify practice. Scopify assigns access manually; nothing is granted automatically on sign-up."
                   : "Your account is linked to a Scopify record. Workspace actions remain off until the migration is complete."}
@@ -349,11 +348,11 @@ function UserPortalPage() {
             </section>
 
             <section className="sc-glass sc-rise mt-6 rounded-[18px] p-6 md:p-8" style={{ animationDelay: ".2s" }}>
-              <div className="flex items-center gap-2"><Lock className="h-4 w-4" style={{ color: BRASS }} /><p className="sc-label">Customer actions</p></div>
-              <p className="mt-3 text-sm text-white/70" data-testid="status-customer-actions">
+              <div className="flex items-center gap-2"><Lock className="h-4 w-4" style={{ color: TEAL }} /><p className="sc-label">Customer actions</p></div>
+              <p className="mt-3 text-sm text-[#3b4751]" data-testid="status-customer-actions">
                 {data.migration.customerActions === "disabled" ? "Disabled during the security migration." : data.migration.customerActions}
               </p>
-              <p className="mt-2 text-sm text-white/55" data-testid="status-crm">
+              <p className="mt-2 text-sm text-[#687f8f]" data-testid="status-crm">
                 CRM connection: live, and not accessed by this portal.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
@@ -389,8 +388,7 @@ function AccountPage() {
           </div>
         ) : (
           <div className="flex justify-center">
-            <UserProfile routing="path" path={`${basePath}/account`}
-              appearance={{ elements: { cardBox: "sc-glass !bg-[#1E4630]/70 rounded-[18px] w-full max-w-[880px] overflow-hidden", rootBox: "w-full flex justify-center" } }} />
+            <UserProfile routing="path" path={`${basePath}/account`} appearance={clerkProfileAppearance} />
           </div>
         )}
       </main>
@@ -433,7 +431,7 @@ function NotFound() {
       <TopBar />
       <main className="mx-auto max-w-xl px-6 pt-20 text-center">
         <p className="sc-label">Missing</p>
-        <h1 className="mt-3 text-3xl font-bold text-white">That page isn't here.</h1>
+        <h1 className="mt-3 text-3xl font-bold text-[#23292e]">That page isn&apos;t here.</h1>
         <Link href="/" className="sc-btn mt-8" data-testid="link-back-home">Back to start</Link>
       </main>
     </Ground>
