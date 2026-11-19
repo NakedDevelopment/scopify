@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "homeowner": {
+    "name": "Jordan Example",
+    "address": "12 Oak Street",
+    "city": "Montclair",
+    "state": "NJ",
+    "zip": "07042"
+  },
+  "architect": { "name": "Alex Architect", "firm": "Example Studio" },
+  "audit": {
+    "n": 1,
+    "label": "Post-site visit",
+    "note": "Fixture snapshot for v3 design review.",
+    "issuedAt": "2026-11-01T14:00:00.000Z",
+    "totals": { "lowEnd": 198000, "total": 245000 },
+    "lineItems": {
+      "renovations": [{ "uid": "sp-fixture-1", "name": "Kitchen", "value": 185000, "details": ["Floor: 1st Floor"] }],
+      "additions": [],
+      "upgrades": [{ "name": "Windows — 1st floor", "value": 13000 }]
+    },
+    "spaces": [{
+      "uid": "sp-fixture-1",
+      "mode": "renovation",
+      "finish": "Good",
+      "intensity": "Full Gut / From Scratch"
+    }]
+  }
+}

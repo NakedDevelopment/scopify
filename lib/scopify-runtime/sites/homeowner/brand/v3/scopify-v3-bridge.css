@@ -147,7 +147,12 @@ button.go {
   padding: 12px 20px;
 }
 
-.body {
+.fld {
+  margin-bottom: 28px;
+}
+
+.body,
+.main-inner {
   max-width: 860px;
   padding-bottom: 120px;
 }

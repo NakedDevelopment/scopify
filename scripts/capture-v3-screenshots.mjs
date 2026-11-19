@@ -12,7 +12,12 @@ const outDir = process.argv[3] || "/opt/cursor/artifacts/scopify-v3-screenshots/
 
 const routes = [
   { id: "landing", path: "/" },
-  { id: "calculator-welcome", path: "/?step=1" },
+  { id: "calculator-step-1", path: "/?v3fixture=1&calcStep=1" },
+  { id: "calculator-step-2", path: "/?v3fixture=1&calcStep=2" },
+  { id: "calculator-step-3", path: "/?v3fixture=1&calcStep=3" },
+  { id: "calculator-step-4", path: "/?v3fixture=1&calcStep=4" },
+  { id: "calculator-step-5", path: "/?v3fixture=1&calcStep=5" },
+  { id: "calculator-submitting", path: "/?v3fixture=1&submitting=1" },
   { id: "qpo", path: "/qpo.html" },
   { id: "myscopify", path: "/myscopify.html" },
   { id: "send", path: "/send.html" },
@@ -20,6 +25,19 @@ const routes = [
   { id: "contract", path: "/contract.html" },
   { id: "consult-wrapup", path: "/consult-wrapup.html" },
   { id: "market-boston", path: "/boston" },
+];
+
+const architectRoutes = [
+  { id: "architect-qpo-detail", path: "/qpo-detail.html?v3fixture=1" },
+  { id: "architect-revisions", path: "/revisions.html?v3fixture=1&dealId=fixture" },
+  { id: "architect-audit-editor", path: "/audit-editor.html?v3fixture=1&dealId=fixture" },
+  { id: "architect-audit-print", path: "/audit-print.html?v3fixture=1" },
+];
+const architectBeforeRoutes = [
+  { id: "architect-qpo-detail", path: "/qpo-detail.html?dealId=999" },
+  { id: "architect-revisions", path: "/revisions.html?dealId=999" },
+  { id: "architect-audit-editor", path: "/audit-editor.html?dealId=999" },
+  { id: "architect-audit-print", path: "/audit-print.html?dealId=999&n=1" },
 ];
 
 const widths = [
@@ -31,7 +49,13 @@ await mkdir(outDir, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const manifest = [];
 
-for (const route of routes) {
+const mode = process.argv[4] || "";
+const allRoutes =
+  mode === "architect" ? architectRoutes :
+  mode === "architect-before" ? architectBeforeRoutes :
+  routes;
+
+for (const route of allRoutes) {
   for (const vp of widths) {
     const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
     const url = base.replace(/\/$/, "") + route.path;
