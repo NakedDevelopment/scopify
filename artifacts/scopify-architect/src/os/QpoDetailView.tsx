@@ -46,13 +46,19 @@ function hoursLeft(expiresAt?: string | null): number | null {
   return h;
 }
 
+const GOAL_LABELS: Record<string, string> = {
+  "dedicated-office": "Dedicated office or study space",
+  "ample-natural-light": "Ample natural light",
+  "open-concept-living": "Open-concept living areas",
+};
+
 function goalChips(tags?: string, goals?: string): string[] {
   if (tags) {
     return tags
       .split(/[;,]/)
       .map((s) => s.trim())
       .filter(Boolean)
-      .map((t) => t.replace(/-/g, " "));
+      .map((t) => GOAL_LABELS[t] || t.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()));
   }
   if (goals) return goals.split(/[,;]/).map((s) => s.trim()).filter(Boolean);
   return [];
@@ -295,12 +301,6 @@ export function QpoDetailView({
             <span>LOW END</span>
             <strong>{usd(lowEnd)}</strong>
           </div>
-          <Link
-            href={`${functionsBase()}/qpo-detail.html?dealId=${encodeURIComponent(deal.id)}${v3FixtureSearch()}`}
-            className="sc-os-qpo-full sc-btn-ghost text-xs mt-3"
-          >
-            Open full outline
-          </Link>
         </section>
       </div>
     </div>

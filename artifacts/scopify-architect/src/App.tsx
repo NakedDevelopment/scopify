@@ -229,9 +229,14 @@ function Home() {
 
 function AuthFrame({ children }: { children: ReactNode }) {
   return (
-    <Ground>
-      <TopBar />
-      <div className="flex justify-center px-4 pb-20 pt-4 md:pt-10">{children}</div>
+    <Ground className="sc-os-auth">
+      <div className="sc-os-auth-bar">
+        <Link href="/" className="flex items-center gap-2">
+          <img src={`${basePath}/logo.svg`} alt="" className="h-8 w-8" />
+          <Wordmark />
+        </Link>
+      </div>
+      <div className="flex justify-center px-4 pb-20 pt-8 md:pt-12">{children}</div>
     </Ground>
   );
 }

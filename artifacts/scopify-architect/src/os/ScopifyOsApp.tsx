@@ -4,7 +4,7 @@ import { useClerk } from "@clerk/react";
 import { Archive, Briefcase, Calendar, Inbox, LayoutGrid, LogOut, RefreshCw, Users } from "lucide-react";
 import { Wordmark } from "./Wordmark";
 import { boardStage, courtTag, KANBAN_STAGES } from "./stages";
-import { firmInitials, usd } from "./format";
+import { personInitials, usd } from "./format";
 import { useDashboardData } from "./useDashboardData";
 import { PracticeView } from "./PracticeView";
 import { QpoDetailView } from "./QpoDetailView";
@@ -44,16 +44,15 @@ function Kpi({ label, value, sub, dark }: { label: string; value: string; sub?: 
   );
 }
 
-function LeadRow({ deal, basePath }: { deal: QpoDeal; basePath: string }) {
+function WaitRow({ deal, basePath, borderTop }: { deal: QpoDeal; basePath: string; borderTop?: boolean }) {
   const rank = (deal.otherArchitectCount ?? 0) + 1;
   const meta = [deal.city, deal.scope].filter(Boolean).join(" · ");
   return (
-    <Link className="sc-os-lead" href={dealDetailHref(basePath, deal.id)}>
-      <span className="sc-os-av">{deal.homeownerName.charAt(0)}</span>
+    <Link className={`sc-os-wait-row${borderTop ? " bordered" : ""}`} href={dealDetailHref(basePath, deal.id)}>
+      <span className="sc-os-av sc-os-av-row">{deal.homeownerName.charAt(0)}</span>
       <div className="b">
         <div className="n">
-          {deal.homeownerName}{" "}
-          <span className="sc-os-rank-inline">Rank #{rank}</span>
+          {deal.homeownerName} <span className="sc-os-rank-inline">Rank #{rank}</span>
         </div>
         <div className="m">{meta || `ZIP ${deal.zip}`}</div>
       </div>
@@ -63,6 +62,10 @@ function LeadRow({ deal, basePath }: { deal: QpoDeal; basePath: string }) {
       </div>
     </Link>
   );
+}
+
+function LeadRow(props: { deal: QpoDeal; basePath: string }) {
+  return <WaitRow {...props} />;
 }
 
 function OverviewView({ data, basePath }: { data: DashboardPayload; basePath: string }) {
@@ -99,12 +102,14 @@ function OverviewView({ data, basePath }: { data: DashboardPayload; basePath: st
           sub={`$99 cycle + $399 × ${held} consultations`}
         />
       </div>
-      <div className="sc-os-card">
-        <div className="sc-os-card-h">Waiting on you</div>
+      <div className="sc-os-card sc-os-card-flush">
+        <div className="sc-os-card-h sc-os-card-h-pad">Waiting on you</div>
         {waitingLeads(data).length ? (
-          waitingLeads(data).map((d) => <LeadRow key={d.id} deal={d} basePath={basePath} />)
+          waitingLeads(data).map((d, i) => (
+            <WaitRow key={d.id} deal={d} basePath={basePath} borderTop={i > 0} />
+          ))
         ) : (
-          <p className="sc-os-empty">Nothing needs your attention right now.</p>
+          <p className="sc-os-empty sc-os-empty-inset">Nothing needs your attention right now.</p>
         )}
       </div>
     </>
@@ -127,7 +132,13 @@ function InboxView({ data, basePath }: { data: DashboardPayload; basePath: strin
       {data.billing?.needsCardToAccept ? (
         <div className="sc-os-note warn">Add a card before your first accept — required by billing policy.</div>
       ) : null}
-      {inbox.length ? inbox.map((d) => <LeadRow key={d.id} deal={d} basePath={basePath} />) : (
+      {inbox.length ? (
+        <div className="sc-os-card sc-os-card-flush">
+          {inbox.map((d, i) => (
+            <WaitRow key={d.id} deal={d} basePath={basePath} borderTop={i > 0} />
+          ))}
+        </div>
+      ) : (
         <p className="sc-os-empty">No new requests in your ZIPs above your minimum.</p>
       )}
     </>
@@ -268,6 +279,12 @@ export function ScopifyOsApp({
   const activeDeal = dealId && payload ? payload.qpos.find((d) => d.id === dealId) : undefined;
   const practiceName = payload?.practice?.firm;
   const profileName = payload?.practice?.contactName || displayName;
+  const navActive: OsNavId =
+    activeDeal?.status === "consultation-requested"
+      ? "inbox"
+      : activeDeal
+        ? "consult"
+        : nav;
 
   const body =
     !payload ? null : activeDeal ? (
@@ -295,9 +312,6 @@ export function ScopifyOsApp({
         <div className="sc-os-brand">
           <img src={`${basePath}/logo.svg`} alt="" className="h-7 w-7 brightness-0 invert" />
           <Wordmark size={17} light />
-          <span className="sc-os-badge-ds" title="Design system">
-            DS
-          </span>
         </div>
         <nav className="mt-2 flex flex-col gap-1">
           {NAV.map((item) => {
@@ -308,8 +322,11 @@ export function ScopifyOsApp({
               <button
                 key={item.id}
                 type="button"
-                className={`sc-os-nav${nav === item.id ? " on" : ""}`}
-                onClick={() => setNav(item.id)}
+                className={`sc-os-nav${navActive === item.id ? " on" : ""}`}
+                onClick={() => {
+                  setNav(item.id);
+                  if (dealId && onDealBack) onDealBack();
+                }}
               >
                 <Icon className="h-4 w-4 shrink-0 opacity-80" />
                 {item.label}
@@ -319,7 +336,7 @@ export function ScopifyOsApp({
           })}
         </nav>
         <div className="sc-os-side-foot">
-          <span className="sc-os-av sc-os-av-on-dark">{firmInitials(profileName, practiceName)}</span>
+          <span className="sc-os-av sc-os-av-on-dark">{personInitials(profileName, practiceName)}</span>
           <div className="min-w-0 flex-1">
             <div className="font-semibold text-sm text-white truncate">{profileName}</div>
             <div className="text-xs text-white/65 truncate">{practiceName || email}</div>

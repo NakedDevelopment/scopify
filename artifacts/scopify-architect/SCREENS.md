@@ -1,6 +1,8 @@
 # Architect portal screen map (cursor/architect-portal-design-9e5e)
 
-Design reference: `/cursor/stores/bot/scopify-starter-design-1120/` (PNG exports; HTML/CSS when present overrides PNG).
+Design reference: `/cursor/stores/bot/scopify-starter-design-1120/3-architect-design-target.png` (layout source of truth).
+
+**Not** layout source: `source/scopify3-design/` (legacy) — colors/fonts only if needed. Prototype v2 export under `source/prototype-v2/architect-portal/` is reference for tokens, not page structure.
 
 ## Screen inventory
 

@@ -82,17 +82,6 @@ export const OS_DASHBOARD_FIXTURE: DashboardPayload = {
       lowEndCost: 344000,
     },
     {
-      id: "L6",
-      homeownerName: "Sam & Jo B.",
-      city: "Norwalk, CT",
-      zip: "06851",
-      scope: "Kitchen + half bath",
-      status: "completed",
-      consultationStage: "draft-under-review",
-      totalCost: 173300,
-      lowEndCost: 152000,
-    },
-    {
       id: "L7",
       homeownerName: "Gwen H.",
       city: "Westport, CT",
