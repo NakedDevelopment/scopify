@@ -4587,7 +4587,7 @@ function boot(){
 // Submit — scope in, dollars out
 // ══════════════════════════════════════════════════════════════
 function buildPayload(){
-  return {
+  var payload = {
     email: S.form.email.trim(),
     formData: {
       schemaVersion: 2,
@@ -4636,6 +4636,13 @@ function buildPayload(){
       })
     }
   };
+  if (S.dealId) payload.dealId = S.dealId;
+  try {
+    if (window.ScopifySession && ScopifySession.loginAuthBody) {
+      Object.assign(payload, ScopifySession.loginAuthBody());
+    }
+  } catch (e) {}
+  return payload;
 }
 
 var ERROR_COPY = {
@@ -4767,6 +4774,10 @@ function doSubmit(){
           var digits = String(S.form.cellPhone || '').replace(/\D/g, '');
           if (window.ScopifySession && S.form.email && digits.length >= 4) {
             ScopifySession.save(String(S.form.email).trim().toLowerCase(), digits.slice(-4));
+          }
+          if (window.ScopifySession && ScopifySession.saveLoginTicket &&
+              res.j.loginSig && res.j.loginExp) {
+            ScopifySession.saveLoginTicket(res.j.loginSig, res.j.loginExp);
           }
         } catch (e) { /* session is a convenience; the redirect still happens */ }
         // The server returned a dealId, so a QPO provably exists. This is the
