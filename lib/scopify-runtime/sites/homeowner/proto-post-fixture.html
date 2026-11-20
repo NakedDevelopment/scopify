@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scopify — prototype post-flow fixture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/brand/v2/homeowner-prototype-v2.css">
+</head>
+<body>
+  <div id="app"></div>
+  <script src="/prototype-v2-ui.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('v3fixture') !== '1') {
+        document.getElementById('app').innerHTML = '<main class="wrap" style="padding:40px"><p>Add <code>?v3fixture=1&amp;screen=status:sent</code> to preview post-outline screens.</p></main>';
+        return;
+      }
+      var screen = params.get('screen') || 'status:sent';
+      document.body.classList.add('proto-v2-page');
+      document.getElementById('app').innerHTML = window.ScopifyProtoV2.postFlowFixture(screen);
+    })();
+  </script>
+</body>
+</html>

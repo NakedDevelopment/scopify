@@ -482,3 +482,13 @@ body.proto-v2-page .segpill{border:0;background:none;padding:8px 14px;border-rad
 body.proto-v2-page .segpill.on{background:var(--ink);color:#fff}
 body.proto-v2-page .morespaces,body.proto-v2-page .moreline select{width:100%;max-width:420px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;background:#fff}
 body.proto-v2-page .chips + .variants{margin-top:0}
+body.proto-v2-page .proto-advanced-scope{margin-top:8px;padding-top:18px;border-top:1px dashed var(--line);grid-column:1/-1}
+body.proto-v2-page .proto-advanced-scope .grp{margin-top:14px}
+body.proto-v2-page .proto-advanced-scope .needs{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+body.proto-v2-page .space-card .sc-h.room-h h4{margin:0;font-size:19px;letter-spacing:-.015em;flex:1}
+body.proto-v2-page .space-card .segpills{margin:0 24px 12px;grid-column:1/-1}
+body.proto-v2-page .proto-picker{margin:6px 0 18px;padding:0;background:transparent;border:0;box-shadow:none}
+body.proto-v2-page .proto-picker .tabs{margin-bottom:16px}
+body.proto-v2-page .proto-picker .tab{flex:0 0 auto;min-width:max-content}
+body.proto-v2-page .proto-picker .chips{margin-top:4px}
+body.proto-v2-page .proto-picker .morespaces{border:1.5px solid var(--line);border-radius:999px;padding:11px 18px;font-size:15px;font-weight:600;background:#fff;color:var(--ink)}

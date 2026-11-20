@@ -1340,6 +1340,16 @@ var INTENSITY_LABEL = {
   'Good Update / Reconfigure': 'Good update / reconfigure',
   'Replace / Refinish Only': 'Replace / refinish only'
 };
+var INTENSITY_SHORT = {
+  'Full Gut / From Scratch': 'Full gut',
+  'Good Update / Reconfigure': 'Reconfigure',
+  'Replace / Refinish Only': 'Refinish'
+};
+var INTENSITY_HELP = {
+  'Full Gut / From Scratch': 'Down to the studs',
+  'Good Update / Reconfigure': 'Move walls, keep bones',
+  'Replace / Refinish Only': 'Surfaces only'
+};
 
 var TIER_LABEL = {
   main: 'The main fixtures',
@@ -1420,6 +1430,7 @@ var S = {
   heroIdx: 0,
   geo: null,               // {stateName, directoryCount, covered}
   spaces: [], upgrades: [],
+  protoFurnish: {},
   renoTab: null, addTab: null,
   upgradeFilter: '',
   uidSeq: 0,
@@ -3231,7 +3242,8 @@ function trunkPickerHtml(mode, labelledList){
   var sorted = SD.trunks.slice().sort(function(a, b){
     return (trunkRank(a) - trunkRank(b)) || trunkLabel(a).localeCompare(trunkLabel(b));
   });
-  var h = '<div class="trunkwrap">';
+  var wrapCls = proto ? 'proto-picker' : 'trunkwrap';
+  var h = '<div class="' + wrapCls + '">';
   if(proto){
     h += '<div class="tabs" role="tablist">';
     sorted.forEach(function(x){
@@ -3292,6 +3304,46 @@ function roomListHtml(mode){
   }).join('') + '</div>';
 }
 
+function protoRoomUpgradeButtons(sp){
+  var list = SD.roomUpgrades ? SD.roomUpgrades() : [];
+  if(!list.length) return '';
+  return list.slice(0, 6).map(function(u){
+    var on = S.upgrades.some(function(x){ return x.spaceUid === sp.uid && x.id === u.id && x.qty > 0; });
+    var lbl = upgradeLabel(u.name).split(';')[0].split(',')[0];
+    return '<button type="button" class="' + (on ? 'on' : '') + '" data-proto-rup="' + esc(u.id) + '" data-u="' + esc(sp.uid) + '">' + esc(lbl) + '</button>';
+  }).join('');
+}
+
+function protoRoomCoreHtml(sp){
+  S.protoFurnish = S.protoFurnish || {};
+  var builtin = S.protoFurnish[sp.uid] !== false;
+  var intensity = sp.intensity || 'Full Gut / From Scratch';
+  var h = '<div><p class="lbl">Floor</p><div class="mini">' +
+    FLOORS.map(function(f){
+      var short = f === '3rd/attic' ? '3rd/attic' : f;
+      return '<button type="button" class="' + (sp.floor === f ? 'on' : '') + '" data-proto-sp data-u="' + esc(sp.uid) + '" data-k="floor" data-v="' + esc(f) + '">' + esc(short) + '</button>';
+    }).join('') + '</div></div>';
+  h += '<div><p class="lbl">Finish quality</p><div class="seg">' +
+    FINISHES.map(function(f){
+      return '<button type="button" class="' + ((sp.finish || 'Good') === f ? 'on' : '') + '" data-proto-sp data-u="' + esc(sp.uid) + '" data-k="finish" data-v="' + esc(f) + '">' + esc(f) + '</button>';
+    }).join('') + '</div></div>';
+  if(sp.mode === 'renovation'){
+    h += '<div><p class="lbl">How much work</p><div class="seg">' +
+      INTENSITIES.map(function(f){
+        return '<button type="button" class="' + (intensity === f ? 'on' : '') + '" data-proto-sp data-u="' + esc(sp.uid) + '" data-k="intensity" data-v="' + esc(f) + '">' + esc(INTENSITY_SHORT[f] || f) + '</button>';
+      }).join('') + '</div><p class="help">' + esc(INTENSITY_HELP[intensity] || '') + '</p></div>';
+  }
+  h += '<div><p class="lbl">Furnishings</p><div class="seg">' +
+    '<button type="button" class="' + (builtin ? 'on' : '') + '" data-proto-furnish data-u="' + esc(sp.uid) + '" data-v="1">Built-in</button>' +
+    '<button type="button" class="' + (!builtin ? 'on' : '') + '" data-proto-furnish data-u="' + esc(sp.uid) + '" data-v="0">Free-standing</button></div></div>';
+  var rup = protoRoomUpgradeButtons(sp);
+  if(rup){
+    h += '<div class="full"><p class="lbl">Room upgrades \u00B7 optional</p><div class="mini">' + rup + '</div></div>';
+  }
+  h += '<div class="full"><p class="lbl">Note for your architect \u00B7 optional</p><input class="note" data-note="' + esc(sp.uid) + '" maxlength="200" placeholder="Anything unusual about this space?" value="' + esc(sp.note || '') + '"></div>';
+  return h;
+}
+
 function spaceCardHtml(sp, label){
   var act = SD.activities[sp.activity];
   if(!act) return '';
@@ -3313,6 +3365,7 @@ function spaceCardHtml(sp, label){
     '<div class="sc-h' + (protoCard ? ' room-h' : '') + '">' + (protoCard ? '<h4>' : '<h3>') + esc(label) +
       (parentDef ? '<small>companion to the ' + esc(roomLabel(parentDef.room).toLowerCase()) + '</small>' : '') +
     (protoCard ? '</h4>' : '</h3>') +
+    (protoCard ? '<span class="price tabular">$—</span>' : '') +
     '<button type="button" class="rm" data-del="' + esc(sp.uid) + '">Remove</button></div>';
 
   // Three mutually exclusive options, directly under the title. The
@@ -3378,27 +3431,32 @@ function spaceCardHtml(sp, label){
   h += frontYardHtml(sp);
 
   h += '<div class="sc-body' + (protoCard ? ' room-b' : '') + '">';
-  h += '<div class="' + (sp.mode === 'renovation' ? 'three' : 'two') + '">' +
-    '<div><label class="f">Which floor</label><select data-sp="' + esc(sp.uid) + '" data-f="floor">' +
-      FLOORS.map(function(f){
-        return '<option value="' + f + '"' + (sp.floor === f ? ' selected' : '') + '>' + esc(FLOOR_LABEL[f]) + '</option>';
-      }).join('') +
-    '</select></div>' +
-    '<div><label class="f">Finish level</label><select data-sp="' + esc(sp.uid) + '" data-f="finish">' +
-      FINISHES.map(function(f){
-        return '<option value="' + f + '"' + (sp.finish === f ? ' selected' : '') + '>' + esc(FINISH_LABEL[f]) + '</option>';
-      }).join('') +
-    '</select></div>';
-  if(sp.mode === 'renovation'){
-    h += '<div><label class="f">How much work</label><select data-sp="' + esc(sp.uid) + '" data-f="intensity">' +
-      INTENSITIES.map(function(f){
-        return '<option value="' + esc(f) + '"' + (sp.intensity === f ? ' selected' : '') + '>' + esc(INTENSITY_LABEL[f]) + '</option>';
-      }).join('') +
-    '</select></div>';
+  if(protoCard){
+    h += protoRoomCoreHtml(sp);
+    h += '<div class="full proto-advanced-scope">';
+    h += whereHtml(sp);
+  } else {
+    h += '<div class="' + (sp.mode === 'renovation' ? 'three' : 'two') + '">' +
+      '<div><label class="f">Which floor</label><select data-sp="' + esc(sp.uid) + '" data-f="floor">' +
+        FLOORS.map(function(f){
+          return '<option value="' + f + '"' + (sp.floor === f ? ' selected' : '') + '>' + esc(FLOOR_LABEL[f]) + '</option>';
+        }).join('') +
+      '</select></div>' +
+      '<div><label class="f">Finish level</label><select data-sp="' + esc(sp.uid) + '" data-f="finish">' +
+        FINISHES.map(function(f){
+          return '<option value="' + f + '"' + (sp.finish === f ? ' selected' : '') + '>' + esc(FINISH_LABEL[f]) + '</option>';
+        }).join('') +
+      '</select></div>';
+    if(sp.mode === 'renovation'){
+      h += '<div><label class="f">How much work</label><select data-sp="' + esc(sp.uid) + '" data-f="intensity">' +
+        INTENSITIES.map(function(f){
+          return '<option value="' + esc(f) + '"' + (sp.intensity === f ? ' selected' : '') + '>' + esc(INTENSITY_LABEL[f]) + '</option>';
+        }).join('') +
+      '</select></div>';
+    }
+    h += '</div>';
+    h += whereHtml(sp);
   }
-  h += '</div>';
-  // Room note, under the floor / finish / work row (28 Oct 2026).
-  h += whereHtml(sp);
 
 
   // Features, grouped by tier. Only what is in the basket is listed —
@@ -3537,8 +3595,11 @@ function spaceCardHtml(sp, label){
     h += '</div>';
   }
 
+  if(protoCard) h += '</div>';  // .proto-advanced-scope
   h += '</div>';  // .sc-body
-  h += '<div class="sc-foot"><button type="button" class="totop" data-totop="1">\u2191 Back to the room list</button></div>';
+  if(!protoCard){
+    h += '<div class="sc-foot"><button type="button" class="totop" data-totop="1">\u2191 Back to the room list</button></div>';
+  }
 
   if(stackOn(sp)){
     h += '<div class="stack">Plumbing riser included. This room has a sink or a washing machine and ' +
@@ -4371,6 +4432,22 @@ document.addEventListener('click', function(e){
     return;
   }
 
+  if(a('data-proto-sp')){
+    setSpace(a('data-u'), a('data-k'), a('data-v'));
+    return;
+  }
+  if(a('data-proto-furnish')){
+    S.protoFurnish = S.protoFurnish || {};
+    S.protoFurnish[a('data-u')] = a('data-v') === '1';
+    render();
+    return;
+  }
+  if(a('data-proto-rup')){
+    var rid = a('data-proto-rup'), suid = a('data-u');
+    var cur = S.upgrades.filter(function(x){ return x.id === rid && x.spaceUid === suid; })[0];
+    setUpgrade(rid, 'qty', (cur && cur.qty > 0) ? 0 : 1, suid);
+    return;
+  }
   if(a('data-proto-hup')){
     var hid = a('data-proto-hup');
     var hu = S.upgrades.filter(function(x){ return x.id === hid && !x.spaceUid; })[0];
@@ -4900,11 +4977,37 @@ function applyV3Fixture(params){
     S.step = 7;
   }
   if(step >= 4 && !spacesIn('renovation').length){
-  var kitchenActs = Object.keys(SD.activities || {}).filter(function(k){
-      return SD.activities[k] && SD.activities[k].rooms && SD.activities[k].rooms.kitchen;
+    var kitchen = null;
+    Object.keys(SD.activities || {}).forEach(function(act){
+      if(kitchen) return;
+      var a = SD.activities[act];
+      if(!a || !a.rooms) return;
+      a.rooms.forEach(function(r){
+        if(kitchen) return;
+        if(r.id === 'kitchen' || String(r.room || '').toLowerCase().indexOf('kitchen') !== -1){
+          kitchen = { act: act, roomId: r.id };
+        }
+      });
     });
-    var act = kitchenActs[0] || Object.keys(SD.activities || {})[0];
-    if(act) addSpace(act, 'kitchen', 'renovation', null);
+    if(kitchen){
+      var made = addSpace(kitchen.act, kitchen.roomId, 'renovation', null);
+      if(made && USE_PROTO_V2) made.note = 'Open to the family room if possible';
+    }
+  }
+  if(step >= 5 && !spacesIn('addition').length){
+    var addPick = null;
+    Object.keys(SD.activities || {}).forEach(function(act){
+      if(addPick) return;
+      var a = SD.activities[act];
+      if(!a || !a.rooms) return;
+      a.rooms.forEach(function(r){
+        if(addPick) return;
+        if(r.id === 'family-room' || String(r.room || '').toLowerCase().indexOf('family') !== -1){
+          addPick = { act: act, roomId: r.id };
+        }
+      });
+    });
+    if(addPick) addSpace(addPick.act, addPick.roomId, 'addition', null);
   }
   if(step >= 6 && !S.upgrades.filter(function(u){ return u.qty > 0; }).length){
     var list = SD.houseUpgrades ? SD.houseUpgrades() : (SD.upgrades || []);

@@ -4,7 +4,7 @@
  * Usage:
  *   node scripts/capture-prototype-parity.mjs <screen> [prodBase] [protoPort] [outDir]
  *
- * Screens: landing, flow:0 … flow:5, calc, results
+ * Screens: landing, flow:0 … flow:5, calc, results, send, status:*, book, notnow
  */
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -35,6 +35,11 @@ const prodRoutes = {
   calc: '/?v3fixture=1&calcStep=7&submitting=1',
   results: '/qpo.html?v3fixture=1',
   send: '/send.html?v3fixture=1',
+  'status:sent': '/proto-post-fixture.html?v3fixture=1&screen=status:sent',
+  'status:acc': '/proto-post-fixture.html?v3fixture=1&screen=status:acc',
+  'status:booked': '/proto-post-fixture.html?v3fixture=1&screen=status:booked',
+  book: '/proto-post-fixture.html?v3fixture=1&screen=book',
+  notnow: '/proto-post-fixture.html?v3fixture=1&screen=notnow',
 };
 
 function startProtoServer() {
