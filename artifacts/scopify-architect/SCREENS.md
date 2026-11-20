@@ -1,14 +1,14 @@
 # Architect portal screen map (cursor/architect-portal-design-9e5e)
 
-Design reference: `/cursor/stores/bot/scopify-starter-design-1120/3-architect-design-target.png` (layout source of truth).
+Design reference: `source/prototype-v2/Scopify Prototype v2.html` — markup, CSS, and copy for Scopify OS (`.demo` toolbar omitted in production).
 
-**Not** layout source: `source/scopify3-design/` (legacy) — colors/fonts only if needed. Prototype v2 export under `source/prototype-v2/architect-portal/` is reference for tokens, not page structure.
+PNG `3-architect-design-target.png` and `source/scopify3-design/` are legacy hints only. Do **not** use `source/prototype-v2/architect-portal/` (Pipeline board) as OS layout.
 
 ## Screen inventory
 
 | # | Design screen | Target implementation | Source / API | ETA |
 |---|---------------|----------------------|--------------|-----|
-| 1 | Sign-in | `src/App.tsx` → `SignInPage` (Clerk) | Clerk + `VITE_CLERK_*` | T+15m |
+| 1 | Sign-in (`os-signin`) | `App.tsx` → `AuthFrame` + Clerk `SignIn` | Clerk + v2 split hero | shipped |
 | 2 | Sign-up | `SignUpPage` | Clerk | T+15m |
 | 3 | Post sign-in / portal | `UserPortalPage` → `ScopifyOsApp` | `/api/auth/session`, `get-qpos` | T+30m |
 | 4 | Overview | `ScopifyOsApp` `OverviewView` | `get-qpos` / `?v3fixture=1` | T+45m |
@@ -17,7 +17,9 @@ Design reference: `/cursor/stores/bot/scopify-starter-design-1120/3-architect-de
 | 7 | Clients | `ClientsView` | `get-qpos` | T+60m |
 | 8 | My Practice | `PracticeView` (tabs) | `billing` + `update-profile` (read via fixture/live) | T+90m |
 | 9 | Archive | `ArchiveView` | `get-qpos` | T+60m |
-| 10 | Homeowner / QPO detail | `QpoDetailView` + route `/user-portal/deal/:dealId` | `get-qpo-detail`, `update-qpo` | T+75m |
+| 10 | Lead detail (`os-lead:L*`) | `QpoDetailView` + `/user-portal/deal/:dealId` | `get-qpo-detail`, `update-qpo`; fixture L2–L8 | shipped |
+| 10b | Consultation room (`os-room`) | `ConsultationRoomView` + `/user-portal/room/:dealId` | UI shell; fixture L4 | shipped |
+| 10c | Add card (`os:addcard`) | `AddCardModal` | Stripe/billing TBD | shell shipped |
 | 11 | Audit editor | Legacy `lib/.../audit-editor.html` | existing static (linked from clients) | T+120m (parity pass) |
 | 12 | Revisions | Legacy `revisions.html` | existing static | T+120m |
 | 13 | Landing (signed out) | `Home` in `App.tsx` | static | T+30m |
