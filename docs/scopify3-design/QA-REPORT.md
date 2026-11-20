@@ -219,11 +219,13 @@ Repo **source** still points at pre-alpha (`myscopify.html`, `qpo.html`); **serv
 
 Earlier `qa-live-myscopify-*` / `qa-live-qpo-*` captures were **duplicate gate frames** (same MD5 for all 1440px files) and were **removed**; replaced by the `qa-live-blocker-*` set above.
 
-### Unblock options (out of PR #5 scope)
+### Unblock (follow-up PR)
 
-1. Exempt `homeowner-login` from `retiredNames` on the Replit **backend** slice only, or proxy it to pre-alpha.
-2. Stop rewriting homeowner API base to `/backend/` for phone+email auth while Clerk homeowner migration is pending.
-3. Re-run `node scripts/qa-live-homeowner-screenshots.mjs` after deploy fix for signed-in tab + QPO/send/results screenshots.
+`homeowner-login` and related homeowner phone+email handlers are removed from the migration **retired** set and listed in `homeownerPhoneAuthBypassNames` (`auth.cjs` / `shim.cjs` `previewGuard`). Architect password routes (`login`, `signup`, `change-password`) and Clerk-gated CRM routes (`get-qpos`, etc.) stay unchanged.
+
+After deploy: re-run `node scripts/qa-live-homeowner-screenshots.mjs` for signed-in tab + QPO/send/results screenshots.
+
+**Verify locally:** `node --test lib/scopify-runtime/auth.test.cjs` and `node scripts/qa-backend-homeowner-login-smoke.mjs` (full HTTP 200 for QA TEST account on Replit with `SCOPIFY_EXTERNAL_ACTIONS=enabled` + HubSpot connector).
 
 ### Local vs live (gaps 1 / 4 / 5)
 
