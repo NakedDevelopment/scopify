@@ -3,11 +3,7 @@ import { createArchitectApp } from "@workspace/scopify-runtime";
 
 const logger = pino({ name: "scopify-architect" });
 
-const rawPort = process.env.PORT;
-if (!rawPort) {
-  logger.error("PORT environment variable is required");
-  process.exit(1);
-}
+const rawPort = process.env.PORT ?? "24874";
 const port = Number(rawPort);
 if (!Number.isInteger(port) || port <= 0 || port > 65535) {
   logger.error({ rawPort }, "Invalid PORT value");

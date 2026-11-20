@@ -825,7 +825,10 @@
         const res = await fetch(`${API_BASE}/homeowner-login`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, phoneLast4: last4 })
+          body: JSON.stringify(Object.assign(
+            { email, phoneLast4: last4 },
+            (window.ScopifySession && ScopifySession.loginAuthBody) ? ScopifySession.loginAuthBody() : {}
+          ))
         });
         const data = await res.json();
         if (data && data.success) return data;
