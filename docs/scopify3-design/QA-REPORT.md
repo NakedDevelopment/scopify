@@ -1,6 +1,6 @@
 # Scopify v3 design QA report
 
-**Date:** 2026-11-19 (post presentation fixes, PR #3)  
+**Date:** 2026-11-20 (React Scopify OS dashboard on `/user-portal`)  
 **Baseline (before):** Live https://scopify-starter.replit.app (pre-rebuild architect bundle)  
 **After (this branch):** Local `pnpm` stack — homeowner `http://127.0.0.1:8787` with `?v3fixture=1`, architect `http://127.0.0.1:24874/architect/` (fresh Vite build)  
 **Reference:** `docs/scopify3-design/design/*`, `SCREEN-MAPPING.md`, `V3-FIXTURE-HARNESS.md`, `LIVE-ROUTING.md`  
@@ -15,9 +15,9 @@
 
 | Verdict | Before (live) | After (local PR #3) |
 |--------|----------------:|--------------------:|
-| **Pass** | 7 | **31** |
-| **Minor** | 14 | **11** |
-| **Major** | 24 | **5** |
+| **Pass** | 7 | **33** |
+| **Minor** | 14 | **12** |
+| **Major** | 24 | **4** |
 
 **Resolved Major themes on this branch**
 
@@ -29,17 +29,23 @@
 6. **QPO / send** — `?v3fixture=1` static outline + send layouts (`v3-qpo-fixture.js`).
 7. **Renovations picker** — lighter v3 cards (`calculator-v3.css`).
 8. **Architect fixture path** — `GET /fixtures/*` alias for revisions/audit HTML.
-9. **Signed-in architect portal** — presentation **OsShell** (sidebar + KPI strip) on `UserPortal`; not full Babel `scopify-os.html` CRM (see remaining Majors).
+9. **Architect OS dashboard (React)** — `/user-portal` replaces **OsShell** with full nav (Overview, QPO inbox, Consultations Kanban, Clients, Archive, My Practice), KPIs, and customer lists wired to `GET {base}/.netlify/functions/get-qpos?email=` (same endpoint as legacy `app.jsx`). `?v3fixture=1` renders design-aligned sample data for QA (`vite preview` + Playwright).
 
-**Remaining Majors (5)**
+**Remaining Majors (4)**
 
 | # | Screen | Why |
 |---|--------|-----|
 | 1 | myScopify **signed-in** tabs (projects, properties, profile, contract, consult) | QA uses unsigned gate only; real tabs need homeowner session + deal data (no fixture without auth/HubSpot). |
-| 2 | **OS dashboard** parity with `scopify-os.html` | Full OS is legacy Babel + live CRM lists; React Clerk app cannot mount that shell without routing/data migration — **OsShell** is visual stopgap on `/user-portal`. |
-| 3 | Live **Replit** until redeploy | Production may still serve old `index-*.js` until publish runs architect production build (source on branch is correct). |
-| 4 | **QPO / send** without `?v3fixture=1` | Still gated on `dealId` + sign-in (intentional; fixture is QA-only). |
-| 5 | Calculator **results** screen vs design `lead-magnet` step 8 | Post-submit HubSpot/pricing path not duplicated in static fixture (by design). |
+| 2 | **Live CRM data** in migration-safe preview | `previewGuard` returns `503 MIGRATION_SAFE_MODE` for `get-qpos` even with Clerk — UI handles error; live HubSpot lists require `SCOPIFY_EXTERNAL_ACTIONS=enabled` (unchanged by policy). |
+| 3 | **QPO / send** without `?v3fixture=1` | Still gated on `dealId` + sign-in (intentional; fixture is QA-only). |
+| 4 | Calculator **results** screen vs design `lead-magnet` step 8 | Post-submit HubSpot/pricing path not duplicated in static fixture (by design). |
+
+**OS dashboard QA evidence**
+
+| View | Design | React (`?v3fixture=1`) |
+|------|--------|-------------------------|
+| Overview KPIs + waiting list | `design/os-overview` | `local/os-dashboard-overview-{1440,375}.png` |
+| Consultations Kanban | `design/os-overview` (consult section) | `local/os-dashboard-consult-{1440,375}.png` |
 
 **Top remaining Minors**
 
@@ -92,8 +98,10 @@ Paths: `docs/scopify3-design/qa-screenshots/local/*-{1440,375}.png` vs `design/*
 |--------|---------|-------|
 | Sign-in / sign-up | **Pass** | v3 bundle locally. |
 | `/architect/` signed-out | **Minor** | Migration home + KPIs, not OS sidebar. |
-| User portal (signed-in shell) | **Pass** | OsShell presentation; Clerk auth unchanged. |
-| OS Overview vs `scopify-os.html` | **Major** | CRM lists/Kanban not in React app. |
+| User portal (signed-in) | **Pass** | Full React OS dashboard; `get-qpos` + v3fixture harness. |
+| OS Overview vs `scopify-os.html` | **Pass** | KPIs, waiting list, sidebar nav — `local/os-dashboard-overview`. |
+| OS Consultations Kanban | **Pass** | Six stage columns — `local/os-dashboard-consult`. |
+| My Practice editors | **Minor** | Billing readout only; firm/availability/portfolio editors not ported. |
 | QPO detail / revisions / audit + fixture | **Pass** | Fixture JSON + static HTML render. |
 | Legal pages | **Pass** | Unchanged forest legal styling. |
 

@@ -6,6 +6,7 @@ Use `?v3fixture=1` on pages that require auth or live CRM data. Fixtures live un
 |--------|---------------------------|
 | Calculator steps | `/?v3fixture=1&calcStep=1` … `calcStep=7` (1=welcome … 7=review), `submitting=1` |
 | Homeowner QPO | `/qpo.html?v3fixture=1`, `/send.html?v3fixture=1` |
+| Architect OS dashboard | `/architect/user-portal?v3fixture=1` (static fixture payload; no Clerk) |
 | Architect QPO detail | `/qpo-detail.html?v3fixture=1` |
 | Revisions | `/revisions.html?v3fixture=1&dealId=fixture` |
 | Cost audit editor | `/audit-editor.html?v3fixture=1&dealId=fixture` |
