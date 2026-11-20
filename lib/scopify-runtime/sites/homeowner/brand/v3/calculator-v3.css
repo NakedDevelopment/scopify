@@ -1532,7 +1532,9 @@ input, textarea, select { font-family: inherit; }
 .sent-confirm .s { font-size: 13px; color: var(--secondary); line-height: 1.5; }
 
 /* =================== Scopify3 calculator additions =================== */
-.goal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.goal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:900px){.goal-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.goal-grid{grid-template-columns:1fr}}
 .goal-tile{appearance:none;font:inherit;text-align:left;display:flex;align-items:flex-start;gap:11px;padding:14px 15px;background:#fff;border:1.5px solid var(--teal-border);border-radius:var(--r-card);font-size:14px;font-weight:500;color:var(--text);line-height:1.4;cursor:pointer;transition:all var(--dur) var(--ease)}
 .goal-tile:hover:not(:disabled){border-color:var(--teal);transform:translateY(-1px)}
 .goal-tile.on{border-color:var(--teal);background:var(--teal-light);box-shadow:var(--sh-teal)}

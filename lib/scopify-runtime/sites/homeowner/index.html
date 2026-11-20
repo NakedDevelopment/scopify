@@ -1808,6 +1808,11 @@ function homeCanContinue(){
     isValidUsZip(f.zipCode.trim()) && !!f.homeType && !!f.foundationType;
 }
 
+function calcStepShell(chromeStep, formHtml, footHtml){
+  return chrome(chromeStep) + '<main class="main calc-main"><div class="calc-workspace">' +
+    '<div class="main-inner calc-form-col">' + formHtml + '</div>' + runningTotalHtml() + '</div></main>' + footHtml;
+}
+
 function runningTotalHtml(){
   var zip = (S.form.zipCode || '').trim();
   var zipDisp = zip.length === 5 ? esc(zip) : '\u2014';
@@ -2917,7 +2922,7 @@ function homeHtml(){
   var can = homeCanContinue();
   var form = '<span class="eyebrow">Step 1 of 6 \u00B7 Home</span>' +
     '<h1 class="step-h1">Tell us about <span class="em accent-teal">your home.</span></h1>' +
-    '<p class="step-lede">The basics that drive cost: ZIP code, size and structure. Most homeowners don\u2019t know the technical details. That\u2019s fine. Pick what looks closest.</p>';
+    '<p class="step-lede">The basics that drive cost: ZIP code, size and structure. Most homeowners don\u2019t know the technical details. Pick what looks closest.</p>';
 
   if(S.prefilled){
     form += '<div class="banner info"><strong>Picking up where you left off.</strong> Everything you entered before is still here.</div>';
@@ -2943,29 +2948,39 @@ function homeHtml(){
     '</div></div>' +
     propertyCardsHtml(true);
 
-  return chrome(2) + '<main class="main calc-main"><div class="calc-workspace">' +
-    '<div class="main-inner calc-form-col">' + form + '</div>' + runningTotalHtml() + '</div></main>' +
-    calcFoot('Home', 1, 'Name, ZIP, house and foundation to continue.', 'Continue', 3, can);
+  return calcStepShell(2, form, calcFoot('Home', 1, 'Name, ZIP, house and foundation to continue.', 'Continue', 3, can));
+}
+
+function goalsCanContinue(){
+  return !!(S.form.goalTags && S.form.goalTags.length >= 1);
 }
 
 function goalsHtml(){
   var f = S.form;
-  return chrome(3) + '<main class="main"><div class="main-inner">' +
-    '<span class="eyebrow">Step 2 of 6 \u00B7 Your goals</span>' +
-    '<h1 class="step-h1">What should this project <span class="em">do</span> for you?</h1>' +
-    '<p class="step-lede">Pick up to ' + GOAL_TAG_MAX + '. We use them to match you with architects who care about the same things.</p>' +
+  var can = goalsCanContinue();
+  var picked = f.goalTags.length;
+  var hint = picked === 0
+    ? 'Pick at least one goal to continue.'
+    : (picked >= GOAL_TAG_MAX ? picked + ' of ' + GOAL_TAG_MAX + ' picked — remove one to switch.' : picked + ' of ' + GOAL_TAG_MAX + ' picked.');
+  var form = '<span class="eyebrow">Step 2 of 6 \u00B7 Goals</span>' +
+    '<h1 class="step-h1">What should this project <span class="em accent-teal">do</span> for you?</h1>' +
+    '<p class="step-lede">Pick up to six. We use them to match you with architects who care about the same things.</p>' +
     '<div class="fld" id="goalTagsFld">' +
-      '<div class="chips ' + badIf('goalTags') + '">' +
+      '<div class="goal-grid ' + badIf('goalTags') + '">' +
         GOAL_TAGS.map(function(t){
           var on = f.goalTags.indexOf(t.v) !== -1;
           var full = !on && f.goalTags.length >= GOAL_TAG_MAX;
-          return '<button type="button" class="chip' + (on ? ' on' : '') + (full ? ' full' : '') + '" data-tag="' + t.v + '" aria-pressed="' + on + '">' + esc(t.l) + '</button>';
+          return '<button type="button" class="goal-tile' + (on ? ' on' : '') + '" data-tag="' + t.v + '" aria-pressed="' + on + '"' +
+            (full ? ' disabled' : '') + '>' +
+            '<span class="gt-box" aria-hidden="true">' + (on ? '\u2713' : '') + '</span>' +
+            '<span>' + esc(t.l) + '</span></button>';
         }).join('') +
       '</div>' +
-      '<p class="hint"><span id="goalCount">' + f.goalTags.length + '</span> of ' + GOAL_TAG_MAX + ' picked</p>' +
+      '<p class="hint tabular"><span id="goalCount">' + picked + '</span> of ' + GOAL_TAG_MAX + ' picked' +
+        (picked === 0 ? ' \u2014 pick at least one.' : (picked >= GOAL_TAG_MAX ? ' \u2014 remove one to choose another.' : '.')) + '</p>' +
       errFor('goalTags') +
-    '</div></main>' +
-    foot('Back', 2, 'Step 2 of 6', 'Continue to renovations', 4);
+    '</div>';
+  return calcStepShell(3, form, calcFoot('Home', 2, hint, 'Continue', 4, can));
 }
 
 function step1Html(){ return welcomeHtml(); }
@@ -3557,10 +3572,11 @@ function scopeStepHtml(mode){
   var list = labelledSpaces(mode);
   var sub = isReno ? 'Changing rooms you already have' : 'Building floor area you don\u2019t have';
   if(bandsOn() && S.bands[mode] != null) return lockedSectionHtml(mode, step);
-  var h = chrome(step) + '<main class="main"><div class="main-inner">';
+  var h = '';
+  var stepLabel = step - 1;
 
   if(!list.length){
-    h += '<span class="eyebrow">Step ' + (isReno ? '4' : '5') + ' of 6 · ' + (isReno ? 'Renovations' : 'Additions') + '</span>' +
+    h += '<span class="eyebrow">Step ' + stepLabel + ' of 6 · ' + (isReno ? 'Renovations' : 'Additions') + '</span>' +
       '<h1 class="step-h1">' + (isReno ? 'Renovations' : 'Additions') + '</h1><p class="subtitle">' + sub + '</p>' +
       '<p class="lede tight">' + (isReno
         ? 'A renovation is work in a space that already exists in your home. Nothing here makes ' +
@@ -3572,15 +3588,14 @@ function scopeStepHtml(mode){
       (isReno ? '' : cornerLotHtml()) +
       instructionHtml(isReno);
     if(S.scopeDropped && isReno) h += v1Banner();
-    h += trunkPickerHtml(mode) +
-      '</div></main>' + (bandsOn() ? sectionFoot(mode, step) : foot('Back', step - 1,
-        isReno ? 'Nothing added yet' : 'Nothing added yet',
-        isReno ? 'Skip \u2014 no renovations' : 'Skip \u2014 no additions', step + 1));
-    return h;
+    h += trunkPickerHtml(mode);
+    var footEmpty = bandsOn() ? sectionFoot(mode, step) : foot('Back', step - 1,
+      'Nothing added yet', isReno ? 'Skip \u2014 no renovations' : 'Skip \u2014 no additions', step + 1);
+    return calcStepShell(step, h, footEmpty);
   }
 
   var first = list[0];
-  h += '<span class="eyebrow">Step ' + (isReno ? '4' : '5') + ' of 6 · ' + (isReno ? 'Renovations' : 'Additions') + '</span>' +
+  h += '<span class="eyebrow">Step ' + stepLabel + ' of 6 · ' + (isReno ? 'Renovations' : 'Additions') + '</span>' +
     '<h1 class="step-h1">' + (isReno ? 'Renovations' : 'Additions') + '</h1><p class="subtitle">' + sub + '</p>' +
     '<p class="lede tight">These are the things each room usually holds. Add what you want, take out what you ' +
       'don\u2019t \u2014 that\u2019s how the room gets its size.' +
@@ -3598,10 +3613,10 @@ function scopeStepHtml(mode){
     (isReno ? 'renovate' : 'build') + '</button>';
 
   var n = list.length;
-  h += '</div></main>' + (bandsOn() ? sectionFoot(mode, step) : foot('Back', step - 1,
+  var footFull = bandsOn() ? sectionFoot(mode, step) : foot('Back', step - 1,
     n + (n === 1 ? ' room' : ' rooms') + ' to ' + (isReno ? 'renovate' : 'build'),
-    isReno ? 'Continue to additions' : 'Continue to upgrades', step + 1));
-  return h;
+    isReno ? 'Continue to additions' : 'Continue to upgrades', step + 1);
+  return calcStepShell(step, h, footFull);
 }
 
 function v1Banner(){
@@ -3617,8 +3632,7 @@ function step5Html(){
   var picked = {};
   S.upgrades.forEach(function(u){ if(!u.spaceUid) picked[u.id] = u; });
 
-  var h = chrome(6) + '<main class="main"><div class="main-inner">' +
-    '<span class="eyebrow">Step 5 of 6 · Whole-house work</span>' +
+  var h = '<span class="eyebrow">Step 5 of 6 · Whole house</span>' +
     '<h1 class="step-h1">Whole-house work</h1><p class="subtitle">Work that isn\u2019t tied to one room</p>' +
     '<p class="lede tight">Roofing, siding, heating and cooling, electrical, plumbing, insulation, flooring. ' +
       'Windows, doors and openings for a specific room belong on that room\u2019s card. ' +
@@ -3680,16 +3694,16 @@ function step5Html(){
   });
 
   var n = S.upgrades.filter(function(u){ return u.qty > 0; }).length;
-  return h + '</div></main>' + (bandsOn() ? sectionFoot('house', 6) : foot('Back', 5,
+  var foot5 = bandsOn() ? sectionFoot('house', 6) : foot('Back', 5,
     n ? n + (n === 1 ? ' upgrade added' : ' upgrades added') : 'Nothing added yet',
-    'Continue to review', 6));
+    'Continue to review', 6);
+  return calcStepShell(6, h, foot5);
 }
 
 // ── Step 6 · review ───────────────────────────────────────────
 // A scope review, not a cost summary. There is no number on this page.
 function step6Html(){
-  var h = chrome(7) + '<main class="main"><div class="main-inner">' +
-    '<span class="eyebrow">Step 6 of 6 · Review</span>' +
+  var h = '<span class="eyebrow">Step 6 of 6 · Your number</span>' +
     '<h1 class="step-h1">This is what you\u2019ve asked for.</h1>' +
     (bandsOn()
       ? '<p class="lede">Read it once. Your outline is built entirely from what\u2019s below, and you can ' +
@@ -3807,13 +3821,12 @@ function step6Html(){
   }
 
   var can = canSubmit();
-  h += '</div></main><footer class="actionbar"><div class="actionbar-inner">' +
-    '<button type="button" class="btn btn-ghost go back" data-step="6">\u2190 Back to upgrades</button>' +
-    '<span class="actionbar-meta">' + (S.submitting ? 'Building your outline\u2026' : 'Step 6 of 6') + '</span>' +
+  var foot6 = '<footer class="actionbar"><div class="actionbar-inner calc-actionbar">' +
+    '<button type="button" class="btn btn-ghost go back" data-step="6">\u2190 Whole house</button>' +
+    '<span class="actionbar-meta calc-foot-hint">' + (can ? 'Ready when you are.' : 'Add at least one room or upgrade.') + '</span>' +
     '<button type="button" class="btn btn-primary go" data-submit="1"' + (can && !S.submitting ? '' : ' disabled') + '>' +
-      (S.submitting ? 'Working\u2026' : 'Show me the number \u2192') + '</button>' +
-  '</div></footer>';
-  return h;
+      (S.submitting ? 'Working\u2026' : 'Show me the number \u2192') + '</button></div></footer>';
+  return calcStepShell(7, h, foot6);
 }
 
 function canSubmit(){
@@ -4084,6 +4097,18 @@ document.addEventListener('click', function(e){
     if(i !== -1) tags.splice(i, 1);
     else if(tags.length < GOAL_TAG_MAX) tags.push(v);
     if(S.errors.goalTags) delete S.errors.goalTags;
+    if(S.step === 3){
+      var gbtn = document.querySelector('.go[data-go="4"]');
+      if(gbtn) gbtn.disabled = !goalsCanContinue();
+      var gcnt = document.getElementById('goalCount');
+      if(gcnt) gcnt.textContent = String(S.form.goalTags.length);
+      var ghint = document.querySelector('.calc-foot-hint');
+      if(ghint){
+        var n = S.form.goalTags.length;
+        ghint.textContent = n === 0 ? 'Pick at least one goal to continue.'
+          : (n >= GOAL_TAG_MAX ? n + ' of ' + GOAL_TAG_MAX + ' picked \u2014 remove one to switch.' : n + ' of ' + GOAL_TAG_MAX + ' picked.');
+      }
+    }
     render();
     saveGoalsSoon();
     return;
