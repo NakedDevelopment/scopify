@@ -4,8 +4,9 @@ import { publishableKeyFromHost } from "@clerk/react/internal";
 import { Switch, Route, Redirect, Link, useLocation, Router as WouterRouter } from "wouter";
 import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { useGetAuthSession, getGetAuthSessionQueryKey } from "@workspace/api-client-react";
-import { ArrowRight, ArrowLeft, Lock, LogOut, RefreshCw, ShieldCheck, UserCog } from "lucide-react";
+import { ArrowRight, ArrowLeft, LogOut, RefreshCw, ShieldCheck, UserCog } from "lucide-react";
 import { queryClient } from "./lib/queryClient";
+import { ScopifyOsApp } from "./os/ScopifyOsApp";
 
 // REQUIRED — copy verbatim. Resolves the key from window.location.hostname so the
 // same build serves multiple Clerk custom domains. Do not inline the env var, leave
@@ -131,43 +132,6 @@ function TopBar({ right }: { right?: ReactNode }) {
       </Link>
       <div className="flex items-center gap-2">{right}</div>
     </header>
-  );
-}
-
-const OS_NAV = [
-  { id: "overview", label: "Overview", on: true },
-  { id: "inbox", label: "QPO inbox" },
-  { id: "consult", label: "Consultations" },
-  { id: "clients", label: "Clients" },
-  { id: "practice", label: "My Practice" },
-];
-
-/** Presentation-only OS chrome (scopify-os.html). Nav is disabled until CRM gate lifts. */
-function OsShell({ children, title }: { children: ReactNode; title: string }) {
-  return (
-    <div className="sc-os-shell">
-      <aside className="sc-os-side">
-        <div className="flex items-center gap-2 px-2 pb-4">
-          <Wordmark size={18} />
-          <span className="rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#129788] bg-[#effafc]">OS</span>
-        </div>
-        <div className="mt-4 flex flex-col gap-1">
-          {OS_NAV.map((item) => (
-            <button key={item.id} type="button" disabled className={`sc-os-nav${item.on ? " on" : ""}`} title="Disabled during migration">
-              {item.label}
-            </button>
-          ))}
-        </div>
-        <p className="mt-auto pt-6 text-xs text-[#687f8f]">Full dashboard wiring ships after migration.</p>
-      </aside>
-      <div className="sc-os-main">
-        <p className="sc-label">Scopify OS</p>
-        <h1 className="mt-2 text-3xl font-bold text-[#23292e]">
-          <span className="sc-wordmark">{title}</span>
-        </h1>
-        {children}
-      </div>
-    </div>
   );
 }
 
@@ -306,17 +270,6 @@ function errorCopy(status?: number) {
   return { title: "Could not load your identity", text: "Something went wrong reaching the server." };
 }
 
-function Row({ label, value, testId }: { label: string; value: ReactNode; testId: string }) {
-  return (
-    <div className="grid gap-1 py-4 sm:grid-cols-[180px_1fr]">
-      <dt className="sc-label">{label}</dt>
-      <dd className="text-sm text-[#23292e] break-all" data-testid={testId}>{value}</dd>
-    </div>
-  );
-}
-
-const ROLE_LABEL: Record<string, string> = { pending: "Not assigned", architect: "Architect", homeowner: "Homeowner", admin: "Admin" };
-
 function UserPortalPage() {
   const { isSignedIn } = useAuth();
   const { user } = useUser();
@@ -335,86 +288,48 @@ function UserPortalPage() {
   const err = errorCopy(status);
   const greeting = data?.user.name || user?.firstName || "";
 
+  const portalEmail = data?.user.email || user?.primaryEmailAddress?.emailAddress;
+  const canLoadDashboard = Boolean(isSignedIn) && Boolean(portalEmail);
+
   return (
     <Ground>
       <TopBar right={<>
         <Link href="/account" className="sc-btn-ghost" data-testid="link-account"><UserCog className="h-4 w-4" /> <span className="hidden sm:inline">Account</span></Link>
         <LogoutButton />
       </>} />
-      <OsShell title={greeting ? `${greeting}'s workspace` : "Workspace"}>
-        <p className="mt-2 text-sm text-[#3b4751]" data-testid="text-greeting">
-          {greeting ? `Signed in as ${greeting}.` : "Signed in."}
-        </p>
-
-        {session.isLoading && (
-          <div className="sc-glass mt-8 space-y-5 rounded-[18px] p-8" data-testid="status-loading">
-            <div className="sc-skel h-4 w-40" /><div className="sc-skel h-4 w-72" /><div className="sc-skel h-4 w-56" /><div className="sc-skel h-24 w-full" />
-          </div>
-        )}
-
-        {session.isError && (
-          <div className="sc-glass mt-8 rounded-[18px] p-8" role="alert" data-testid="status-error">
-            <p className="sc-label" style={{ color: "#F2A193" }}>{status ? `Error ${status}` : "Error"}</p>
-            <h2 className="mt-2 text-xl font-bold text-[#23292e]">{err.title}</h2>
-            <p className="mt-2 text-sm text-[#3b4751]">{err.text}</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <button type="button" className="sc-btn" onClick={() => session.refetch()} disabled={session.isFetching} data-testid="button-retry">
+      {(session.isLoading || session.isError) && !canLoadDashboard ? (
+        <main className="mx-auto max-w-3xl px-5 pb-20 pt-4">
+          {session.isLoading && (
+            <div className="sc-glass space-y-5 rounded-[18px] p-8" data-testid="status-loading">
+              <div className="sc-skel h-4 w-40" /><div className="sc-skel h-4 w-72" /><div className="sc-skel h-24 w-full" />
+            </div>
+          )}
+          {session.isError && (
+            <div className="sc-glass rounded-[18px] p-8" role="alert" data-testid="status-error">
+              <p className="sc-label" style={{ color: "#F2A193" }}>{status ? `Error ${status}` : "Error"}</p>
+              <h2 className="mt-2 text-xl font-bold text-[#23292e]">{err.title}</h2>
+              <p className="mt-2 text-sm text-[#3b4751]">{err.text}</p>
+              <button type="button" className="sc-btn mt-6" onClick={() => session.refetch()} disabled={session.isFetching} data-testid="button-retry">
                 <RefreshCw className={`h-4 w-4 ${session.isFetching ? "animate-spin" : ""}`} /> Retry
               </button>
-              <LogoutButton />
             </div>
-          </div>
-        )}
-
-        {data && (
-          <>
-            <section className="sc-glass sc-rise mt-8 rounded-[18px] p-6 md:p-8">
-              <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" style={{ color: TEAL }} /><p className="sc-label">Verified identity</p></div>
-              <dl className="mt-2 divide-y divide-[#dbefeb]">
-                <Row label="Name" value={data.user.name || "Not provided"} testId="text-user-name" />
-                <Row label="Email" value={data.user.email} testId="text-user-email" />
-                <Row label="Account ID" value={<span className="font-mono text-xs">{data.user.id}</span>} testId="text-user-id" />
-              </dl>
-            </section>
-
-            <section className="sc-glass sc-rise mt-6 rounded-[18px] p-6 md:p-8" style={{ animationDelay: ".1s" }}>
-              <p className="sc-label">Workspace access</p>
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <span className="rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.12em]"
-                  style={data.access.status === "pending"
-                    ? { border: "1px solid #dbefeb", color: "#094427" }
-                    : { background: "rgba(191,227,200,0.16)", color: "#BFE3C8", border: "1.5px solid rgba(191,227,200,0.4)" }}
-                  data-testid="status-access">
-                  {data.access.status === "pending" ? "Pending" : "Linked"}
-                </span>
-                <span className="text-sm text-[#3b4751]" data-testid="text-access-role">Role: {ROLE_LABEL[data.access.role] ?? data.access.role}</span>
-              </div>
-              <p className="mt-4 text-sm leading-relaxed text-[#3b4751]">
-                {data.access.status === "pending"
-                  ? "Your account is not yet linked to a Scopify practice. Scopify assigns access manually; nothing is granted automatically on sign-up."
-                  : "Your account is linked to a Scopify record. Workspace actions remain off until the migration is complete."}
+          )}
+        </main>
+      ) : (
+        <ScopifyOsApp
+          basePath={basePath}
+          displayName={greeting || "Architect"}
+          email={portalEmail}
+          enabled={canLoadDashboard}
+          footer={
+            data?.access.status === "pending" ? (
+              <p className="mt-10 text-xs text-[#687f8f]" data-testid="status-access">
+                Practice access is pending manual approval — inbox data appears once your account is linked.
               </p>
-            </section>
-
-            <section className="sc-glass sc-rise mt-6 rounded-[18px] p-6 md:p-8" style={{ animationDelay: ".2s" }}>
-              <div className="flex items-center gap-2"><Lock className="h-4 w-4" style={{ color: TEAL }} /><p className="sc-label">Customer actions</p></div>
-              <p className="mt-3 text-sm text-[#3b4751]" data-testid="status-customer-actions">
-                {data.migration.customerActions === "disabled" ? "Disabled during the security migration." : data.migration.customerActions}
-              </p>
-              <p className="mt-2 text-sm text-[#687f8f]" data-testid="status-crm">
-                CRM connection: live, and not accessed by this portal.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                {["Open projects", "Review consultations", "Issue contracts"].map((a) => (
-                  <button key={a} type="button" className="sc-btn-ghost" disabled title="Disabled during migration" data-testid={`button-${a.toLowerCase().replace(/\s+/g, "-")}`}>
-                    <Lock className="h-3.5 w-3.5" /> {a}
-                  </button>
-                ))}
-              </div>
-            </section>
-          </>
-        )}
-      </OsShell>
+            ) : null
+          }
+        />
+      )}
     </Ground>
   );
 }
@@ -456,7 +371,19 @@ function HomeRedirect() {
   );
 }
 
+function UserPortalFixturePreview() {
+  return (
+    <Ground>
+      <TopBar right={<Link href="/sign-in" className="sc-btn-ghost">Sign in</Link>} />
+      <ScopifyOsApp basePath={basePath} displayName="Dana Hollow" email="fixture@example.com" enabled />
+    </Ground>
+  );
+}
+
 function UserPortal() {
+  const v3Fixture =
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("v3fixture") === "1";
+  if (v3Fixture) return <UserPortalFixturePreview />;
   return (
     <>
       <Show when="signed-in"><UserPortalPage /></Show>

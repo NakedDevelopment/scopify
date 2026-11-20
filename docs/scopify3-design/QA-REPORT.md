@@ -1,6 +1,6 @@
 # Scopify v3 design QA report
 
-**Date:** 2026-11-19 (post presentation fixes, PR #3)  
+**Date:** 2026-11-20 (React Scopify OS dashboard on `/user-portal`)  
 **Baseline (before):** Live https://scopify-starter.replit.app (pre-rebuild architect bundle)  
 **After (this branch):** Local `pnpm` stack — homeowner `http://127.0.0.1:8787` with `?v3fixture=1`, architect `http://127.0.0.1:24874/architect/` (fresh Vite build)  
 **Reference:** `docs/scopify3-design/design/*`, `SCREEN-MAPPING.md`, `V3-FIXTURE-HARNESS.md`, `LIVE-ROUTING.md`  
@@ -15,9 +15,9 @@
 
 | Verdict | Before (live) | After (local PR #3) |
 |--------|----------------:|--------------------:|
-| **Pass** | 7 | **31** |
-| **Minor** | 14 | **11** |
-| **Major** | 24 | **5** |
+| **Pass** | 7 | **33** |
+| **Minor** | 14 | **12** |
+| **Major** | 24 | **4** |
 
 **Resolved Major themes on this branch**
 
@@ -29,17 +29,23 @@
 6. **QPO / send** — `?v3fixture=1` static outline + send layouts (`v3-qpo-fixture.js`).
 7. **Renovations picker** — lighter v3 cards (`calculator-v3.css`).
 8. **Architect fixture path** — `GET /fixtures/*` alias for revisions/audit HTML.
-9. **Signed-in architect portal** — presentation **OsShell** (sidebar + KPI strip) on `UserPortal`; not full Babel `scopify-os.html` CRM (see remaining Majors).
+9. **Architect OS dashboard (React)** — `/user-portal` replaces **OsShell** with full nav (Overview, QPO inbox, Consultations Kanban, Clients, Archive, My Practice), KPIs, and customer lists wired to `GET {base}/.netlify/functions/get-qpos?email=` (same endpoint as legacy `app.jsx`). `?v3fixture=1` renders design-aligned sample data for QA (`vite preview` + Playwright).
 
-**Remaining Majors (5)**
+**Remaining Majors (4)**
 
 | # | Screen | Why |
 |---|--------|-----|
 | 1 | myScopify **signed-in** tabs (projects, properties, profile, contract, consult) | QA uses unsigned gate only; real tabs need homeowner session + deal data (no fixture without auth/HubSpot). |
-| 2 | **OS dashboard** parity with `scopify-os.html` | Full OS is legacy Babel + live CRM lists; React Clerk app cannot mount that shell without routing/data migration — **OsShell** is visual stopgap on `/user-portal`. |
-| 3 | Live **Replit** until redeploy | Production may still serve old `index-*.js` until publish runs architect production build (source on branch is correct). |
-| 4 | **QPO / send** without `?v3fixture=1` | Still gated on `dealId` + sign-in (intentional; fixture is QA-only). |
-| 5 | Calculator **results** screen vs design `lead-magnet` step 8 | Post-submit HubSpot/pricing path not duplicated in static fixture (by design). |
+| 2 | **Live CRM data** in migration-safe preview | `previewGuard` returns `503 MIGRATION_SAFE_MODE` for `get-qpos` even with Clerk — UI handles error; live HubSpot lists require `SCOPIFY_EXTERNAL_ACTIONS=enabled` (unchanged by policy). |
+| 3 | **QPO / send** without `?v3fixture=1` | Still gated on `dealId` + sign-in (intentional; fixture is QA-only). |
+| 4 | Calculator **results** screen vs design `lead-magnet` step 8 | Post-submit HubSpot/pricing path not duplicated in static fixture (by design). |
+
+**OS dashboard QA evidence**
+
+| View | Design | React (`?v3fixture=1`) |
+|------|--------|-------------------------|
+| Overview KPIs + waiting list | `design/os-overview` | `local/os-dashboard-overview-{1440,375}.png` |
+| Consultations Kanban | `design/os-overview` (consult section) | `local/os-dashboard-consult-{1440,375}.png` |
 
 **Top remaining Minors**
 
@@ -92,8 +98,10 @@ Paths: `docs/scopify3-design/qa-screenshots/local/*-{1440,375}.png` vs `design/*
 |--------|---------|-------|
 | Sign-in / sign-up | **Pass** | v3 bundle locally. |
 | `/architect/` signed-out | **Minor** | Migration home + KPIs, not OS sidebar. |
-| User portal (signed-in shell) | **Pass** | OsShell presentation; Clerk auth unchanged. |
-| OS Overview vs `scopify-os.html` | **Major** | CRM lists/Kanban not in React app. |
+| User portal (signed-in) | **Pass** | Full React OS dashboard; `get-qpos` + v3fixture harness. |
+| OS Overview vs `scopify-os.html` | **Pass** | KPIs, waiting list, sidebar nav — `local/os-dashboard-overview`. |
+| OS Consultations Kanban | **Pass** | Six stage columns — `local/os-dashboard-consult`. |
+| My Practice editors | **Minor** | Billing readout only; firm/availability/portfolio editors not ported. |
 | QPO detail / revisions / audit + fixture | **Pass** | Fixture JSON + static HTML render. |
 | Legal pages | **Pass** | Unchanged forest legal styling. |
 
@@ -155,3 +163,72 @@ Paths: `docs/scopify3-design/qa-screenshots/local/*-{1440,375}.png` vs `design/*
 1. Design refs: static server on `docs/scopify3-design/design` (port 8765).
 2. Local capture at 1440 and 375 via Playwright.
 3. No HubSpot deals, payments, prod publish, or DB migrations.
+
+---
+
+## PR #5 — React Scopify OS dashboard (2026-11-20)
+
+| Check | Result |
+|-------|--------|
+| [PR #5](https://github.com/NakedDevelopment/scopify/pull/5) CI | **SUCCESS** (mergeable, clean) |
+| `pnpm --filter @workspace/scopify-architect run typecheck` | **Pass** (re-verified this session) |
+| `PORT=24874 BASE_PATH=/architect/ pnpm --filter @workspace/scopify-architect run build` | **Pass** |
+| OS dashboard screenshots | `local/os-dashboard-overview-{1440,375}.png`, `local/os-dashboard-consult-{1440,375}.png` (`?v3fixture=1` on local architect preview) |
+
+Presentation-only: `/user-portal` React OS replaces OsShell; `get-qpos` wiring unchanged. **My Practice** editors remain Minor (billing readout only).
+
+---
+
+## Live QA — homeowner session (blocked)
+
+**Target:** https://scopify-starter.replit.app  
+**Due:** 7:00 PM PT  
+**Credentials:** `docs/scopify3-design/qa-live/credentials.local.txt` (gitignored; template `credentials.local.example.txt`)  
+**Recapture:** `node scripts/qa-live-homeowner-screenshots.mjs` (exits `2` while blocker remains)
+
+### Test account
+
+| Field | Value |
+|-------|--------|
+| Label | **QA TEST** homeowner (not John’s Gmail) |
+| Sign-in | Email + phone last 4 (no password) |
+| Deal | `373074787006` — kitchen / ZIP 07042, indexed for login on **pre-alpha** |
+| Deal creation | `POST …/generate-report` on pre-alpha (same HubSpot path as calculator submit). **Full calculator UI E2E on live not completed this session** (blocked before signed-in results/QPO). |
+
+### Stop point — gap #1 / #4 / #5 cannot finish on live
+
+Deployed homeowner HTML rewrites `https://pre-alpha-scopify-backend.netlify.app` → `https://scopify-starter.replit.app/backend/.netlify/functions` (`lib/scopify-runtime/urls.cjs` `rewriteText`). The unified Replit backend applies `lib/scopify-runtime/auth.cjs` **`LEGACY_AUTH_RETIRED` (HTTP 410)** to `homeowner-login`.
+
+| Probe | HTTP | Outcome |
+|-------|------|---------|
+| `POST …/backend/.netlify/functions/homeowner-login` (live) | **410** | `LEGACY_AUTH_RETIRED` — sign-in gate cannot complete in browser |
+| `POST …/pre-alpha-scopify-backend.netlify.app/.netlify/functions/homeowner-login` | **200** | `success: true`, deal `373074787006` in payload |
+
+Repo **source** still points at pre-alpha (`myscopify.html`, `qpo.html`); **served** HTML on live uses `/backend/`. No captcha, email verification, or third-party inbox required — **auth wiring on the starter deployment** is the blocker.
+
+### Live evidence (honest, not signed-in)
+
+| Asset | Verdict | Notes |
+|-------|---------|-------|
+| `live/qa-live-blocker-myscopify-gate-{1440,375}.png` | **Blocked** | Gate after submit; network hits retired `homeowner-login` |
+| `live/qa-live-blocker-qpo-unsigned-{1440,375}.png` | **Blocked** | `qpo.html?dealId=…` stays on gate / “Finding your project…” |
+| `live/qa-live-calculator-step1-unsigned-{1440,375}.png` | **Pass (shell)** | v3 calculator step 1 loads unsigned; **results vs design** still **Major** without session |
+| Gap #1 signed-in tabs (projects, properties, profile, contract, consult) | **Not captured** | Blocked |
+| Gap #3/#4 QPO outline + send **without** `?v3fixture=1` | **Not captured** | Blocked |
+| Gap #4 calculator **results** vs design lead-magnet | **Not captured** | Blocked |
+
+Earlier `qa-live-myscopify-*` / `qa-live-qpo-*` captures were **duplicate gate frames** (same MD5 for all 1440px files) and were **removed**; replaced by the `qa-live-blocker-*` set above.
+
+### Unblock options (out of PR #5 scope)
+
+1. Exempt `homeowner-login` from `retiredNames` on the Replit **backend** slice only, or proxy it to pre-alpha.
+2. Stop rewriting homeowner API base to `/backend/` for phone+email auth while Clerk homeowner migration is pending.
+3. Re-run `node scripts/qa-live-homeowner-screenshots.mjs` after deploy fix for signed-in tab + QPO/send/results screenshots.
+
+### Local vs live (gaps 1 / 4 / 5)
+
+| Gap | Local branch (`?v3fixture=1` or local backend) | Live starter |
+|-----|-----------------------------------------------|--------------|
+| myScopify signed-in tabs | **Major** — fixture harness unsigned only | **Blocked** — 410 login |
+| QPO / send production | **Major** — fixture Pass | **Blocked** |
+| Calculator results | **Major** — no static fixture | **Blocked** after submit |
