@@ -1,10 +1,13 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "wouter";
-import { Archive, Briefcase, Calendar, Inbox, LayoutGrid, RefreshCw, Users } from "lucide-react";
+import { useClerk } from "@clerk/react";
+import { Archive, Briefcase, Calendar, Inbox, LayoutGrid, LogOut, RefreshCw, Users } from "lucide-react";
 import { Wordmark } from "./Wordmark";
 import { boardStage, courtTag, KANBAN_STAGES } from "./stages";
 import { firmInitials, usd } from "./format";
 import { useDashboardData } from "./useDashboardData";
+import { PracticeView } from "./PracticeView";
+import { QpoDetailView } from "./QpoDetailView";
 import type { DashboardPayload, OsNavId, QpoDeal } from "./types";
 
 const NAV: { id: OsNavId; label: string; icon: typeof LayoutGrid }[] = [
@@ -16,11 +19,10 @@ const NAV: { id: OsNavId; label: string; icon: typeof LayoutGrid }[] = [
   { id: "archive", label: "Archive", icon: Archive },
 ];
 
-function dealDetailHref(basePath: string, id: string): string {
-  const root = `${basePath}/qpo-detail.html?dealId=${encodeURIComponent(id)}`;
+export function dealDetailHref(basePath: string, id: string): string {
   const qs = new URLSearchParams(window.location.search);
-  if (qs.get("v3fixture") === "1") return `${root}&v3fixture=1`;
-  return root;
+  const fix = qs.get("v3fixture") === "1" ? "?v3fixture=1" : "";
+  return `${basePath}/user-portal/deal/${encodeURIComponent(id)}${fix}`;
 }
 
 function waitingLeads(data: DashboardPayload): QpoDeal[] {
@@ -43,20 +45,23 @@ function Kpi({ label, value, sub, dark }: { label: string; value: string; sub?: 
 }
 
 function LeadRow({ deal, basePath }: { deal: QpoDeal; basePath: string }) {
+  const rank = (deal.otherArchitectCount ?? 0) + 1;
+  const meta = [deal.city, deal.scope].filter(Boolean).join(" · ");
   return (
-    <a className="sc-os-lead" href={dealDetailHref(basePath, deal.id)}>
+    <Link className="sc-os-lead" href={dealDetailHref(basePath, deal.id)}>
       <span className="sc-os-av">{deal.homeownerName.charAt(0)}</span>
       <div className="b">
-        <div className="n">{deal.homeownerName}</div>
-        <div className="m">
-          ZIP {deal.zip} · {deal.scope}
+        <div className="n">
+          {deal.homeownerName}{" "}
+          <span className="sc-os-rank-inline">Rank #{rank}</span>
         </div>
+        <div className="m">{meta || `ZIP ${deal.zip}`}</div>
       </div>
       <div className="cost">
         {usd(deal.lowEndCost)}
         <span>to {usd(deal.totalCost)}</span>
       </div>
-    </a>
+    </Link>
   );
 }
 
@@ -75,6 +80,11 @@ function OverviewView({ data, basePath }: { data: DashboardPayload; basePath: st
         </div>
       </div>
       <div className="sc-os-kpis">
+        <Kpi
+          label="Budgets that knocked"
+          value={data.selfVetted != null ? String(Math.min(23, data.selfVetted)) : "—"}
+          sub="Outlines in your ZIPs above your minimum"
+        />
         <Kpi label="Asked to meet you" value={String(asked)} sub="Sent you their outline" />
         <Kpi label="Saw you" value={String(held)} sub="Consultations held" />
         <Kpi label="Conversions" value={String(conversions)} sub="Signed contracts" dark />
@@ -161,7 +171,7 @@ function ConsultView({ data, basePath }: { data: DashboardPayload; basePath: str
               </div>
               {items.length ? (
                 items.map((d) => (
-                  <a key={d.id} className="sc-os-bcard" href={dealDetailHref(basePath, d.id)}>
+                  <Link key={d.id} className="sc-os-bcard" href={dealDetailHref(basePath, d.id)}>
                     <div className="n">{d.homeownerName}</div>
                     <div className="m">
                       {d.zip} · {usd(d.totalCost)}
@@ -171,7 +181,7 @@ function ConsultView({ data, basePath }: { data: DashboardPayload; basePath: str
                         {d.slotDateLabel} · {d.slotTimeLabel}
                       </span>
                     ) : null}
-                  </a>
+                  </Link>
                 ))
               ) : (
                 <div className="sc-os-empty">None</div>
@@ -230,62 +240,24 @@ function ArchiveView({ data }: { data: DashboardPayload }) {
   );
 }
 
-function PracticeView({ data }: { data: DashboardPayload }) {
-  const b = data.billing;
-  return (
-    <>
-      <div className="sc-os-top">
-        <div>
-          <span className="sc-os-eb">My Practice</span>
-          <h1 className="sc-os-h1">
-            Firm <span className="sc-wordmark">settings.</span>
-          </h1>
-        </div>
-      </div>
-      <div className="sc-os-card">
-        <p className="text-sm text-[#3b4751]">
-          Profile, availability, portfolio captions, and contract fee rate continue to use the same server endpoints as the
-          legacy OS (<code className="text-xs">update-profile</code>, <code className="text-xs">architect-card</code>). Use
-          Account for identity; full practice editors ship next.
-        </p>
-        <dl className="mt-4 divide-y divide-[#dbefeb] text-sm">
-          <DetailRow label="Plan" value={b?.plan || "—"} />
-          <DetailRow label="Card on file" value={b?.cardOnFile ? "Yes" : "No"} />
-          <DetailRow
-            label="Free consultations"
-            value={b?.freeConsultationsRemaining != null ? String(b.freeConsultationsRemaining) : "—"}
-          />
-        </dl>
-        <Link href="/account" className="sc-btn mt-6 inline-flex">
-          Open account
-        </Link>
-      </div>
-    </>
-  );
-}
-
-function DetailRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="grid gap-1 py-3 sm:grid-cols-[180px_1fr]">
-      <dt className="sc-label">{label}</dt>
-      <dd className="text-[#23292e]">{value}</dd>
-    </div>
-  );
-}
-
 export function ScopifyOsApp({
   basePath,
   displayName,
   email,
   enabled,
   footer,
+  dealId,
+  onDealBack,
 }: {
   basePath: string;
   displayName: string;
   email?: string;
   enabled: boolean;
   footer?: ReactNode;
+  dealId?: string;
+  onDealBack?: () => void;
 }) {
+  const { signOut, isSignedIn } = useClerk();
   const [nav, setNav] = useState<OsNavId>("overview");
   const { payload, loading, error, reload } = useDashboardData(email, enabled);
 
@@ -293,24 +265,38 @@ export function ScopifyOsApp({
   const consultCount =
     payload?.qpos.filter((d) => d.status !== "consultation-requested" && d.status !== "converted").length ?? 0;
 
-  const body = !payload ? null : (
-    <>
-      {nav === "overview" && <OverviewView data={payload} basePath={basePath} />}
-      {nav === "inbox" && <InboxView data={payload} basePath={basePath} />}
-      {nav === "consult" && <ConsultView data={payload} basePath={basePath} />}
-      {nav === "clients" && <ClientsView data={payload} basePath={basePath} />}
-      {nav === "archive" && <ArchiveView data={payload} />}
-      {nav === "practice" && <PracticeView data={payload} />}
-    </>
-  );
+  const activeDeal = dealId && payload ? payload.qpos.find((d) => d.id === dealId) : undefined;
+  const practiceName = payload?.practice?.firm;
+  const profileName = payload?.practice?.contactName || displayName;
+
+  const body =
+    !payload ? null : activeDeal ? (
+      <QpoDetailView
+        deal={activeDeal}
+        email={email}
+        billing={payload.billing}
+        onBack={onDealBack || (() => {})}
+        onMutate={() => reload()}
+      />
+    ) : (
+      <>
+        {nav === "overview" && <OverviewView data={payload} basePath={basePath} />}
+        {nav === "inbox" && <InboxView data={payload} basePath={basePath} />}
+        {nav === "consult" && <ConsultView data={payload} basePath={basePath} />}
+        {nav === "clients" && <ClientsView data={payload} basePath={basePath} />}
+        {nav === "archive" && <ArchiveView data={payload} />}
+        {nav === "practice" && <PracticeView data={payload} />}
+      </>
+    );
 
   return (
     <div className="sc-os-shell sc-os-dash">
-      <aside className="sc-os-side">
-        <div className="flex items-center gap-2 px-2 pb-4">
-          <Wordmark size={18} />
-          <span className="rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#129788] bg-[#effafc]">
-            OS
+      <aside className="sc-os-side sc-os-side-dark">
+        <div className="sc-os-brand">
+          <img src={`${basePath}/logo.svg`} alt="" className="h-7 w-7 brightness-0 invert" />
+          <Wordmark size={17} light />
+          <span className="sc-os-badge-ds" title="Design system">
+            DS
           </span>
         </div>
         <nav className="mt-2 flex flex-col gap-1">
@@ -333,11 +319,21 @@ export function ScopifyOsApp({
           })}
         </nav>
         <div className="sc-os-side-foot">
-          <span className="sc-os-av">{firmInitials(displayName)}</span>
-          <div>
-            <div className="font-semibold text-sm text-[#23292e]">{displayName}</div>
-            <div className="text-xs text-[#687f8f]">{email}</div>
+          <span className="sc-os-av sc-os-av-on-dark">{firmInitials(profileName, practiceName)}</span>
+          <div className="min-w-0 flex-1">
+            <div className="font-semibold text-sm text-white truncate">{profileName}</div>
+            <div className="text-xs text-white/65 truncate">{practiceName || email}</div>
           </div>
+          <button
+            type="button"
+            className="sc-os-logout"
+            aria-label="Sign out"
+            onClick={() => {
+              if (isSignedIn) signOut({ redirectUrl: basePath || "/" });
+            }}
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
       </aside>
       <div className="sc-os-main">

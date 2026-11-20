@@ -1,30 +1,55 @@
 import type { DashboardPayload } from "./types";
 
+const JAMES_LINE_ITEMS = JSON.stringify({
+  renovations: [
+    {
+      name: "Primary suite · Bathroom · Closet",
+      value: 168200,
+      spec: "Good finishes",
+    },
+  ],
+  additions: [],
+  upgrades: [{ name: "Contractor premium add-ons", value: 23550 }],
+});
+
 /** Static dashboard payload for `?v3fixture=1` QA (design-aligned sample leads). */
 export const OS_DASHBOARD_FIXTURE: DashboardPayload = {
+  practice: {
+    firm: "Hollow Architecture",
+    contactName: "Dana Hollow",
+  },
   qpos: [
     {
-      id: "L1",
-      homeownerName: "Maria M.",
-      zip: "06880",
-      scope: "Kitchen, full bath, primary bedroom + family room addition",
+      id: "L-james",
+      homeownerName: "James Okafor",
+      city: "Fairfield, CT",
+      zip: "06824",
+      scope: "Primary suite · bathroom · closet renovation",
       status: "consultation-requested",
-      totalCost: 470250,
-      lowEndCost: 412500,
+      totalCost: 191750,
+      lowEndCost: 168200,
       otherArchitectCount: 1,
+      expiresAt: new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString(),
+      projectGoals: "Dedicated office or study space; Ample natural light",
+      goalTags: ["dedicated-office", "ample-natural-light"],
+      lineItems: JAMES_LINE_ITEMS,
     },
     {
-      id: "L2",
-      homeownerName: "Devin & Priya K.",
-      zip: "06824",
-      scope: "Kitchen + mudroom + windows",
-      status: "consultation-requested",
-      totalCost: 271300,
-      lowEndCost: 238000,
+      id: "L1",
+      homeownerName: "Maria Marchetti",
+      city: "Westport, CT",
+      zip: "06880",
+      scope: "Kitchen, full bath, primary bedroom + family room addition",
+      status: "scheduling",
+      consultationStage: "scheduling-discovery",
+      totalCost: 470250,
+      lowEndCost: 412500,
+      otherArchitectCount: 0,
     },
     {
       id: "L3",
       homeownerName: "Rachel A.",
+      city: "Darien, CT",
       zip: "06820",
       scope: "Second-story addition, 3 bedrooms, 2 baths",
       status: "scheduling",
@@ -35,6 +60,7 @@ export const OS_DASHBOARD_FIXTURE: DashboardPayload = {
     {
       id: "L4",
       homeownerName: "Tom W.",
+      city: "Westport, CT",
       zip: "06880",
       scope: "Primary suite + walk-in closet",
       status: "confirmed",
@@ -47,6 +73,7 @@ export const OS_DASHBOARD_FIXTURE: DashboardPayload = {
     {
       id: "L5",
       homeownerName: "Lena O.",
+      city: "Weston, CT",
       zip: "06883",
       scope: "Open kitchen + family room, built-ins",
       status: "completed",
@@ -57,6 +84,7 @@ export const OS_DASHBOARD_FIXTURE: DashboardPayload = {
     {
       id: "L6",
       homeownerName: "Sam & Jo B.",
+      city: "Norwalk, CT",
       zip: "06851",
       scope: "Kitchen + half bath",
       status: "completed",
@@ -67,6 +95,7 @@ export const OS_DASHBOARD_FIXTURE: DashboardPayload = {
     {
       id: "L7",
       homeownerName: "Gwen H.",
+      city: "Westport, CT",
       zip: "06880",
       scope: "Whole-first-floor renovation",
       status: "completed",
@@ -77,6 +106,7 @@ export const OS_DASHBOARD_FIXTURE: DashboardPayload = {
     {
       id: "L8",
       homeownerName: "Aaron F.",
+      city: "Wilton, CT",
       zip: "06897",
       scope: "Mudroom + laundry + garage",
       status: "completed",
@@ -87,6 +117,7 @@ export const OS_DASHBOARD_FIXTURE: DashboardPayload = {
     {
       id: "L9",
       homeownerName: "Nina Park",
+      city: "Westport, CT",
       zip: "06880",
       scope: "Kitchen + family room + deck",
       status: "converted",
@@ -101,6 +132,7 @@ export const OS_DASHBOARD_FIXTURE: DashboardPayload = {
   archive: [
     { id: "A1", homeownerName: "Kevin Doyle", zip: "06880", scope: "Timing", archiveReason: 'Homeowner chose "Not right now" — timing' },
     { id: "A2", homeownerName: "Eli Brandt", zip: "06824", scope: "Scheduling window expired (36h)", archiveReason: "Scheduling window expired" },
+    { id: "A3", homeownerName: "Ruth Amari", zip: "06820", scope: "Declined by you", archiveReason: "Declined by you" },
   ],
   pausedRequests: [],
   selfVetted: 61,

@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { ClerkProvider, SignIn, SignUp, Show, UserProfile, useClerk, useAuth, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
-import { Switch, Route, Redirect, Link, useLocation, Router as WouterRouter } from "wouter";
+import { Switch, Route, Redirect, Link, useLocation, useRoute, Router as WouterRouter } from "wouter";
 import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { useGetAuthSession, getGetAuthSessionQueryKey } from "@workspace/api-client-react";
 import { ArrowRight, ArrowLeft, LogOut, RefreshCw, ShieldCheck, UserCog } from "lucide-react";
@@ -102,9 +102,9 @@ const clerkProfileAppearance = {
 
 /* ───────────────────────── Shell ───────────────────────── */
 
-function Ground({ children }: { children: ReactNode }) {
+function Ground({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className="sc-ground relative min-h-[100dvh]" style={{ fontFamily: FONT }}>
+    <div className={`sc-ground relative min-h-[100dvh] ${className}`} style={{ fontFamily: FONT }}>
       <div className="sc-orbs" aria-hidden="true">
         <div className="sc-orb sc-orb-1" /><div className="sc-orb sc-orb-2" />
         <div className="sc-orb sc-orb-3" /><div className="sc-orb sc-orb-4" />
@@ -292,12 +292,10 @@ function UserPortalPage() {
   const canLoadDashboard = Boolean(isSignedIn) && Boolean(portalEmail);
 
   return (
-    <Ground>
-      <TopBar right={<>
-        <Link href="/account" className="sc-btn-ghost" data-testid="link-account"><UserCog className="h-4 w-4" /> <span className="hidden sm:inline">Account</span></Link>
-        <LogoutButton />
-      </>} />
+    <Ground className="sc-os-ground">
       {(session.isLoading || session.isError) && !canLoadDashboard ? (
+        <>
+          <TopBar right={<LogoutButton />} />
         <main className="mx-auto max-w-3xl px-5 pb-20 pt-4">
           {session.isLoading && (
             <div className="sc-glass space-y-5 rounded-[18px] p-8" data-testid="status-loading">
@@ -315,22 +313,54 @@ function UserPortalPage() {
             </div>
           )}
         </main>
+        </>
       ) : (
-        <ScopifyOsApp
+        <OsPortalBody
           basePath={basePath}
           displayName={greeting || "Architect"}
           email={portalEmail}
           enabled={canLoadDashboard}
-          footer={
-            data?.access.status === "pending" ? (
-              <p className="mt-10 text-xs text-[#687f8f]" data-testid="status-access">
-                Practice access is pending manual approval — inbox data appears once your account is linked.
-              </p>
-            ) : null
-          }
+          accessPending={data?.access.status === "pending"}
         />
       )}
     </Ground>
+  );
+}
+
+function OsPortalBody({
+  basePath,
+  displayName,
+  email,
+  enabled,
+  accessPending,
+}: {
+  basePath: string;
+  displayName: string;
+  email?: string;
+  enabled: boolean;
+  accessPending?: boolean;
+}) {
+  const [, setLocation] = useLocation();
+  const [dealMatch, dealParams] = useRoute("/user-portal/deal/:dealId");
+  const dealId = dealMatch && dealParams ? dealParams.dealId : undefined;
+  const qs = typeof window !== "undefined" ? window.location.search : "";
+
+  return (
+    <ScopifyOsApp
+      basePath={basePath}
+      displayName={displayName}
+      email={email}
+      enabled={enabled}
+      dealId={dealId}
+      onDealBack={() => setLocation(`/user-portal${qs}`)}
+      footer={
+        accessPending ? (
+          <p className="mt-10 text-xs text-[#687f8f]" data-testid="status-access">
+            Practice access is pending manual approval — inbox data appears once your account is linked.
+          </p>
+        ) : null
+      }
+    />
   );
 }
 
@@ -372,10 +402,18 @@ function HomeRedirect() {
 }
 
 function UserPortalFixturePreview() {
+  const [, setLocation] = useLocation();
+  const [dealMatch, dealParams] = useRoute("/user-portal/deal/:dealId");
   return (
-    <Ground>
-      <TopBar right={<Link href="/sign-in" className="sc-btn-ghost">Sign in</Link>} />
-      <ScopifyOsApp basePath={basePath} displayName="Dana Hollow" email="fixture@example.com" enabled />
+    <Ground className="sc-os-ground">
+      <ScopifyOsApp
+        basePath={basePath}
+        displayName="Dana Hollow"
+        email="fixture@example.com"
+        enabled
+        dealId={dealMatch && dealParams ? dealParams.dealId : undefined}
+        onDealBack={() => setLocation("/user-portal?v3fixture=1")}
+      />
     </Ground>
   );
 }
@@ -459,6 +497,7 @@ function ClerkProviderWithRoutes() {
         <Route path="/" component={HomeRedirect} />
         <Route path="/sign-in/*?" component={SignInPage} />
         <Route path="/sign-up/*?" component={SignUpPage} />
+        <Route path="/user-portal/deal/:dealId" component={UserPortal} />
         <Route path="/user-portal" component={UserPortal} />
         <Route path="/account/*?" component={Account} />
         <Route component={NotFound} />
