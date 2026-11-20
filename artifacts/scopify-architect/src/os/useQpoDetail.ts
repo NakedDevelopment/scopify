@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { FIXTURE_DETAIL_PROPS } from "./fixtureDetailProps";
 import type { QpoDeal } from "./types";
 
 export type QpoDetailProperties = {
@@ -52,6 +53,13 @@ export function useQpoDetail(dealId: string | undefined, email: string | undefin
   const load = useCallback(async () => {
     if (!dealId) return;
     if (v3FixtureMode()) {
+      const fixtureProps = FIXTURE_DETAIL_PROPS[dealId];
+      if (fixtureProps) {
+        setProps(fixtureProps);
+        setError(null);
+        setLoading(false);
+        return;
+      }
       if (seedDeal) {
         setProps(dealToProperties(seedDeal));
         setError(null);

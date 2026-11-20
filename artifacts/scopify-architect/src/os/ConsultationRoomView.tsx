@@ -1,16 +1,23 @@
+import { useState } from "react";
 import { Link } from "wouter";
 import type { QpoDeal } from "./types";
-import { IconOut } from "./v2Ui";
+import { postUpdateQpo } from "./qpoApi";
 
 export function ConsultationRoomView({
   deal,
   backHref,
   done,
+  email,
+  onHeld,
 }: {
   deal: QpoDeal;
   backHref: string;
   done?: boolean;
+  email?: string;
+  onHeld?: () => void;
 }) {
+  const [joined, setJoined] = useState(false);
+  const [busy, setBusy] = useState(false);
   const first = deal.homeownerName.split(" ")[0] || deal.homeownerName;
   const when = deal.slotDateLabel && deal.slotTimeLabel ? `${deal.slotDateLabel} · ${deal.slotTimeLabel}` : "Today";
 
@@ -73,9 +80,25 @@ export function ConsultationRoomView({
           <button type="button" className="cbtn" title="Share outline" aria-label="Share outline">
             ○
           </button>
-          <button type="button" className="cbtn join">
-            Join consultation
-          </button>
+          {joined ? (
+            <button
+              type="button"
+              className="cbtn end"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                const res = await postUpdateQpo(deal.id, "complete-discovery", email);
+                setBusy(false);
+                if (res.ok) onHeld?.();
+              }}
+            >
+              Leave call
+            </button>
+          ) : (
+            <button type="button" className="cbtn join" onClick={() => setJoined(true)}>
+              Join call
+            </button>
+          )}
         </div>
       </div>
     </>

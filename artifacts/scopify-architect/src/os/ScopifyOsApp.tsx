@@ -376,7 +376,12 @@ export function ScopifyOsApp({
 
   const main =
     !payload ? null : roomId && roomDeal ? (
-      <ConsultationRoomView deal={roomDeal} backHref={dealDetailHref(basePath, roomDeal.id)} />
+      <ConsultationRoomView
+        deal={roomDeal}
+        backHref={dealDetailHref(basePath, roomDeal.id)}
+        email={email}
+        onHeld={() => reload()}
+      />
     ) : activeDeal ? (
       <QpoDetailView
         deal={activeDeal}

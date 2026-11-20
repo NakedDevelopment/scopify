@@ -7,6 +7,9 @@ import { WORKFLOW_STEPS } from "./workflowSteps";
 import { useQpoDetail } from "./useQpoDetail";
 import { ClockTag, CourtTag } from "./v2Ui";
 import { roomHref } from "./ScopifyOsApp";
+import { OutlineCard, type OutlinePayload } from "./OutlineCard";
+import { goalLabel, PRACTICE_ASPIRATIONS } from "./goalLabels";
+import { postUpdateQpo, v3FixtureMode } from "./qpoApi";
 
 const DECLINE_REASONS = [
   "Outside my design focus",
@@ -15,9 +18,10 @@ const DECLINE_REASONS = [
   "Other",
 ];
 
-function functionsBase(): string {
-  return import.meta.env.BASE_URL.replace(/\/$/, "") || "";
-}
+const L7_COMMENTS = [
+  { q: "Can phase 1 billing start after permits are filed?", d: null as string | null },
+  { q: "Please add one more revision round in design development.", d: null as string | null },
+];
 
 function hoursLeft(expiresAt?: string | null): number | null {
   if (!expiresAt) return null;
@@ -26,25 +30,28 @@ function hoursLeft(expiresAt?: string | null): number | null {
   return Math.ceil((end - Date.now()) / (1000 * 60 * 60));
 }
 
-function parseLineItems(raw?: string) {
+function parseOutline(raw?: string): OutlinePayload {
   try {
-    return JSON.parse(raw || "{}") as {
-      renovations?: { name: string; value: number; spec?: string }[];
-      upgrades?: { name: string; value: number }[];
-    };
+    return JSON.parse(raw || "{}") as OutlinePayload;
   } catch {
     return {};
   }
 }
 
-function goalChips(tags?: string, goals?: string): string[] {
+function goalIds(tags?: string, goals?: string): string[] {
   if (tags) {
     return tags
       .split(/[;,]/)
       .map((s) => s.trim())
       .filter(Boolean);
   }
-  if (goals) return goals.split(/[,;]/).map((s) => s.trim()).filter(Boolean);
+  if (goals) {
+    return goals
+      .split(/[,;]/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((g) => g.toLowerCase().replace(/\s+/g, "-"));
+  }
   return [];
 }
 
@@ -56,6 +63,7 @@ export function QpoDetailView({
   onBack,
   onMutate,
   onAddCard,
+  feePercent = 9,
 }: {
   deal: QpoDeal;
   email?: string;
@@ -64,69 +72,69 @@ export function QpoDetailView({
   onBack: () => void;
   onMutate: () => void;
   onAddCard?: () => void;
+  feePercent?: number;
 }) {
   const { props, loading, error } = useQpoDetail(deal.id, email, deal);
-  const [busy, setBusy] = useState<"accept" | "decline" | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
   const [declining, setDeclining] = useState(false);
   const [declineReason, setDeclineReason] = useState("");
   const [msg, setMsg] = useState("");
+  const [comments, setComments] = useState(L7_COMMENTS);
 
   const rank = (deal.otherArchitectCount ?? 0) + 1;
   const city = props?.homeowner_city || deal.city || "";
+  const zip = props?.qpo_homeowner_zip || deal.zip;
   const stageId = boardStage(deal);
   const stageMeta = KANBAN_STAGES.find((s) => s.id === stageId);
-  const si =
-    deal.status === "consultation-requested"
-      ? -1
-      : KANBAN_STAGES.findIndex((s) => s.id === stageId);
-  const court =
-    deal.status === "consultation-requested" ? "architect" : (stageMeta?.court ?? null);
+  const showDecide =
+    (props?.qpo_status || deal.status) === "consultation-requested" || deal.status === "consultation-requested";
+  const si = showDecide ? -1 : KANBAN_STAGES.findIndex((s) => s.id === stageId);
+  const court = showDecide ? "architect" : (stageMeta?.court ?? null);
   const leftH = hoursLeft(deal.expiresAt) ?? deal.hoursLeft;
-  const lineItems = useMemo(() => parseLineItems(props?.qpo_line_items || deal.lineItems), [props, deal.lineItems]);
+  const outline = useMemo(
+    () => parseOutline(props?.qpo_line_items || deal.lineItems),
+    [props, deal.lineItems],
+  );
   const lowEnd = Number(props?.qpo_low_end_cost ?? deal.lowEndCost) || 0;
   const highEnd = Number(props?.qpo_total_cost ?? deal.totalCost) || lowEnd;
-  const chips = goalChips(props?.qpo_goal_tags, props?.qpo_project_goals || deal.projectGoals);
+  const goalIdList = goalIds(props?.qpo_goal_tags, props?.qpo_project_goals || deal.projectGoals);
+  const fullOutline =
+    deal.id === "L1" ||
+    Boolean(outline.additions?.length || outline.wholeHouse?.length || outline.renovations?.some((r) => r.finish));
 
-  async function post(action: string, data: Record<string, unknown>) {
-    const res = await fetch(`${functionsBase()}/.netlify/functions/update-qpo`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify({ dealId: deal.id, action, email, data }),
-    });
-    const j = (await res.json().catch(() => ({}))) as { error?: string };
-    return { ok: res.ok, status: res.status, j };
-  }
-
-  async function accept() {
-    if (!email || busy) return;
-    if (billing?.needsCardToAccept && !billing?.cardOnFile) {
-      onAddCard?.();
-      return;
-    }
-    setBusy("accept");
+  async function runAction(action: string, data: Record<string, unknown> = {}) {
+    if (!email && action !== "offer-consultation") return;
+    setBusy(action);
     setMsg("");
     try {
-      const res = await post("offer-consultation", { email });
+      const res = await postUpdateQpo(deal.id, action, email, data);
       if (res.status === 402) {
         onAddCard?.();
         return;
       }
-      if (!res.ok) throw new Error(res.j.error || "Accept failed");
+      if (!res.ok) throw new Error(res.j.error || `${action} failed`);
       onMutate();
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "Accept failed");
+      setMsg(e instanceof Error ? e.message : `${action} failed`);
     } finally {
       setBusy(null);
     }
   }
 
+  async function accept() {
+    if (!v3FixtureMode() && !email) return;
+    if (billing?.needsCardToAccept && !billing?.cardOnFile) {
+      onAddCard?.();
+      return;
+    }
+    await runAction("offer-consultation", { email });
+  }
+
   async function decline() {
-    if (!declineReason || busy) return;
-    setBusy("decline");
-    setMsg("");
+    if (!declineReason) return;
+    setBusy("decline-consultation");
     try {
-      const res = await post("decline-consultation", { reason: declineReason });
+      const res = await postUpdateQpo(deal.id, "decline-consultation", email, { reason: declineReason });
       if (!res.ok) throw new Error(res.j.error || "Decline failed");
       onMutate();
       onBack();
@@ -139,14 +147,10 @@ export function QpoDetailView({
 
   const name = props?.qpo_homeowner_name || deal.homeownerName;
   const first = name.split(" ")[0];
-  const showDecide = (props?.qpo_status || deal.status) === "consultation-requested";
   const title = showDecide ? "Consultation Requested" : stageLabel(deal);
-  const expiryNote =
-    deal.status === "consultation-requested"
-      ? "Auto-declines"
-      : stageMeta?.id === "scheduling-discovery"
-        ? "Auto-archives if not booked"
-        : "See pipeline rules";
+  const expiryNote = showDecide
+    ? "Auto-declines"
+    : stageMeta?.expiry || "See pipeline rules";
 
   let actions: React.ReactNode = null;
   if (showDecide) {
@@ -154,7 +158,7 @@ export function QpoDetailView({
       <>
         <div className="row">
           <button type="button" className="btn btn-d" disabled={!!busy} onClick={() => void accept()}>
-            Accept
+            ✓ Accept
           </button>
           <button type="button" className="btn btn-x" disabled={!!busy} onClick={() => setDeclining(true)}>
             Decline
@@ -165,6 +169,15 @@ export function QpoDetailView({
         </p>
       </>
     );
+  } else if (stageId === "scheduling-discovery") {
+    actions = (
+      <>
+        <p>{name} is choosing a time from your availability.</p>
+        <button type="button" className="btn btn-o btn-s" disabled={!!busy}>
+          Send a reminder
+        </button>
+      </>
+    );
   } else if (stageId === "scheduled-discovery") {
     actions = (
       <>
@@ -172,7 +185,8 @@ export function QpoDetailView({
           <span className="ic">◇</span>
           <div>
             <b>
-              {deal.slotDateLabel || "Thu, Nov 19"} {deal.slotTimeLabel ? `· ${deal.slotTimeLabel}` : "· 10:00 am"}
+              {deal.slotDateLabel || "Thu, Nov 19"}
+              {deal.slotTimeLabel ? ` · ${deal.slotTimeLabel}` : " · 10:00 am"}
             </b>{" "}
             · 45-minute video call
           </div>
@@ -181,34 +195,139 @@ export function QpoDetailView({
           <Link className="btn btn-d btn-s" href={roomHref(basePath, deal.id)}>
             Open consultation room
           </Link>
+          <button
+            type="button"
+            className="btn btn-o btn-s"
+            disabled={!!busy}
+            onClick={() => void runAction("complete-discovery")}
+          >
+            Mark consultation held
+          </button>
         </div>
-      </>
-    );
-  } else if (stageId === "scheduling-discovery") {
-    actions = (
-      <>
-        <p>
-          {name} is choosing a time from your availability.
-        </p>
-        <button type="button" className="btn btn-o btn-s">
-          Send a reminder
-        </button>
       </>
     );
   } else if (stageId === "preparing-draft") {
     actions = (
       <>
         <p>
-          Fee at 9% of the low end: <b className="num">{usd(lowEnd * 0.09)}</b>. The draft is non-binding.
+          Fee at {feePercent}% of the low end: <b className="num">{usd(lowEnd * (feePercent / 100))}</b>. The draft is
+          non-binding.
         </p>
         <div className="row">
-          <button type="button" className="btn btn-d btn-s">
+          <button
+            type="button"
+            className="btn btn-d btn-s"
+            disabled={!!busy}
+            onClick={() => void runAction("send-draft", { termsConfirmed: true })}
+          >
             Send draft
+          </button>
+          <button type="button" className="btn btn-o btn-s" disabled={!!busy}>
+            Extend 48 hours
           </button>
         </div>
       </>
     );
+  } else if (stageId === "draft-under-review") {
+    actions = (
+      <>
+        <p>
+          {name} is reading the draft and can leave comments. You’ll answer each one before issuing the final.
+        </p>
+      </>
+    );
+  } else if (stageId === "issuing-final-contract") {
+    const pending = comments.filter((c) => !c.d).length;
+    actions = (
+      <>
+        <div className="lbl">Comments to answer · {pending} left</div>
+        {comments.map((c, i) => (
+          <div key={c.q} className="cmt" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+            <span style={{ flex: 1, minWidth: 200 }}>“{c.q}”</span>
+            {c.d ? (
+              <span className={`tag${c.d === "Accepted" ? "" : " err"}`}>{c.d}</span>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-o btn-s"
+                  onClick={() => setComments((cs) => cs.map((x, j) => (j === i ? { ...x, d: "Accepted" } : x)))}
+                >
+                  Accept
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-g btn-s"
+                  onClick={() => setComments((cs) => cs.map((x, j) => (j === i ? { ...x, d: "Declined" } : x)))}
+                >
+                  Decline
+                </button>
+              </>
+            )}
+          </div>
+        ))}
+        <button
+          type="button"
+          className="btn btn-d"
+          style={{ marginTop: 16 }}
+          disabled={pending > 0 || !!busy}
+          onClick={() => void runAction("issue-final-contract", { termsConfirmed: true })}
+        >
+          Issue final contract
+        </button>
+      </>
+    );
+  } else if (stageId === "awaiting-signature") {
+    actions = (
+      <p>
+        Final contract issued. Waiting for {name} to sign. If the window passes, the price expires and you’ll re-issue.
+      </p>
+    );
+  } else if (stageId === "client-converted" || deal.status === "converted") {
+    actions = (
+      <>
+        <p>
+          <b>Signed.</b> Contact details released.
+        </p>
+        <dl className="kv">
+          <dt>Email</dt>
+          <dd>{deal.homeownerEmail || `${first.toLowerCase()}@example.com`}</dd>
+          <dt>Phone</dt>
+          <dd>{deal.homeownerPhone || "(203) 555-0110"}</dd>
+        </dl>
+      </>
+    );
   }
+
+  const compactQpo = !fullOutline && (
+    <div className="card qpo">
+      <div className="qpo-h">
+        <h3>Qualified Project Outline</h3>
+        <small>
+          {name} · ZIP {zip}
+        </small>
+      </div>
+      <div className="grp">
+        <div className="line">
+          <div>
+            {props?.qpo_scope_summary || deal.scope}
+            <small>Good finishes · priced to ZIP {zip}</small>
+          </div>
+          <span className="price">{usd(lowEnd)}</span>
+        </div>
+        {highEnd > lowEnd ? (
+          <div className="line">
+            <div>Contractor premium add-ons</div>
+            <span className="price">{usd(highEnd - lowEnd)}</span>
+          </div>
+        ) : null}
+      </div>
+      <div className="total">
+        <span>LOW END</span>
+        <b>{usd(lowEnd)}</b>
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -220,7 +339,7 @@ export function QpoDetailView({
         <span className="tag gold">Rank #{rank} for this homeowner</span>
       </div>
       <p className="help" style={{ margin: "-6px 0 22px" }}>
-        {city} · ZIP {props?.qpo_homeowner_zip || deal.zip}
+        {city} · ZIP {zip}
       </p>
 
       <div className="stages">
@@ -271,7 +390,12 @@ export function QpoDetailView({
                   <button type="button" className="btn btn-g" onClick={() => setDeclining(false)}>
                     Cancel
                   </button>
-                  <button type="button" className="btn btn-d" disabled={!declineReason || !!busy} onClick={() => void decline()}>
+                  <button
+                    type="button"
+                    className="btn btn-d"
+                    disabled={!declineReason || !!busy}
+                    onClick={() => void decline()}
+                  >
                     Pass on this outline
                   </button>
                 </div>
@@ -283,63 +407,28 @@ export function QpoDetailView({
           <div className="card soft" style={{ marginTop: 20 }}>
             <div className="card-t">Their goals</div>
             <div className="tags">
-              {chips.map((c) => (
-                <span key={c}>✓ {c}</span>
-              ))}
+              {goalIdList.map((g) => {
+                const match = PRACTICE_ASPIRATIONS.includes(g);
+                return (
+                  <span key={g} className={match ? "" : "tag mute"}>
+                    {match ? "✓ " : ""}
+                    {goalLabel(g)}
+                  </span>
+                );
+              })}
             </div>
-            {chips.length ? (
-              <p className="help" style={{ marginTop: 10 }}>
-                ✓ matches your aspirations
-              </p>
-            ) : null}
+            <p className="help" style={{ marginTop: 10 }}>
+              ✓ matches your aspirations
+            </p>
           </div>
         </div>
 
         <div>
-          <div className="card qpo">
-            <div className="qpo-h">
-              <h3>Qualified Project Outline</h3>
-              <small>
-                {name} · ZIP {props?.qpo_homeowner_zip || deal.zip}
-              </small>
-            </div>
-            <div className="grp">
-              {(lineItems.renovations || []).map((row) => (
-                <div key={row.name} className="line">
-                  <div>
-                    {row.name}
-                    <small>Good finishes · priced to ZIP {deal.zip}</small>
-                  </div>
-                  <span className="price">{usd(row.value)}</span>
-                </div>
-              ))}
-              {!lineItems.renovations?.length ? (
-                <div className="line">
-                  <div>
-                    {props?.qpo_scope_summary || deal.scope}
-                    <small>Good finishes · priced to ZIP {deal.zip}</small>
-                  </div>
-                  <span className="price">{usd(lowEnd)}</span>
-                </div>
-              ) : null}
-              {(lineItems.upgrades || []).map((row) => (
-                <div key={row.name} className="line">
-                  <div>{row.name}</div>
-                  <span className="price">{usd(row.value)}</span>
-                </div>
-              ))}
-              {highEnd > lowEnd ? (
-                <div className="line">
-                  <div>Contractor premium add-ons</div>
-                  <span className="price">{usd(highEnd - lowEnd)}</span>
-                </div>
-              ) : null}
-            </div>
-            <div className="total">
-              <span>LOW END</span>
-              <b>{usd(lowEnd)}</b>
-            </div>
-          </div>
+          {fullOutline ? (
+            <OutlineCard homeownerName={name} zip={zip} lowEnd={lowEnd} payload={outline} poweredByScopify />
+          ) : (
+            compactQpo
+          )}
         </div>
       </div>
     </>

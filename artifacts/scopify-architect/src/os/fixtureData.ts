@@ -1,4 +1,5 @@
 import type { DashboardPayload } from "./types";
+import { MARIA_LINE_ITEMS_JSON } from "./mariaOutline";
 
 const JAMES_LINE_ITEMS = JSON.stringify({
   renovations: [
@@ -41,13 +42,16 @@ export const OS_DASHBOARD_FIXTURE: DashboardPayload = {
       homeownerName: "Maria Marchetti",
       city: "Westport, CT",
       zip: "06880",
-      scope: "Kitchen · full bath · primary bedroom · family room addition",
-      status: "scheduling",
-      consultationStage: "scheduling-discovery",
+      scope: "Kitchen · Bathroom · Primary bedroom · Family room · Mudroom",
+      status: "consultation-requested",
       totalCost: 243265,
       lowEndCost: 213390,
       otherArchitectCount: 0,
-      hoursLeft: 34,
+      hoursLeft: 31,
+      expiresAt: new Date(Date.now() + 31 * 60 * 60 * 1000).toISOString(),
+      projectGoals: "Room for a growing family; Ample natural light; A kitchen that fits cooks and company",
+      goalTags: "growing-family;ample-natural-light;working-kitchen",
+      lineItems: MARIA_LINE_ITEMS_JSON,
     },
     {
       id: "L3",

@@ -1,7 +1,10 @@
 import { useState } from "react";
+import { useUser } from "@clerk/react";
 import type { DashboardPayload } from "./types";
 import { usd } from "./format";
 import { Italic } from "./v2Ui";
+import { postUpdateProfile } from "./qpoApi";
+import { PRACTICE_ASPIRATIONS } from "./goalLabels";
 
 const TABS = [
   { id: "firm", label: "Firm" },
@@ -31,11 +34,41 @@ export function PracticeView({
   data: DashboardPayload;
   initialTab?: string;
 }) {
+  const { user } = useUser();
+  const link = user?.publicMetadata?.scopify as { contactId?: string } | undefined;
+  const contactId = link?.contactId;
   const start = (TABS.find((t) => t.id === initialTab)?.id || "firm") as TabId;
   const [tab, setTab] = useState<TabId>(start);
+  const [saveMsg, setSaveMsg] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const b = data.billing;
   const firm = data.practice?.firm || "Hollow Architecture";
   const contact = data.practice?.contactName || "Dana Hollow";
+
+  async function savePractice() {
+    setSaving(true);
+    setSaveMsg(null);
+    try {
+      if (!contactId) {
+        setSaveMsg("Practice saved (fixture).");
+        return;
+      }
+      const res = await postUpdateProfile(contactId, {
+        firm,
+        takesRefinishOnly: true,
+        specializations: PRACTICE_ASPIRATIONS.join(";"),
+        serviceZips: "068, 069, 064",
+        minBudget: 150000,
+        feeRate: 9,
+      });
+      if (!res.ok) throw new Error(res.j.error || "Save failed");
+      setSaveMsg("Practice saved.");
+    } catch (e) {
+      setSaveMsg(e instanceof Error ? e.message : "Save failed");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   let body: React.ReactNode = null;
   if (tab === "firm") {
@@ -226,10 +259,11 @@ export function PracticeView({
         <div className="h2">
           How homeowners <Italic>find you.</Italic>
         </div>
-        <button type="button" className="btn btn-d btn-s">
+        <button type="button" className="btn btn-d btn-s" disabled={saving} onClick={() => void savePractice()}>
           Save
         </button>
       </div>
+      {saveMsg ? <p className="help">{saveMsg}</p> : null}
       <div className="tabs">
         {TABS.map((t) => (
           <button key={t.id} type="button" className={`tab${tab === t.id ? " on" : ""}`} onClick={() => setTab(t.id)}>
