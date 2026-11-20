@@ -34,6 +34,7 @@ const prodRoutes = {
   'flow:5': '/?v3fixture=1&calcStep=7',
   calc: '/?v3fixture=1&calcStep=7&submitting=1',
   results: '/qpo.html?v3fixture=1',
+  send: '/send.html?v3fixture=1',
 };
 
 function startProtoServer() {
