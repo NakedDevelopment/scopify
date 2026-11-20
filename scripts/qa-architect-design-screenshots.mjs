@@ -1,8 +1,6 @@
 #!/usr/bin/env node
 /**
- * Architect OS QA — built app vs Prototype v2 HTML at the same viewport width.
- * Usage: PORT=3000 BASE_PATH=/ node scripts/qa-architect-design-screenshots.mjs
- * Optional: PROTOTYPE=http://127.0.0.1:8765/Scopify%20Prototype%20v2.html
+ * Architect OS QA — built app vs Prototype v2 HTML at 1440 + 390.
  */
 import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
@@ -10,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+
 const OUT = path.join("/opt/cursor/artifacts", "architect-design");
 const PROTOTYPE_DIR =
   "/cursor/stores/bot/scopify-starter-design-1120/source/prototype-v2";
@@ -24,41 +22,43 @@ const VIEWPORTS = [
 ];
 
 const BUILT_SCREENS = [
+  { name: "architect-sign-in", url: `${hostBase}/sign-in` },
   { name: "architect-overview", url: `${hostBase}/user-portal?v3fixture=1` },
-  { name: "architect-inbox", url: `${hostBase}/user-portal?v3fixture=1`, nav: "Inbox" },
+  { name: "architect-inbox", url: `${hostBase}/user-portal?v3fixture=1`, nav: "QPO inbox" },
   { name: "architect-consult", url: `${hostBase}/user-portal?v3fixture=1`, nav: "Consultations" },
   { name: "architect-clients", url: `${hostBase}/user-portal?v3fixture=1`, nav: "Clients" },
-  { name: "architect-practice-firm", url: `${hostBase}/user-portal?v3fixture=1&ptab=firm`, nav: "Practice" },
   { name: "architect-archive", url: `${hostBase}/user-portal?v3fixture=1`, nav: "Archive" },
-  { name: "architect-qpo-detail-l1", url: `${hostBase}/user-portal/deal/L1?v3fixture=1` },
-  { name: "architect-qpo-detail-l2", url: `${hostBase}/user-portal/deal/L2?v3fixture=1` },
-  { name: "architect-qpo-detail-l3", url: `${hostBase}/user-portal/deal/L3?v3fixture=1` },
-  { name: "architect-qpo-detail-l4", url: `${hostBase}/user-portal/deal/L4?v3fixture=1` },
-  { name: "architect-qpo-detail-l5", url: `${hostBase}/user-portal/deal/L5?v3fixture=1` },
-  { name: "architect-qpo-detail-l6", url: `${hostBase}/user-portal/deal/L6?v3fixture=1` },
-  { name: "architect-qpo-detail-l7", url: `${hostBase}/user-portal/deal/L7?v3fixture=1` },
-  { name: "architect-qpo-detail-l8", url: `${hostBase}/user-portal/deal/L8?v3fixture=1` },
+  { name: "architect-practice-firm", url: `${hostBase}/user-portal?v3fixture=1&ptab=firm`, nav: "My Practice" },
+  { name: "architect-practice-avail", url: `${hostBase}/user-portal?v3fixture=1&ptab=avail`, nav: "My Practice" },
+  { name: "architect-practice-portfolio", url: `${hostBase}/user-portal?v3fixture=1&ptab=portfolio`, nav: "My Practice" },
+  { name: "architect-practice-contract", url: `${hostBase}/user-portal?v3fixture=1&ptab=contract`, nav: "My Practice" },
+  { name: "architect-practice-account", url: `${hostBase}/user-portal?v3fixture=1&ptab=account`, nav: "My Practice" },
+  { name: "architect-addcard", url: `${hostBase}/user-portal?v3fixture=1&addcard=1`, nav: "QPO inbox" },
   { name: "architect-room-l4", url: `${hostBase}/user-portal/room/L4?v3fixture=1` },
-  { name: "architect-sign-in", url: `${hostBase}/sign-in` },
+  ...["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8"].map((id) => ({
+    name: `architect-qpo-detail-${id.toLowerCase()}`,
+    url: `${hostBase}/user-portal/deal/${id}?v3fixture=1`,
+  })),
 ];
 
 const PROTO_JUMPS = [
+  { name: "prototype-sign-in", jump: "os-signin" },
   { name: "prototype-overview", jump: "os:overview" },
   { name: "prototype-inbox", jump: "os:inbox" },
   { name: "prototype-consult", jump: "os:consult" },
   { name: "prototype-clients", jump: "os:clients" },
   { name: "prototype-archive", jump: "os:archive" },
   { name: "prototype-practice-firm", jump: "os:practice:firm" },
-  { name: "prototype-lead-l1", jump: "os-lead:L1" },
-  { name: "prototype-lead-l2", jump: "os-lead:L2" },
-  { name: "prototype-lead-l3", jump: "os-lead:L3" },
-  { name: "prototype-lead-l4", jump: "os-lead:L4" },
-  { name: "prototype-lead-l5", jump: "os-lead:L5" },
-  { name: "prototype-lead-l6", jump: "os-lead:L6" },
-  { name: "prototype-lead-l7", jump: "os-lead:L7" },
-  { name: "prototype-lead-l8", jump: "os-lead:L8" },
+  { name: "prototype-practice-avail", jump: "os:practice:avail" },
+  { name: "prototype-practice-portfolio", jump: "os:practice:portfolio" },
+  { name: "prototype-practice-contract", jump: "os:practice:contract" },
+  { name: "prototype-practice-account", jump: "os:practice:account" },
+  { name: "prototype-addcard", jump: "os:addcard" },
   { name: "prototype-room", jump: "os-room" },
-  { name: "prototype-sign-in", jump: "os-signin" },
+  ...["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8"].map((id) => ({
+    name: `prototype-lead-${id.toLowerCase()}`,
+    jump: `os-lead:${id}`,
+  })),
 ];
 
 async function shot(page, fileBase) {
@@ -104,13 +104,16 @@ async function jumpPrototype(page, protoUrl, jumpKey) {
     if (typeof jumpTo === "function") jumpTo(k);
   }, jumpKey);
   await page.waitForTimeout(900);
+  if (jumpKey === "os:addcard" || jumpKey.includes("addcard")) {
+    await page.waitForTimeout(400);
+  }
 }
 
 async function main() {
   await mkdir(OUT, { recursive: true });
   const protoPort = 8765;
-  const protoUrl = process.env.PROTOTYPE || `http://127.0.0.1:${protoPort}/Scopify%20Prototype%20v2.html`;
-  const server = process.env.PROTOTYPE ? null : await startStaticServer(PROTOTYPE_DIR, protoPort);
+  const protoUrl = `http://127.0.0.1:${protoPort}/Scopify%20Prototype%20v2.html`;
+  const server = await startStaticServer(PROTOTYPE_DIR, protoPort);
 
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
@@ -118,8 +121,8 @@ async function main() {
   for (const s of BUILT_SCREENS) {
     await page.goto(s.url, { waitUntil: "networkidle", timeout: 120000 });
     if (s.nav) {
-      await page.getByRole("button", { name: s.nav }).first().click({ timeout: 5000 }).catch(() => {});
-      await page.waitForTimeout(400);
+      await page.getByRole("button", { name: s.nav }).first().click({ timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(500);
     }
     await shot(page, s.name);
   }
@@ -130,7 +133,8 @@ async function main() {
   }
 
   await browser.close();
-  if (server) server.close();
+  server.close();
+  console.log(`Wrote ${BUILT_SCREENS.length + PROTO_JUMPS.length} screen pairs to ${OUT}`);
 }
 
 main().catch((e) => {

@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { useClerk } from "@clerk/react";
 import { useDashboardData } from "./useDashboardData";
@@ -10,6 +10,7 @@ import type { DashboardPayload, OsNavId, QpoDeal } from "./types";
 import { usd } from "./format";
 import { boardStage, courtTag, KANBAN_STAGES, stageLabel } from "./stages";
 import { ClockTag, CourtTag, IconOut, Italic, OsBadge, PriceHiLo } from "./v2Ui";
+import { NavIcon } from "./osIcons";
 
 const NAV: { id: OsNavId; label: string; short: string }[] = [
   { id: "overview", label: "Overview", short: "Overview" },
@@ -364,6 +365,10 @@ export function ScopifyOsApp({
   const [cardModal, setCardModal] = useState(false);
   const { payload, loading, error, reload } = useDashboardData(email, enabled);
 
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("addcard") === "1") setCardModal(true);
+  }, []);
+
   const inboxCount = payload?.qpos.filter((d) => d.status === "consultation-requested").length ?? 0;
   const consultCount =
     payload?.qpos.filter((d) => d.status !== "consultation-requested" && d.status !== "converted").length ?? 0;
@@ -432,6 +437,7 @@ export function ScopifyOsApp({
               onDealBack?.();
             }}
           >
+            <NavIcon id={item.id} />
             {item.label}
             <OsBadge n={badges[item.id]} />
           </button>

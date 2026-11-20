@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useUser } from "@clerk/react";
 import type { DashboardPayload } from "./types";
 import { usd } from "./format";
@@ -39,6 +39,10 @@ export function PracticeView({
   const contactId = link?.contactId;
   const start = (TABS.find((t) => t.id === initialTab)?.id || "firm") as TabId;
   const [tab, setTab] = useState<TabId>(start);
+  useEffect(() => {
+    const t = TABS.find((x) => x.id === initialTab)?.id;
+    if (t) setTab(t);
+  }, [initialTab]);
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const b = data.billing;

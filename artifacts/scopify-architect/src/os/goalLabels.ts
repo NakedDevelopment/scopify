@@ -4,6 +4,7 @@ export const GOAL_LABELS: Record<string, string> = {
   "ample-natural-light": "Ample natural light",
   "working-kitchen": "A kitchen that fits cooks and company",
   "office-study": "Dedicated office or study space",
+  "dedicated-office": "Dedicated office or study space",
   "open-concept-living": "Open-concept living areas",
   "built-ins-millwork": "Built-ins and custom millwork",
   "old-charm-character": "Old-house charm and character",
