@@ -317,7 +317,10 @@
     fetch(API + '/homeowner-login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, phoneLast4: last4 })
+      body: JSON.stringify(Object.assign(
+        { email: email, phoneLast4: last4 },
+        (window.ScopifySession && ScopifySession.loginAuthBody) ? ScopifySession.loginAuthBody() : {}
+      ))
     })
     .then(function (r) { return r.json(); })
     .then(function (j) {
