@@ -25,6 +25,7 @@ export type QpoDeal = {
   homeownerEmail?: string;
   homeownerPhone?: string;
   feeTotal?: number | null;
+  hoursLeft?: number | null;
 };
 
 export type ArchiveDeal = {
@@ -46,6 +47,7 @@ export type BillingState = {
 export type ArchitectPractice = {
   firm?: string;
   contactName?: string;
+  minBudget?: number;
 };
 
 export type DashboardPayload = {

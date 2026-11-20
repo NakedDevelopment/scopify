@@ -43,8 +43,8 @@ try {
   /* storage unavailable */
 }
 
-const FOREST = "#094427";
-const TEAL = "#129788";
+const FOREST = "#233a2d";
+const TEAL = "#548c6b";
 const FONT =
   '-apple-system, "SF Pro Display", "SF Pro Text", Inter, system-ui, "Helvetica Neue", Arial, sans-serif';
 
@@ -229,15 +229,52 @@ function Home() {
 
 function AuthFrame({ children }: { children: ReactNode }) {
   return (
-    <Ground className="sc-os-auth">
-      <div className="sc-os-auth-bar">
-        <Link href="/" className="flex items-center gap-2">
-          <img src={`${basePath}/logo.svg`} alt="" className="h-8 w-8" />
-          <Wordmark />
+    <div
+      className="os-auth"
+      style={{
+        minHeight: "100vh",
+        display: "grid",
+        gridTemplateColumns: "1fr 1fr",
+      }}
+    >
+      <div
+        style={{
+          background:
+            "linear-gradient(180deg,rgba(31,51,39,.55),rgba(31,51,39,.92)), linear-gradient(135deg,#2f4b39,#1f3327)",
+          color: "#fff",
+          padding: 48,
+          display: "flex",
+          flexDirection: "column",
+          minHeight: 420,
+        }}
+      >
+        <Link href="/" className="logo">
+          <img src={`${basePath}/logo.svg`} alt="Scopify" height={32} width={32} />
         </Link>
+        <div style={{ marginTop: "auto" }}>
+          <p className="eb" style={{ color: "var(--gold-soft)" }}>
+            Scopify OS · for architects
+          </p>
+          <h1
+            style={{
+              fontSize: "clamp(40px,4.6vw,64px)",
+              lineHeight: 1,
+              fontWeight: 800,
+              letterSpacing: "-.04em",
+              margin: 0,
+            }}
+          >
+            Budgets that knock, <span className="it" style={{ color: "var(--gold-soft)" }}>already priced.</span>
+          </h1>
+          <p style={{ fontSize: 18, color: "rgba(255,255,255,.75)", maxWidth: 460, lineHeight: 1.55, marginTop: 20 }}>
+            Homeowners arrive with a room-by-room construction cost and the goals they care about. You decide who to meet.
+          </p>
+        </div>
       </div>
-      <div className="flex justify-center px-4 pb-20 pt-8 md:pt-12">{children}</div>
-    </Ground>
+      <div style={{ display: "grid", placeItems: "center", padding: "40px 24px" }}>
+        <div style={{ width: "100%", maxWidth: 420 }}>{children}</div>
+      </div>
+    </div>
   );
 }
 
@@ -297,11 +334,11 @@ function UserPortalPage() {
   const canLoadDashboard = Boolean(isSignedIn) && Boolean(portalEmail);
 
   return (
-    <Ground className="sc-os-ground">
+    <>
       {(session.isLoading || session.isError) && !canLoadDashboard ? (
-        <>
+        <Ground className="sc-os-ground">
           <TopBar right={<LogoutButton />} />
-        <main className="mx-auto max-w-3xl px-5 pb-20 pt-4">
+          <main className="mx-auto max-w-3xl px-5 pb-20 pt-4">
           {session.isLoading && (
             <div className="sc-glass space-y-5 rounded-[18px] p-8" data-testid="status-loading">
               <div className="sc-skel h-4 w-40" /><div className="sc-skel h-4 w-72" /><div className="sc-skel h-24 w-full" />
@@ -317,8 +354,8 @@ function UserPortalPage() {
               </button>
             </div>
           )}
-        </main>
-        </>
+          </main>
+        </Ground>
       ) : (
         <OsPortalBody
           basePath={basePath}
@@ -328,7 +365,7 @@ function UserPortalPage() {
           accessPending={data?.access.status === "pending"}
         />
       )}
-    </Ground>
+    </>
   );
 }
 
@@ -347,8 +384,12 @@ function OsPortalBody({
 }) {
   const [, setLocation] = useLocation();
   const [dealMatch, dealParams] = useRoute("/user-portal/deal/:dealId");
+  const [roomMatch, roomParams] = useRoute("/user-portal/room/:dealId");
   const dealId = dealMatch && dealParams ? dealParams.dealId : undefined;
+  const roomId = roomMatch && roomParams ? roomParams.dealId : undefined;
   const qs = typeof window !== "undefined" ? window.location.search : "";
+  const practiceTab =
+    typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("ptab") || undefined : undefined;
 
   return (
     <ScopifyOsApp
@@ -357,6 +398,8 @@ function OsPortalBody({
       email={email}
       enabled={enabled}
       dealId={dealId}
+      roomId={roomId}
+      practiceTab={practiceTab}
       onDealBack={() => setLocation(`/user-portal${qs}`)}
       footer={
         accessPending ? (
@@ -409,17 +452,19 @@ function HomeRedirect() {
 function UserPortalFixturePreview() {
   const [, setLocation] = useLocation();
   const [dealMatch, dealParams] = useRoute("/user-portal/deal/:dealId");
+  const [roomMatch, roomParams] = useRoute("/user-portal/room/:dealId");
+  const practiceTab = new URLSearchParams(window.location.search).get("ptab") || undefined;
   return (
-    <Ground className="sc-os-ground">
-      <ScopifyOsApp
-        basePath={basePath}
-        displayName="Dana Hollow"
-        email="fixture@example.com"
-        enabled
-        dealId={dealMatch && dealParams ? dealParams.dealId : undefined}
-        onDealBack={() => setLocation("/user-portal?v3fixture=1")}
-      />
-    </Ground>
+    <ScopifyOsApp
+      basePath={basePath}
+      displayName="Dana Hollow"
+      email="fixture@example.com"
+      enabled
+      dealId={dealMatch && dealParams ? dealParams.dealId : undefined}
+      roomId={roomMatch && roomParams ? roomParams.dealId : undefined}
+      practiceTab={practiceTab}
+      onDealBack={() => setLocation("/user-portal?v3fixture=1")}
+    />
   );
 }
 
@@ -503,6 +548,7 @@ function ClerkProviderWithRoutes() {
         <Route path="/sign-in/*?" component={SignInPage} />
         <Route path="/sign-up/*?" component={SignUpPage} />
         <Route path="/user-portal/deal/:dealId" component={UserPortal} />
+        <Route path="/user-portal/room/:dealId" component={UserPortal} />
         <Route path="/user-portal" component={UserPortal} />
         <Route path="/account/*?" component={Account} />
         <Route component={NotFound} />

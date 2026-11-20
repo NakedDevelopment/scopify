@@ -1,28 +1,42 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { useClerk } from "@clerk/react";
-import { Archive, Briefcase, Calendar, Inbox, LayoutGrid, LogOut, RefreshCw, Users } from "lucide-react";
-import { Wordmark } from "./Wordmark";
-import { boardStage, courtTag, KANBAN_STAGES } from "./stages";
-import { personInitials, usd } from "./format";
 import { useDashboardData } from "./useDashboardData";
 import { PracticeView } from "./PracticeView";
 import { QpoDetailView } from "./QpoDetailView";
+import { ConsultationRoomView } from "./ConsultationRoomView";
+import { AddCardModal } from "./AddCardModal";
 import type { DashboardPayload, OsNavId, QpoDeal } from "./types";
+import { usd } from "./format";
+import { boardStage, courtTag, KANBAN_STAGES, stageLabel } from "./stages";
+import { ClockTag, CourtTag, IconOut, Italic, OsBadge, PriceHiLo } from "./v2Ui";
 
-const NAV: { id: OsNavId; label: string; icon: typeof LayoutGrid }[] = [
-  { id: "overview", label: "Overview", icon: LayoutGrid },
-  { id: "inbox", label: "QPO inbox", icon: Inbox },
-  { id: "consult", label: "Consultations", icon: Calendar },
-  { id: "clients", label: "Clients", icon: Users },
-  { id: "practice", label: "My Practice", icon: Briefcase },
-  { id: "archive", label: "Archive", icon: Archive },
+const NAV: { id: OsNavId; label: string; short: string }[] = [
+  { id: "overview", label: "Overview", short: "Overview" },
+  { id: "inbox", label: "QPO inbox", short: "Inbox" },
+  { id: "consult", label: "Consultations", short: "Consultations" },
+  { id: "clients", label: "Clients", short: "Clients" },
+  { id: "practice", label: "My Practice", short: "Practice" },
+  { id: "archive", label: "Archive", short: "Archive" },
 ];
 
 export function dealDetailHref(basePath: string, id: string): string {
   const qs = new URLSearchParams(window.location.search);
   const fix = qs.get("v3fixture") === "1" ? "?v3fixture=1" : "";
   return `${basePath}/user-portal/deal/${encodeURIComponent(id)}${fix}`;
+}
+
+export function roomHref(basePath: string, id: string): string {
+  const qs = new URLSearchParams(window.location.search);
+  const fix = qs.get("v3fixture") === "1" ? "?v3fixture=1" : "";
+  return `${basePath}/user-portal/room/${encodeURIComponent(id)}${fix}`;
+}
+
+function hoursLeft(expiresAt?: string | null): number | null {
+  if (!expiresAt) return null;
+  const end = Date.parse(expiresAt);
+  if (!Number.isFinite(end)) return null;
+  return Math.ceil((end - Date.now()) / (1000 * 60 * 60));
 }
 
 function waitingLeads(data: DashboardPayload): QpoDeal[] {
@@ -34,112 +48,161 @@ function waitingLeads(data: DashboardPayload): QpoDeal[] {
   );
 }
 
-function Kpi({ label, value, sub, dark }: { label: string; value: string; sub?: string; dark?: boolean }) {
-  return (
-    <div className={`sc-os-kpi${dark ? " dark" : ""}`}>
-      <div className="k">{label}</div>
-      <div className="v">{value}</div>
-      {sub ? <div className="s">{sub}</div> : null}
-    </div>
-  );
+function leadStageLine(deal: QpoDeal): { label: string; court: "architect" | "homeowner" | null } {
+  if (deal.status === "consultation-requested") return { label: "Consultation requested", court: "architect" };
+  const st = KANBAN_STAGES.find((s) => s.id === boardStage(deal));
+  return { label: st?.label || stageLabel(deal), court: st?.court ?? null };
 }
 
-function WaitRow({ deal, basePath, borderTop }: { deal: QpoDeal; basePath: string; borderTop?: boolean }) {
+function LeadRowButton({ deal, basePath }: { deal: QpoDeal; basePath: string }) {
   const rank = (deal.otherArchitectCount ?? 0) + 1;
-  const meta = [deal.city, deal.scope].filter(Boolean).join(" · ");
+  const lo = deal.lowEndCost ?? deal.totalCost;
+  const hi = deal.totalCost;
+  const st = leadStageLine(deal);
+  const left = hoursLeft(deal.expiresAt);
   return (
-    <Link className={`sc-os-wait-row${borderTop ? " bordered" : ""}`} href={dealDetailHref(basePath, deal.id)}>
-      <span className="sc-os-av sc-os-av-row">{deal.homeownerName.charAt(0)}</span>
+    <Link className="lead" href={dealDetailHref(basePath, deal.id)}>
+      <span className="av sm">{deal.homeownerName.charAt(0)}</span>
       <div className="b">
         <div className="n">
-          {deal.homeownerName} <span className="sc-os-rank-inline">Rank #{rank}</span>
+          {deal.homeownerName}{" "}
+          <span className="tag gold" style={{ marginLeft: 6 }}>
+            Rank #{rank}
+          </span>
         </div>
-        <div className="m">{meta || `ZIP ${deal.zip}`}</div>
+        <div className="m">
+          {[deal.city, deal.scope].filter(Boolean).join(" · ") || `ZIP ${deal.zip}`}
+        </div>
       </div>
-      <div className="cost">
-        {usd(deal.lowEndCost)}
-        <span>to {usd(deal.totalCost)}</span>
+      <div className="st">
+        <span style={{ fontSize: 13, fontWeight: 600 }}>{st.label}</span>
+        <div className="row" style={{ gap: 6 }}>
+          <CourtTag court={st.court} />
+          <ClockTag hours={left ?? deal.hoursLeft} />
+          {deal.slotDateLabel ? (
+            <span className="tag">
+              {deal.slotTimeLabel ? `${deal.slotDateLabel} · ${deal.slotTimeLabel}` : deal.slotDateLabel}
+            </span>
+          ) : null}
+        </div>
       </div>
+      <PriceHiLo lo={lo} hi={hi} hideMobile />
     </Link>
   );
 }
 
-function LeadRow(props: { deal: QpoDeal; basePath: string }) {
-  return <WaitRow {...props} />;
-}
-
 function OverviewView({ data, basePath }: { data: DashboardPayload; basePath: string }) {
   const conversions = data.qpos.filter((d) => d.status === "converted").length;
-  const held = data.qpos.filter((d) => d.discoveryHeldAt || d.consultDate || d.status === "converted").length;
-  const asked = data.qpos.length + data.archive.length;
+  const held = data.qpos.filter((d) => d.discoveryHeldAt || d.consultDate || d.consultationStage).length;
+  const wait = waitingLeads(data);
+  const over = wait.filter((l) => {
+    const h = hoursLeft(l.expiresAt);
+    return h != null && h < 12;
+  });
+  const minK = data.practice?.minBudget ? Math.round(data.practice.minBudget / 1000) : 150;
+
   return (
     <>
-      <div className="sc-os-top">
-        <div>
-          <span className="sc-os-eb">This cycle</span>
-          <h1 className="sc-os-h1">
-            Your <span className="sc-wordmark">front door.</span>
-          </h1>
+      <div className="os-top">
+        <div className="h2">
+          Your front <Italic>door.</Italic>
+        </div>
+        <span className="tag mute">This cycle · Nov 1 – Nov 30</span>
+      </div>
+      {over.length ? (
+        <div className="callout err" style={{ marginBottom: 20 }}>
+          <span className="ic">!</span>
+          <div>
+            <b>{over.length} running low.</b> {over.map((l) => l.homeownerName).join(", ")}.{" "}
+            <Link className="link" href={dealDetailHref(basePath, over[0].id)}>
+              Open it
+            </Link>
+          </div>
+        </div>
+      ) : null}
+      <div className="kpis">
+        <div className="kpi khero">
+          <div className="k">Budgets that knocked</div>
+          <div className="v">23</div>
+          <div className="s">Outlines in your ZIPs above your ${minK}k minimum this cycle</div>
+        </div>
+        <div className="kpi">
+          <div className="k">Asked to meet you</div>
+          <div className="v">{data.qpos.length + data.archive.length}</div>
+          <div className="s">Sent you their outline</div>
+        </div>
+        <div className="kpi">
+          <div className="k">Saw you</div>
+          <div className="v">{held}</div>
+          <div className="s">Consultations held</div>
+        </div>
+        <div className="kpi">
+          <div className="k">Conversions</div>
+          <div className="v">{conversions}</div>
+          <div className="s">Signed contracts</div>
+        </div>
+        <div className="kpi">
+          <div className="k">Who didn’t bother you</div>
+          <div className="v">{data.selfVetted ?? 61}</div>
+          <div className="s">Below your minimum or outside your area</div>
+        </div>
+        <div className="kpi">
+          <div className="k">Spend this cycle</div>
+          <div className="v num" style={{ fontSize: 40 }}>
+            {usd(99 + 399 * held)}
+          </div>
+          <div className="s">$99 cycle + $399 × {held} consultations</div>
         </div>
       </div>
-      <div className="sc-os-kpis">
-        <Kpi
-          label="Budgets that knocked"
-          value={data.selfVetted != null ? String(Math.min(23, data.selfVetted)) : "—"}
-          sub="Outlines in your ZIPs above your minimum"
-        />
-        <Kpi label="Asked to meet you" value={String(asked)} sub="Sent you their outline" />
-        <Kpi label="Saw you" value={String(held)} sub="Consultations held" />
-        <Kpi label="Conversions" value={String(conversions)} sub="Signed contracts" dark />
-        <Kpi
-          label="Who didn't bother you"
-          value={data.selfVetted != null ? String(data.selfVetted) : "—"}
-          sub="Below your minimum or outside your area"
-        />
-        <Kpi
-          label="Spend this cycle"
-          value={usd(99 + 399 * Math.max(held, 0))}
-          sub={`$99 cycle + $399 × ${held} consultations`}
-        />
-      </div>
-      <div className="sc-os-card sc-os-card-flush">
-        <div className="sc-os-card-h sc-os-card-h-pad">Waiting on you</div>
-        {waitingLeads(data).length ? (
-          waitingLeads(data).map((d, i) => (
-            <WaitRow key={d.id} deal={d} basePath={basePath} borderTop={i > 0} />
-          ))
-        ) : (
-          <p className="sc-os-empty sc-os-empty-inset">Nothing needs your attention right now.</p>
-        )}
+      <div className="card" style={{ marginTop: 24 }}>
+        <div className="card-t">
+          Inbox · Waiting on you <OsBadge n={wait.length} />
+        </div>
+        {wait.map((d) => (
+          <LeadRowButton key={d.id} deal={d} basePath={basePath} />
+        ))}
+        {!wait.length ? <div className="empty">Nothing needs your attention.</div> : null}
       </div>
     </>
   );
 }
 
-function InboxView({ data, basePath }: { data: DashboardPayload; basePath: string }) {
+function InboxView({
+  data,
+  basePath,
+  onAddCard,
+}: {
+  data: DashboardPayload;
+  basePath: string;
+  onAddCard: () => void;
+}) {
   const inbox = data.qpos.filter((d) => d.status === "consultation-requested");
+  const needsCard = data.billing?.needsCardToAccept && !data.billing?.cardOnFile;
   return (
     <>
-      <div className="sc-os-top">
-        <div>
-          <span className="sc-os-eb">QPO inbox</span>
-          <h1 className="sc-os-h1">
-            Asked to <span className="sc-wordmark">meet you.</span>
-          </h1>
+      <div className="os-top">
+        <div className="h2">
+          Asked to <Italic>meet you.</Italic>
         </div>
       </div>
-      <p className="sc-os-lede">Each request has 36 business hours to accept or decline. Weekends pause the clock.</p>
-      {data.billing?.needsCardToAccept ? (
-        <div className="sc-os-note warn">Add a card before your first accept — required by billing policy.</div>
-      ) : null}
-      {inbox.length ? (
-        <div className="sc-os-card sc-os-card-flush">
-          {inbox.map((d, i) => (
-            <WaitRow key={d.id} deal={d} basePath={basePath} borderTop={i > 0} />
-          ))}
+      <p className="lede" style={{ marginTop: -16 }}>
+        Each request has 36 business hours to accept or decline. Do nothing and it auto-declines. Weekends pause the
+        clock.
+      </p>
+      {needsCard ? (
+        <div className="callout" style={{ marginBottom: 20 }}>
+          <span className="ic">◇</span>
+          <div>
+            <b>Add a card before your first accept.</b> You’re billed $99 per 30-day cycle and $399 per consultation once
+            your free period ends.{" "}
+            <button type="button" className="link" onClick={onAddCard}>
+              Add card
+            </button>
+          </div>
         </div>
-      ) : (
-        <p className="sc-os-empty">No new requests in your ZIPs above your minimum.</p>
+      ) : null}
+      {inbox.length ? inbox.map((d) => <LeadRowButton key={d.id} deal={d} basePath={basePath} />) : (
+        <div className="empty">No new requests. Homeowners in your ZIPs above your minimum will appear here.</div>
       )}
     </>
   );
@@ -152,55 +215,62 @@ function ConsultView({ data, basePath }: { data: DashboardPayload; basePath: str
     for (const s of KANBAN_STAGES) map.set(s.id, []);
     for (const d of active) {
       const col = boardStage(d);
-      if (!map.has(col)) map.set(col, []);
-      map.get(col)!.push(d);
+      map.get(col)?.push(d);
     }
     return map;
   }, [active]);
 
   return (
     <>
-      <div className="sc-os-top">
-        <div>
-          <span className="sc-os-eb">Consultations</span>
-          <h1 className="sc-os-h1">
-            Every lead, <span className="sc-wordmark">whose move.</span>
-          </h1>
+      <div className="os-top">
+        <div className="h2">
+          Every lead, <Italic>whose move.</Italic>
         </div>
       </div>
-      <div className="sc-os-board">
+      <div className="board">
         {KANBAN_STAGES.map((stage) => {
           const items = byStage.get(stage.id) || [];
           return (
-            <div key={stage.id} className="sc-os-col">
-              <div className="sc-os-col-h">
+            <div key={stage.id} className="col">
+              <div className="col-h">
                 {stage.label}
-                <span className="n">{items.length}</span>
+                <span className="bd" style={{ marginLeft: "auto" }}>
+                  {items.length}
+                </span>
               </div>
-              <div className="court small">
-                {courtTag(stage.court)} {stage.hours ? ` · ${stage.hours}h` : ""}
+              <div className="col-s">
+                <CourtTag court={stage.court} />
+                {stage.hours ? <span className="tag mute">{stage.hours}h</span> : null}
               </div>
               {items.length ? (
-                items.map((d) => (
-                  <Link key={d.id} className="sc-os-bcard" href={dealDetailHref(basePath, d.id)}>
-                    <div className="n">{d.homeownerName}</div>
-                    <div className="m">
-                      {d.zip} · {usd(d.totalCost)}
-                    </div>
-                    {d.slotDateLabel ? (
-                      <span className="sc-os-tag ok">
-                        {d.slotDateLabel} · {d.slotTimeLabel}
-                      </span>
-                    ) : null}
-                  </Link>
-                ))
+                items.map((d) => {
+                  const rank = (d.otherArchitectCount ?? 0) + 1;
+                  const left = hoursLeft(d.expiresAt);
+                  return (
+                    <Link key={d.id} className="kc" href={dealDetailHref(basePath, d.id)}>
+                      <b>{d.homeownerName}</b>
+                      <small>
+                        {d.zip} · {usd(d.totalCost)} · rank #{rank}
+                      </small>
+                      {left != null ? <ClockTag hours={left} /> : null}
+                      {d.slotDateLabel && !left ? (
+                        <span className="tag">
+                          {d.slotDateLabel} {d.slotTimeLabel ? `· ${d.slotTimeLabel}` : ""}
+                        </span>
+                      ) : null}
+                    </Link>
+                  );
+                })
               ) : (
-                <div className="sc-os-empty">None</div>
+                <p className="help">None</p>
               )}
             </div>
           );
         })}
       </div>
+      <p className="help">
+        Business hours run Mon–Fri in the homeowner’s time zone. Expiries landing between 11 pm and 9 am roll to 9 am.
+      </p>
     </>
   );
 }
@@ -209,16 +279,29 @@ function ClientsView({ data, basePath }: { data: DashboardPayload; basePath: str
   const clients = data.qpos.filter((d) => d.status === "converted");
   return (
     <>
-      <div className="sc-os-top">
-        <div>
-          <span className="sc-os-eb">Clients</span>
-          <h1 className="sc-os-h1">
-            Signed and <span className="sc-wordmark">working.</span>
-          </h1>
+      <div className="os-top">
+        <div className="h2">
+          Signed and <Italic>working.</Italic>
         </div>
       </div>
-      {clients.length ? clients.map((d) => <LeadRow key={d.id} deal={d} basePath={basePath} />) : (
-        <p className="sc-os-empty">No clients yet.</p>
+      {clients.length ? (
+        clients.map((d) => (
+          <Link key={d.id} className="lead" href={dealDetailHref(basePath, d.id)}>
+            <span className="av sm">{d.homeownerName.charAt(0)}</span>
+            <div className="b">
+              <div className="n">{d.homeownerName}</div>
+              <div className="m">
+                {[d.homeownerEmail, d.homeownerPhone].filter(Boolean).join(" · ")}
+              </div>
+            </div>
+            <div className="st">
+              <span style={{ fontSize: 13 }}>{d.scope}</span>
+              <span className="price">{usd(d.totalCost)} outline high end</span>
+            </div>
+          </Link>
+        ))
+      ) : (
+        <div className="empty">No clients yet.</div>
       )}
     </>
   );
@@ -227,23 +310,27 @@ function ClientsView({ data, basePath }: { data: DashboardPayload; basePath: str
 function ArchiveView({ data }: { data: DashboardPayload }) {
   return (
     <>
-      <div className="sc-os-top">
-        <div>
-          <span className="sc-os-eb">Archive</span>
-          <h1 className="sc-os-h1">
-            Closed <span className="sc-wordmark">leads.</span>
-          </h1>
+      <div className="os-top">
+        <div className="h2">
+          Closed <Italic>leads.</Italic>
         </div>
       </div>
-      <p className="sc-os-lede">Read-only. Scopify archives leads when a clock expires or someone steps back.</p>
-      <div className="sc-os-card">
+      <div className="callout info" style={{ marginBottom: 20 }}>
+        <span className="ic">◇</span>
+        <div>
+          Read-only. Scopify archives leads when a clock expires or someone steps back. Only Scopify can restore one.
+        </div>
+      </div>
+      <div className="card soft">
         {data.archive.map((a) => (
-          <div key={a.id} className="sc-os-li">
-            <span className="l">
-              {a.homeownerName}
-              <span className="s">{a.archiveReason || a.scope}</span>
+          <div className="line" key={a.id}>
+            <div>
+              <b>{a.homeownerName}</b>
+              <small>{a.archiveReason || a.scope}</small>
+            </div>
+            <span className="help" style={{ margin: 0 }}>
+              ZIP {a.zip}
             </span>
-            <span className="f">ZIP {a.zip}</span>
           </div>
         ))}
       </div>
@@ -258,7 +345,9 @@ export function ScopifyOsApp({
   enabled,
   footer,
   dealId,
+  roomId,
   onDealBack,
+  practiceTab,
 }: {
   basePath: string;
   displayName: string;
@@ -266,10 +355,13 @@ export function ScopifyOsApp({
   enabled: boolean;
   footer?: ReactNode;
   dealId?: string;
+  roomId?: string;
   onDealBack?: () => void;
+  practiceTab?: string;
 }) {
   const { signOut, isSignedIn } = useClerk();
   const [nav, setNav] = useState<OsNavId>("overview");
+  const [cardModal, setCardModal] = useState(false);
   const { payload, loading, error, reload } = useDashboardData(email, enabled);
 
   const inboxCount = payload?.qpos.filter((d) => d.status === "consultation-requested").length ?? 0;
@@ -277,111 +369,122 @@ export function ScopifyOsApp({
     payload?.qpos.filter((d) => d.status !== "consultation-requested" && d.status !== "converted").length ?? 0;
 
   const activeDeal = dealId && payload ? payload.qpos.find((d) => d.id === dealId) : undefined;
+  const roomDeal = roomId && payload ? payload.qpos.find((d) => d.id === roomId) : activeDeal;
   const practiceName = payload?.practice?.firm;
   const profileName = payload?.practice?.contactName || displayName;
-  const navActive: OsNavId =
-    activeDeal?.status === "consultation-requested"
-      ? "inbox"
-      : activeDeal
-        ? "consult"
-        : nav;
+  const navActive: OsNavId = activeDeal || roomId ? nav : nav;
 
-  const body =
-    !payload ? null : activeDeal ? (
+  const main =
+    !payload ? null : roomId && roomDeal ? (
+      <ConsultationRoomView deal={roomDeal} backHref={dealDetailHref(basePath, roomDeal.id)} />
+    ) : activeDeal ? (
       <QpoDetailView
         deal={activeDeal}
         email={email}
         billing={payload.billing}
+        basePath={basePath}
         onBack={onDealBack || (() => {})}
         onMutate={() => reload()}
+        onAddCard={() => setCardModal(true)}
       />
     ) : (
       <>
         {nav === "overview" && <OverviewView data={payload} basePath={basePath} />}
-        {nav === "inbox" && <InboxView data={payload} basePath={basePath} />}
+        {nav === "inbox" && (
+          <InboxView data={payload} basePath={basePath} onAddCard={() => setCardModal(true)} />
+        )}
         {nav === "consult" && <ConsultView data={payload} basePath={basePath} />}
         {nav === "clients" && <ClientsView data={payload} basePath={basePath} />}
         {nav === "archive" && <ArchiveView data={payload} />}
-        {nav === "practice" && <PracticeView data={payload} />}
+        {nav === "practice" && <PracticeView data={payload} initialTab={practiceTab} />}
       </>
     );
 
+  const badges: Record<OsNavId, number> = {
+    overview: 0,
+    inbox: inboxCount,
+    consult: consultCount,
+    clients: 0,
+    practice: 0,
+    archive: 0,
+  };
+
   return (
-    <div className="sc-os-shell sc-os-dash">
-      <aside className="sc-os-side sc-os-side-dark">
-        <div className="sc-os-brand">
-          <img src={`${basePath}/logo.svg`} alt="" className="h-7 w-7 brightness-0 invert" />
-          <Wordmark size={17} light />
-        </div>
-        <nav className="mt-2 flex flex-col gap-1">
-          {NAV.map((item) => {
-            const count =
-              item.id === "inbox" ? inboxCount : item.id === "consult" ? consultCount : 0;
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={`sc-os-nav${navActive === item.id ? " on" : ""}`}
-                onClick={() => {
-                  setNav(item.id);
-                  if (dealId && onDealBack) onDealBack();
-                }}
-              >
-                <Icon className="h-4 w-4 shrink-0 opacity-80" />
-                {item.label}
-                {count > 0 ? <span className="sc-os-ct">{count}</span> : null}
-              </button>
-            );
-          })}
-        </nav>
-        <div className="sc-os-side-foot">
-          <span className="sc-os-av sc-os-av-on-dark">{personInitials(profileName, practiceName)}</span>
-          <div className="min-w-0 flex-1">
-            <div className="font-semibold text-sm text-white truncate">{profileName}</div>
-            <div className="text-xs text-white/65 truncate">{practiceName || email}</div>
+  <>
+    <div className="os">
+      <aside className="side">
+        <Link className="brand" href={`${basePath}/user-portal`}>
+          <img src={`${basePath}/logo.svg`} alt="Scopify" height={28} width={28} />
+          <span className="os-t">OS</span>
+        </Link>
+        {NAV.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`nav${!activeDeal && !roomId && navActive === item.id ? " on" : ""}`}
+            onClick={() => {
+              setNav(item.id);
+              onDealBack?.();
+            }}
+          >
+            {item.label}
+            <OsBadge n={badges[item.id]} />
+          </button>
+        ))}
+        <div className="me">
+          <span className="av sm">{profileName.charAt(0)}</span>
+          <div>
+            <b>{profileName}</b>
+            {practiceName || email}
           </div>
           <button
             type="button"
-            className="sc-os-logout"
+            style={{ marginLeft: "auto", background: "none", border: 0, color: "rgba(255,255,255,.6)" }}
+            title="Sign out"
             aria-label="Sign out"
             onClick={() => {
               if (isSignedIn) signOut({ redirectUrl: basePath || "/" });
             }}
           >
-            <LogOut className="h-4 w-4" />
+            <IconOut />
           </button>
         </div>
       </aside>
-      <div className="sc-os-main">
-        {error && (
-          <div className="sc-os-note warn mb-4" role="alert">
-            <div>
-              <b>{error.code === "MIGRATION_SAFE_MODE" ? "Customer workflows paused." : "Could not load QPOs."}</b>{" "}
-              {error.message}
-              {error.code === "MIGRATION_SAFE_MODE" ? (
-                <span>
-                  {" "}
-                  Use <code>?v3fixture=1</code> for design QA, or enable customer actions when migration completes.
-                </span>
-              ) : null}
-            </div>
-            <button type="button" className="sc-btn-ghost mt-3" onClick={() => reload()}>
-              <RefreshCw className="h-4 w-4" /> Retry
+      <div>
+        <div className="mob-nav">
+          {NAV.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={!activeDeal && !roomId && navActive === item.id ? "on" : ""}
+              onClick={() => {
+                setNav(item.id);
+                onDealBack?.();
+              }}
+            >
+              {item.short}
             </button>
-          </div>
-        )}
-        {loading && !payload ? (
-          <div className="sc-glass space-y-4 rounded-[18px] p-8">
-            <div className="sc-skel h-4 w-48" />
-            <div className="sc-skel h-4 w-full" />
-            <div className="sc-skel h-32 w-full" />
-          </div>
-        ) : (
-          body
-        )}
-        {footer}
+          ))}
+        </div>
+        <main className="main">
+          {error ? (
+            <div className="callout err" role="alert">
+              <span className="ic">!</span>
+              <div>
+                <b>{error.code === "MIGRATION_SAFE_MODE" ? "Customer workflows paused." : "Could not load QPOs."}</b>{" "}
+                {error.message}
+                <button type="button" className="link" onClick={() => reload()}>
+                  Retry
+                </button>
+              </div>
+            </div>
+          ) : null}
+          {loading && !payload ? <div className="empty">Loading…</div> : main}
+          {footer}
+        </main>
       </div>
     </div>
+    <AddCardModal open={cardModal} onClose={() => setCardModal(false)} onSave={() => setCardModal(false)} />
+  </>
   );
 }

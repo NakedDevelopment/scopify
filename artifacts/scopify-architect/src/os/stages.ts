@@ -27,3 +27,8 @@ export function courtTag(court: "homeowner" | "architect" | null): string {
   if (court === "architect") return "Your move";
   return "No clock";
 }
+
+export function stageLabel(deal: { status: string; consultationStage?: string | null }): string {
+  const id = boardStage(deal);
+  return KANBAN_STAGES.find((s) => s.id === id)?.label || deal.status;
+}
