@@ -1,12 +1,17 @@
 # Scopify Starter · Claude Design screen map
 
-**Visual source of truth:** target PNGs in `/cursor/stores/bot/scopify-starter-design-1120/` (e.g. `2-design-target.png`, `4-calculator-step1-design-target.png`). A full export may never land.
+**Visual source of truth:** [Scopify Prototype v2.html](/cursor/stores/bot/scopify-starter-design-1120/source/prototype-v2/Scopify%20Prototype%20v2.html) — copy markup, CSS values, and copy exactly. Hero photos: `proto-img/home-01..12.jpg`. Fonts: **Inter + Fraunces**. No demo toolbar in production.
 
-**`/cursor/stores/bot/scopify-starter-design-1120/source/scopify3-design/` is legacy Scopify3** — use **only** shared brand colors and fonts from it, not layout or marketing copy.
+Legacy **scopify3-design** and early **target PNGs** are superseded by the prototype (tokens-only reference if needed).
 
-**Secondary layout hints (when no target PNG exists):** prototype v2 jump screens in `source/prototype-v2/Scopify Prototype v2.html` (see `SCREENS.txt`). Production goal-tag **labels/values** stay as-is for HubSpot.
+**Runtime wiring:** `brand/v2/homeowner-prototype-v2.css`, `prototype-v2-ui.js`, `/proto-img/*`. `USE_PROTO_V2` on non–white-label hosts. HubSpot tags, pricing, validation unchanged.
 
-QA pass rule: side-by-side against the matching **target PNG** (or best available reference) at **1440** and **390**; artifacts under `/opt/cursor/artifacts/scopify-starter-design-1120/`.
+QA pass rule: **side-by-side screenshot vs prototype rendered at the same width** (1440 and 390). Artifacts: `/opt/cursor/artifacts/scopify-prototype-v2-parity/`. Script:
+
+```bash
+node scripts/capture-prototype-parity.mjs landing http://127.0.0.1:3000
+node scripts/capture-prototype-parity.mjs flow:0 http://127.0.0.1:3000
+```
 
 | # | Screen | Runtime source | Design reference | Status | ETA (PT) |
 |---|--------|----------------|------------------|--------|----------|

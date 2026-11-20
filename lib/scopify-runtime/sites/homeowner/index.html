@@ -1115,11 +1115,14 @@
     .wl-card{padding:22px 18px}
   }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/brand/v3/scopify-v3-tokens.css">
 <link rel="stylesheet" href="/brand/v3/scopify-app.css">
 <link rel="stylesheet" href="/brand/v3/scopify-v3-bridge.css">
-<link rel="stylesheet" href="/brand/v3/homeowner-landing-design.css">
-<link rel="stylesheet" href="/brand/v3/calculator-v3.css">
+<link rel="stylesheet" href="/brand/v2/homeowner-prototype-v2.css">
+<script src="/prototype-v2-ui.js"></script>
 
 <script>
 /* Ground wash: two large blobs, repositioned on every load. Each is
@@ -1749,6 +1752,60 @@ function applyPrompt(uid, cta, targetIdx){
 // ══════════════════════════════════════════════════════════════
 var STEPS = ['Home', 'Goals', 'Renovations', 'Additions', 'Whole house', 'Your number'];
 
+var protoHeroTick = null;
+function mountProtoHero(){
+  if(protoHeroTick) return;
+  if(window.ScopifyProtoV2){
+    var i = 0;
+    protoHeroTick = setInterval(function(){
+      if(S.step !== 0 || S.locked || document.hidden) return;
+      if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      i = ScopifyProtoV2.setHero(i + 1);
+    }, 5000);
+  }
+}
+function protoZipHelp(){
+  var zip = (S.form.zipCode || '').trim();
+  return window.ScopifyProtoV2 ? ScopifyProtoV2.zipHelp(zip, isValidUsZip(zip)) : '';
+}
+function protoRailHtml(){
+  var P = window.ScopifyProtoV2;
+  if(!P) return runningTotalHtml();
+  var zip = (S.form.zipCode || '').trim();
+  var lines = [];
+  var bandSum = 0;
+  ['renovation', 'addition', 'house'].forEach(function(sec){
+    var b = S.bands[sec];
+    if(b != null){
+      var m = String(b).replace(/[^0-9.]/g, '');
+      if(m) bandSum += parseFloat(m) || 0;
+      lines.push({ label: SECTION_WORD[sec], amt: String(b) });
+    }
+  });
+  if(!(bandsOn() && anyBand())){
+    ['renovation', 'addition'].forEach(function(mode){
+      labelledSpaces(mode).forEach(function(row){ lines.push({ label: row.label, amt: '$—' }); });
+    });
+    houseUps().forEach(function(u){
+      var list = SD.houseUpgrades ? SD.houseUpgrades() : (SD.upgrades || []);
+      var up = list.filter(function(x){ return x.id === u.id; })[0];
+      if(up) lines.push({ label: up.label || up.name || u.id, amt: '$—' });
+    });
+  }
+  var total = bandSum > 0 ? ('$' + bandSum.toLocaleString('en-US')) : '$—';
+  return P.rail({ zip: zip.length === 5 ? zip : '—', total: total, hasLines: lines.length > 0, lines: lines });
+}
+function protoBbarFor(flowIdx, can, msg, ctaLabel, goStep, isSubmit){
+  var P = window.ScopifyProtoV2;
+  var back = flowIdx === 0
+    ? '<button type="button" class="btn btn-g go" data-go="0">' + P.ic('back') + ' Home</button>'
+    : '<button type="button" class="btn btn-g go back" data-step="' + (flowIdx + 1) + '">' + P.ic('back') + ' Back</button>';
+  var cta = isSubmit
+    ? '<button type="button" class="btn btn-d go" data-submit="1"' + (can ? '' : ' disabled') + '>' + esc(ctaLabel) + ' ' + P.ic('arrow') + '</button>'
+    : '<button type="button" class="btn btn-d go" data-go="' + goStep + '"' + (can ? '' : ' disabled') + '>' + esc(ctaLabel) + ' ' + P.ic('arrow') + '</button>';
+  return P.bbar(back, can ? (msg === 'Pick at least one goal to continue.' ? msg : 'Saved as you go.') : msg, cta);
+}
+
 function chrome(step){
   var rail = '';
   var cur = Math.max(1, step - 1);
@@ -1783,6 +1840,10 @@ function chrome(step){
 var BACK_LABEL = ['landing', 'welcome', 'home', 'goals', 'renovations', 'additions', 'upgrades'];
 
 function foot(backLabel, backStep, count, goLabel, goStep, ghost){
+  if(USE_PROTO_V2 && window.ScopifyProtoV2){
+    var flowIdx = Math.max(0, backStep - 1);
+    return protoBbarFor(flowIdx, !ghost, count, goLabel, goStep, false);
+  }
   return '<footer class="actionbar">' +
     '<div class="actionbar-inner">' +
     (backStep == null ? '<span></span>' :
@@ -1794,6 +1855,10 @@ function foot(backLabel, backStep, count, goLabel, goStep, ghost){
 }
 
 function calcFoot(backLabel, backStep, hint, goLabel, goStep, canContinue){
+  if(USE_PROTO_V2 && window.ScopifyProtoV2){
+    var flowIdx = Math.max(0, goStep - 3);
+    return protoBbarFor(flowIdx, canContinue, hint, goLabel, goStep, false);
+  }
   return '<footer class="actionbar"><div class="actionbar-inner calc-actionbar">' +
     (backStep == null ? '<span></span>' :
       '<button type="button" class="btn btn-ghost go back" data-step="' + backStep + '">\u2190 ' + esc(backLabel) + '</button>') +
@@ -1809,6 +1874,9 @@ function homeCanContinue(){
 }
 
 function calcStepShell(chromeStep, formHtml, footHtml){
+  if(USE_PROTO_V2 && window.ScopifyProtoV2 && chromeStep >= 2 && chromeStep <= 7){
+    return ScopifyProtoV2.calcPage(chromeStep - 2, formHtml, protoRailHtml(), '') + footHtml;
+  }
   return chrome(chromeStep) + '<main class="main calc-main"><div class="calc-workspace">' +
     '<div class="main-inner calc-form-col">' + formHtml + '</div>' + runningTotalHtml() + '</div></main>' + footHtml;
 }
@@ -2275,6 +2343,8 @@ function fetchHero(){
 // Letters and hyphens only, so a stray "kitchen:" or "kitchen/" from a pasted URL still lands.
 var SIT_PARAM = (new URLSearchParams(location.search).get('s') || '').toLowerCase().replace(/[^a-z-]/g, '');
 var HERO_MODE = !SIT_PARAM ? '' : (SIT_PARAM === 'architects' ? 'architects' : 'situation');
+// Prototype v2 is the homeowner presentation source of truth (no demo toolbar).
+var USE_PROTO_V2 = !WL_HOSTNAME;
 
 // The promise, locked 6 Oct 2026. Same words in both ad modes.
 var PROMISE = 'You know what your family needs. Find out if you’re ready to build it.';
@@ -2505,6 +2575,11 @@ function feeStatHtml(){
 }
 
 function heroHtmlOrganic(){
+  if(USE_PROTO_V2 && window.ScopifyProtoV2){
+    var eyebrow = MARKET_SET ? MARKET_SET.eyebrow : 'Northern California';
+    var adj = MARKET_SET ? MARKET_SET.adjective : 'San Francisco';
+    return ScopifyProtoV2.landingHtml(eyebrow, adj);
+  }
   var slides = heroSlidesHtml();
   var dots = S.heroes.length > 1
     ? S.heroes.map(function(_, i){ return '<i class="' + (i === 0 ? 'on' : '') + '"></i>'; }).join('')
@@ -2543,6 +2618,7 @@ function heroHtmlOrganic(){
 
 function heroHtml(){
   if(!HERO_MODE){
+    if(USE_PROTO_V2) return heroHtmlOrganic();
     return heroHtmlOrganic() + landingHtml();
   }
 
@@ -2920,6 +2996,10 @@ function welcomeHtml(){
 function homeHtml(){
   var f = S.form;
   var can = homeCanContinue();
+  if(USE_PROTO_V2 && window.ScopifyProtoV2){
+    var body = ScopifyProtoV2.homeBody(f, protoZipHelp());
+    return calcStepShell(2, body, calcFoot('Home', 1, 'Name, ZIP, house and foundation to continue.', 'Continue', 3, can));
+  }
   var form = '<span class="eyebrow">Step 1 of 6 \u00B7 Home</span>' +
     '<h1 class="step-h1">Tell us about <span class="em accent-teal">your home.</span></h1>' +
     '<p class="step-lede">The basics that drive cost: ZIP code, size and structure. Most homeowners don\u2019t know the technical details. Pick what looks closest.</p>';
@@ -2958,6 +3038,14 @@ function goalsCanContinue(){
 function goalsHtml(){
   var f = S.form;
   var can = goalsCanContinue();
+  if(USE_PROTO_V2 && window.ScopifyProtoV2){
+    var tiles = GOAL_TAGS.map(function(t){
+      return { v: t.v, l: t.l, on: f.goalTags.indexOf(t.v) !== -1 };
+    });
+    var body = ScopifyProtoV2.goalsBody(tiles, GOAL_TAG_MAX);
+    var hint = f.goalTags.length ? 'Saved as you go.' : 'Pick at least one goal.';
+    return calcStepShell(3, body, calcFoot('Home', 2, hint, 'Continue', 4, can));
+  }
   var picked = f.goalTags.length;
   var hint = picked === 0
     ? 'Pick at least one goal to continue.'
@@ -3874,10 +3962,12 @@ function render(){
   if(S.step === 0 && !S.locked && !WL_HOSTNAME) mountCarousel();
   var boot = byId('boot');
   if(boot) boot.hidden = true;
+  document.body.classList.toggle('proto-v2-page', USE_PROTO_V2 && !S.locked && !S.submitting);
   document.body.classList.toggle('lp-design-page',
-    S.step === 0 && !S.locked && !WL_HOSTNAME && !HERO_MODE);
+    !USE_PROTO_V2 && S.step === 0 && !S.locked && !WL_HOSTNAME && !HERO_MODE);
   document.body.classList.toggle('calc-design-page',
-    !S.locked && !S.submitting && S.step >= 2 && S.step <= 7);
+    !USE_PROTO_V2 && !S.locked && !S.submitting && S.step >= 2 && S.step <= 7);
+  if(USE_PROTO_V2 && S.step === 0 && !S.locked && !WL_HOSTNAME && !HERO_MODE) mountProtoHero();
   if(keepY) window.scrollTo(0, keepY);
 }
 
@@ -4196,6 +4286,10 @@ document.addEventListener('click', function(e){
   }
   if(a('data-submit')){ submit(); return; }
   if(a('data-exit')){ saveAndExit(); return; }
+  if(a('data-proto-hero') != null && window.ScopifyProtoV2){
+    ScopifyProtoV2.setHero(parseInt(a('data-proto-hero'), 10) || 0);
+    return;
+  }
 
   // Navigation. data-go validates on the way forward; data-step (the rail
   // and Back) does not, because you can always go back to a step you have
@@ -4237,7 +4331,7 @@ function validateStep1(){
 }
 
 function goTo(step, forward){
-  if(S.step === 0 && step === 1) track('calc_start', {}, true);
+  if(S.step === 0 && (step === 1 || step === 2)) track('calc_start', {}, true);
   if(forward){
     if(S.step === 5 && additionsBlocker()){ flagAdditions(); return; }
     if(S.step === 2 && !validateHome()){
