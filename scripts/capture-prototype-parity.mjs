@@ -2,9 +2,11 @@
 /**
  * QA: side-by-side screenshots of production vs Prototype v2 HTML at the same width.
  * Usage:
- *   node scripts/capture-prototype-parity.mjs landing|flow:0|flow:1 [prodBase] [protoPort]
+ *   node scripts/capture-prototype-parity.mjs <screen> [prodBase] [protoPort] [outDir]
+ *
+ * Screens: landing, flow:0 … flow:5, calc, results
  */
-import { mkdir, copyFile } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
@@ -24,8 +26,14 @@ const widths = [
 
 const prodRoutes = {
   landing: '/',
-  'flow:0': '/?v3fixture=1&calcStep=2&blank=1',
+  'flow:0': '/?v3fixture=1&calcStep=2',
   'flow:1': '/?v3fixture=1&calcStep=3',
+  'flow:2': '/?v3fixture=1&calcStep=4',
+  'flow:3': '/?v3fixture=1&calcStep=5',
+  'flow:4': '/?v3fixture=1&calcStep=6',
+  'flow:5': '/?v3fixture=1&calcStep=7',
+  calc: '/?v3fixture=1&calcStep=7&submitting=1',
+  results: '/qpo.html?v3fixture=1',
 };
 
 function startProtoServer() {
@@ -39,15 +47,15 @@ function startProtoServer() {
   });
 }
 
-async function jumpProto(page, screen) {
+async function jumpProto(page, scr) {
   await page.goto(`http://127.0.0.1:${protoPort}/${encodeURIComponent(protoFile)}`, {
     waitUntil: 'networkidle',
     timeout: 60000,
   });
-  if (screen === 'landing') return;
-  await page.evaluate((scr) => {
-    if (typeof jumpTo === 'function') jumpTo(scr);
-  }, screen);
+  if (scr === 'landing') return;
+  await page.evaluate((s) => {
+    if (typeof jumpTo === 'function') jumpTo(s);
+  }, scr);
   await page.waitForTimeout(600);
 }
 
@@ -64,16 +72,15 @@ try {
 
     const prodPage = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
     const route = prodRoutes[screen] || '/';
+    await prodPage.goto(prodBase + route, { waitUntil: 'networkidle', timeout: 90000 });
     if (screen === 'flow:0') {
-      await prodPage.goto(prodBase + '/?start=1', { waitUntil: 'networkidle', timeout: 60000 });
-      await prodPage.locator('[data-go="2"]').first().click();
+      await prodPage.waitForTimeout(400);
     } else {
-      await prodPage.goto(prodBase + route, { waitUntil: 'networkidle', timeout: 60000 });
+      await prodPage.waitForTimeout(800);
     }
-    await prodPage.waitForTimeout(800);
     const prodPath = path.join(outDir, `${screen}-production-${vp.name}.png`);
     await prodPage.screenshot({ path: prodPath, fullPage: true });
-    console.log('wrote', screen, vp.name);
+    console.log('wrote', screen, vp.name, '\n ', prodPath, '\n ', protoPath);
     await protoPage.close();
     await prodPage.close();
   }

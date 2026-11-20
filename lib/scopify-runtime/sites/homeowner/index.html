@@ -3147,21 +3147,39 @@ function trunkCount(t, mode){
 }
 function chipHtml(c, mode){
   var open = S.chipOpen === (mode + ':' + c.label);
+  var proto = USE_PROTO_V2 && window.ScopifyProtoV2;
   if(c.variants){
     var vs = c.variants.filter(function(v){ return chipAllowed(c.act, v.room, mode); });
     if(!vs.length) return '';
+    if(proto){
+      return '<button type="button" class="chip' + (open ? ' on' : '') + '" data-chip-open="' + esc(mode + ':' + c.label) + '">' +
+        '<span class="pl">' + (open ? '\u2013' : '\u2304') + '</span>' + esc(c.label) + '</button>' +
+        (open ? variantsHtml(c, mode) : '');
+    }
     return '<span class="vhost"><button type="button" class="rchip' + (open ? ' open' : '') + '" data-chip-open="' + esc(mode + ':' + c.label) + '">' +
       esc(c.label) + ' <span class="caret">' + (open ? '\u25B4' : '\u25BE') + '</span></button>' +
       (open ? variantsHtml(c, mode) : '') + '</span>';
   }
   if(!chipAllowed(c.act, c.room, mode)) return '';
+  if(proto){
+    return '<button type="button" class="chip" data-add="' + esc(c.room) + '" data-act="' + esc(c.act) + '" data-mode="' + mode + '">' +
+      '<span class="pl">+</span>' + esc(c.label) + '</button>';
+  }
   return '<button type="button" class="rchip" data-add="' + esc(c.room) + '" data-act="' + esc(c.act) + '" data-mode="' + mode + '">+ ' + esc(c.label) + '</button>';
 }
 function variantsHtml(c, mode){
-  return '<div class="variants"><span class="vlbl">' + esc(c.label) + ':</span>' +
-    c.variants.filter(function(v){ return chipAllowed(c.act, v.room, mode); }).map(function(v){
-      return '<button type="button" class="rchip small" data-add="' + esc(v.room) + '" data-act="' + esc(c.act) + '" data-mode="' + mode + '">+ ' + esc(v.label) + '</button>';
-    }).join('') + '</div>';
+  var proto = USE_PROTO_V2 && window.ScopifyProtoV2;
+  var inner = c.variants.filter(function(v){ return chipAllowed(c.act, v.room, mode); }).map(function(v){
+    if(proto){
+      return '<button type="button" class="chip" data-add="' + esc(v.room) + '" data-act="' + esc(c.act) + '" data-mode="' + mode + '">' +
+        '<span class="pl">+</span>' + esc(v.label) + '</button>';
+    }
+    return '<button type="button" class="rchip small" data-add="' + esc(v.room) + '" data-act="' + esc(c.act) + '" data-mode="' + mode + '">+ ' + esc(v.label) + '</button>';
+  }).join('');
+  if(proto){
+    return '<div class="variants"><b>Which ' + esc(c.label.toLowerCase()) + '?</b>' + inner + '</div>';
+  }
+  return '<div class="variants"><span class="vlbl">' + esc(c.label) + ':</span>' + inner + '</div>';
 }
 function moreSpacesHtml(t, mode){
   // Long tail: every room in the trunk's activities that isn't a chip.
@@ -3205,34 +3223,57 @@ function addBedroomClosetChip(){
     { label: 'reach-in', room: 'closet-reach-in' }, { label: 'walk-in', room: 'closet-walk-in' } ] });
 }
 
-function trunkPickerHtml(mode){
+function trunkPickerHtml(mode, labelledList){
   if(!SD.trunks){ return tabsHtml(mode) + roomListHtml(mode); }   // additions file missing: old picker
   var cur = trunkFor(mode);
   var t = SD.trunks.filter(function(x){ return x.id === cur; })[0] || SD.trunks[0];
-  var h = '<div class="trunkwrap">' +
-    '<div class="tierlbl">Purpose</div>' +
-    '<div class="trunktabs" role="tablist">' + (function(){
-      var sorted = SD.trunks.slice().sort(function(a, b){
-        return (trunkRank(a) - trunkRank(b)) || trunkLabel(a).localeCompare(trunkLabel(b));
-      });
-      var tab = function(x){
+  var proto = USE_PROTO_V2 && window.ScopifyProtoV2;
+  var sorted = SD.trunks.slice().sort(function(a, b){
+    return (trunkRank(a) - trunkRank(b)) || trunkLabel(a).localeCompare(trunkLabel(b));
+  });
+  var h = '<div class="trunkwrap">';
+  if(proto){
+    h += '<div class="tabs" role="tablist">';
+    sorted.forEach(function(x){
+      var n = trunkCount(x, mode);
+      h += '<button type="button" class="tab' + (x.id === t.id ? ' on' : '') + '" role="tab" data-trunk="' + esc(x.id) + '" data-mode="' + mode + '" aria-selected="' + (x.id === t.id) + '">' +
+        esc(trunkLabel(x)) + (n ? '<span class="bd">' + n + '</span>' : '') + '</button>';
+    });
+    h += '</div><div class="chips">';
+  } else {
+    h += '<div class="tierlbl">Purpose</div>' +
+      '<div class="trunktabs" role="tablist">' +
+      '<div class="tabline">' + sorted.slice(0, 4).map(function(x){
         var n = trunkCount(x, mode);
         return '<button type="button" class="trunktab" role="tab" data-trunk="' + esc(x.id) + '" data-mode="' + mode + '" aria-selected="' + (x.id === t.id) + '">' +
           esc(trunkLabel(x)) + (n ? '<span class="tcount">' + n + '</span>' : '') + '</button>';
-      };
-      return '<div class="tabline">' + sorted.slice(0, 4).map(tab).join('') + '</div>' +
-             '<div class="tabline">' + sorted.slice(4).map(tab).join('') + '</div>';
-    })() + '</div>';
+      }).join('') + '</div>' +
+      '<div class="tabline">' + sorted.slice(4).map(function(x){
+        var n = trunkCount(x, mode);
+        return '<button type="button" class="trunktab" role="tab" data-trunk="' + esc(x.id) + '" data-mode="' + mode + '" aria-selected="' + (x.id === t.id) + '">' +
+          esc(trunkLabel(x)) + (n ? '<span class="tcount">' + n + '</span>' : '') + '</button>';
+      }).join('') + '</div></div>';
+    h += '<div class="tierlbl" style="margin-top:14px">Room</div>';
+  }
   var rows = t.rows || [{ label: null, chips: t.chips }];
-  h += '<div class="tierlbl" style="margin-top:14px">Room</div>';
   rows.forEach(function(row){
     var sortedChips = row.chips.slice().sort(function(a, b){ return a.label.localeCompare(b.label); });
     var chipsHtml = sortedChips.map(function(c){ return chipHtml(c, mode); }).join('');
-    if(!chipsHtml) return;   // every chip filtered out for this mode (e.g. Outside on Renovations)
-    h += '<div class="chiprow">' + (row.label ? '<span class="rowlbl">' + esc(row.label) + '</span>' : '') + chipsHtml + '</div>';
+    if(!chipsHtml) return;
+    if(proto) h += chipsHtml;
+    else h += '<div class="chiprow">' + (row.label ? '<span class="rowlbl">' + esc(row.label) + '</span>' : '') + chipsHtml + '</div>';
   });
   var more = moreSpacesHtml(t, mode);
-  if(more) h += '<div class="chiprow moreline">' + more + '</div>';
+  if(more) h += proto ? ('<div class="moreline" style="margin-top:14px;width:100%">' + more + '</div>') : ('<div class="chiprow moreline">' + more + '</div>');
+  if(proto) h += '</div>';
+  var cards = labelledList || [];
+  if(proto && cards.length){
+    cards.slice().reverse().forEach(function(row){ h += spaceCardHtml(row.sp, row.label); });
+  } else if(proto && !cards.length){
+    h += '<div class="empty">' + (mode === 'renovation'
+      ? 'No renovations yet. Tap a room above.'
+      : 'Nothing to add? Skip ahead to whole-house work.') + '</div>';
+  }
   h += '</div>';
   return h;
 }
@@ -3263,15 +3304,16 @@ function spaceCardHtml(sp, label){
   S.collapsed = S.collapsed || {};
   var idx = spacesIn(sp.mode).indexOf(sp) + 1;
   var collapsed = !!S.collapsed[sp.uid];
-  var h = '<div class="sc space-card' +
+  var protoCard = USE_PROTO_V2 && window.ScopifyProtoV2;
+  var h = '<div class="sc space-card' + (protoCard ? ' room' : '') +
     (sp.mode === 'renovation' && sp.relocation === 'into-addition' ? ' relocated' : '') +
     (collapsed ? ' collapsed' : '') +
     '" id="sc-' + esc(sp.uid) + '">' +
-    '<button type="button" class="dogear" data-collapse="' + esc(sp.uid) + '" aria-expanded="' + !collapsed + '">Room ' + idx + '</button>' +
-    '<div class="sc-h"><h3>' + esc(label) +
+    (protoCard ? '' : '<button type="button" class="dogear" data-collapse="' + esc(sp.uid) + '" aria-expanded="' + !collapsed + '">Room ' + idx + '</button>') +
+    '<div class="sc-h' + (protoCard ? ' room-h' : '') + '">' + (protoCard ? '<h4>' : '<h3>') + esc(label) +
       (parentDef ? '<small>companion to the ' + esc(roomLabel(parentDef.room).toLowerCase()) + '</small>' : '') +
-    '</h3>' +
-    '<button class="rm" data-del="' + esc(sp.uid) + '">Remove</button></div>';
+    (protoCard ? '</h4>' : '</h3>') +
+    '<button type="button" class="rm" data-del="' + esc(sp.uid) + '">Remove</button></div>';
 
   // Three mutually exclusive options, directly under the title. The
   // default is STATED — two unticked checkboxes left the commonest case
@@ -3335,7 +3377,7 @@ function spaceCardHtml(sp, label){
 
   h += frontYardHtml(sp);
 
-  h += '<div class="sc-body">';
+  h += '<div class="sc-body' + (protoCard ? ' room-b' : '') + '">';
   h += '<div class="' + (sp.mode === 'renovation' ? 'three' : 'two') + '">' +
     '<div><label class="f">Which floor</label><select data-sp="' + esc(sp.uid) + '" data-f="floor">' +
       FLOORS.map(function(f){
@@ -3662,43 +3704,54 @@ function scopeStepHtml(mode){
   if(bandsOn() && S.bands[mode] != null) return lockedSectionHtml(mode, step);
   var h = '';
   var stepLabel = step - 1;
+  var proto = USE_PROTO_V2 && window.ScopifyProtoV2;
 
   if(!list.length){
-    h += '<span class="eyebrow">Step ' + stepLabel + ' of 6 · ' + (isReno ? 'Renovations' : 'Additions') + '</span>' +
-      '<h1 class="step-h1">' + (isReno ? 'Renovations' : 'Additions') + '</h1><p class="subtitle">' + sub + '</p>' +
-      '<p class="lede tight">' + (isReno
-        ? 'A renovation is work in a space that already exists in your home. Nothing here makes ' +
-          'the house bigger. If you need floor area that isn\u2019t there today, that\u2019s an ' +
-          'addition, and it comes next.'
-        : 'An addition is floor area the house doesn\u2019t have today \u2014 a bump-out, a second ' +
-          'storey, a dormer, an unfinished basement or attic being brought into use. If the room ' +
-          'already exists and you\u2019re only changing it, it belongs under Renovations.') + '</p>' +
-      (isReno ? '' : cornerLotHtml()) +
-      instructionHtml(isReno);
-    if(S.scopeDropped && isReno) h += v1Banner();
-    h += trunkPickerHtml(mode);
+    if(proto){
+      h += ScopifyProtoV2.scopeHeadHtml(mode);
+      if(!isReno) h += cornerLotHtml();
+      if(S.scopeDropped && isReno) h += v1Banner();
+      h += trunkPickerHtml(mode, list);
+    } else {
+      h += '<span class="eyebrow">Step ' + stepLabel + ' of 6 · ' + (isReno ? 'Renovations' : 'Additions') + '</span>' +
+        '<h1 class="step-h1">' + (isReno ? 'Renovations' : 'Additions') + '</h1><p class="subtitle">' + sub + '</p>' +
+        '<p class="lede tight">' + (isReno
+          ? 'A renovation is work in a space that already exists in your home. Nothing here makes ' +
+            'the house bigger. If you need floor area that isn\u2019t there today, that\u2019s an ' +
+            'addition, and it comes next.'
+          : 'An addition is floor area the house doesn\u2019t have today \u2014 a bump-out, a second ' +
+            'storey, a dormer, an unfinished basement or attic being brought into use. If the room ' +
+            'already exists and you\u2019re only changing it, it belongs under Renovations.') + '</p>' +
+        (isReno ? '' : cornerLotHtml()) +
+        instructionHtml(isReno);
+      if(S.scopeDropped && isReno) h += v1Banner();
+      h += trunkPickerHtml(mode, list);
+    }
     var footEmpty = bandsOn() ? sectionFoot(mode, step) : foot('Back', step - 1,
       'Nothing added yet', isReno ? 'Skip \u2014 no renovations' : 'Skip \u2014 no additions', step + 1);
     return calcStepShell(step, h, footEmpty);
   }
 
-  var first = list[0];
-  h += '<span class="eyebrow">Step ' + stepLabel + ' of 6 · ' + (isReno ? 'Renovations' : 'Additions') + '</span>' +
-    '<h1 class="step-h1">' + (isReno ? 'Renovations' : 'Additions') + '</h1><p class="subtitle">' + sub + '</p>' +
-    '<p class="lede tight">These are the things each room usually holds. Add what you want, take out what you ' +
-      'don\u2019t \u2014 that\u2019s how the room gets its size.' +
-      (isReno
-        ? ' Everything on this step is work on rooms the house already has.'
-        : ' Everything on this step is floor area the house doesn\u2019t have today.') + '</p>';
-  if(S.scopeDropped && isReno) h += v1Banner();
-  if(!isReno) h += cornerLotHtml();
-
-  // Picker stays at the top; cards stack below it. Nothing to scroll to.
-  h += instructionHtml(isReno) + trunkPickerHtml(mode);
-  list.forEach(function(row){ h += spaceCardHtml(row.sp, row.label); });
-  // Back up to the room picker for the next room (restored 28 Oct 2026).
-  h += '<button type="button" class="addmore" data-totop="1">+ Add another room to ' +
-    (isReno ? 'renovate' : 'build') + '</button>';
+  if(proto){
+    h += ScopifyProtoV2.scopeHeadHtml(mode);
+    if(S.scopeDropped && isReno) h += v1Banner();
+    if(!isReno) h += cornerLotHtml();
+    h += trunkPickerHtml(mode, list);
+  } else {
+    h += '<span class="eyebrow">Step ' + stepLabel + ' of 6 · ' + (isReno ? 'Renovations' : 'Additions') + '</span>' +
+      '<h1 class="step-h1">' + (isReno ? 'Renovations' : 'Additions') + '</h1><p class="subtitle">' + sub + '</p>' +
+      '<p class="lede tight">These are the things each room usually holds. Add what you want, take out what you ' +
+        'don\u2019t \u2014 that\u2019s how the room gets its size.' +
+        (isReno
+          ? ' Everything on this step is work on rooms the house already has.'
+          : ' Everything on this step is floor area the house doesn\u2019t have today.') + '</p>';
+    if(S.scopeDropped && isReno) h += v1Banner();
+    if(!isReno) h += cornerLotHtml();
+    h += instructionHtml(isReno) + trunkPickerHtml(mode, list);
+    list.forEach(function(row){ h += spaceCardHtml(row.sp, row.label); });
+    h += '<button type="button" class="addmore" data-totop="1">+ Add another room to ' +
+      (isReno ? 'renovate' : 'build') + '</button>';
+  }
 
   var n = list.length;
   var footFull = bandsOn() ? sectionFoot(mode, step) : foot('Back', step - 1,
@@ -3715,10 +3768,59 @@ function v1Banner(){
 }
 
 // ── Step 5 · upgrades ─────────────────────────────────────────
+var PROTO_UP_FLOORS = [
+  { v: 'Roof', label: 'Roof' },
+  { v: 'Basement', label: 'Basement' },
+  { v: '1st', label: '1st' },
+  { v: '2nd', label: '2nd' },
+  { v: 'Multiple', label: 'Multiple' }
+];
+
+function protoHouseUpgradeCards(picked){
+  var h = '';
+  var houseList = SD.houseUpgrades ? SD.houseUpgrades() : SD.upgrades;
+  S.upgrades.forEach(function(u){
+    if(u.spaceUid || !u.qty) return;
+    var def = (houseList || []).filter(function(x){ return x.id === u.id; })[0];
+    if(!def) return;
+    var nm = upgradeLabel(def.name).split(';')[0];
+    var ready = UPGRADE_FLOORS.indexOf(u.floor) !== -1;
+    h += '<div class="room' + (ready ? '' : ' pending') + '"><div class="room-h"><h4>' + esc(nm) + '</h4>' +
+      '<button type="button" class="rm" data-proto-hup="' + esc(u.id) + '">Remove</button></div><div class="room-b">' +
+      '<div><p class="lbl">Quantity</p><div class="ctr" style="max-width:220px"><span>Qty</span>' +
+        '<button type="button" data-step-u="-1" data-uid="' + esc(u.id) + '" aria-label="One fewer">\u2212</button>' +
+        '<b class="num">' + u.qty + '</b>' +
+        '<button type="button" data-step-u="1" data-uid="' + esc(u.id) + '" aria-label="One more">+</button></div></div>' +
+      '<div><p class="lbl">Location · required</p><div class="mini">' +
+        PROTO_UP_FLOORS.map(function(fl){
+          return '<button type="button" class="' + (u.floor === fl.v ? 'on' : '') + '" data-set-upf="' + esc(u.id) + '" data-floor="' + esc(fl.v) + '">' + esc(fl.label) + '</button>';
+        }).join('') + '</div></div></div></div>';
+  });
+  return h;
+}
+
 function step5Html(){
   if(bandsOn() && S.bands.house != null) return lockedSectionHtml('house', 6);
   var picked = {};
   S.upgrades.forEach(function(u){ if(!u.spaceUid) picked[u.id] = u; });
+
+  if(USE_PROTO_V2 && window.ScopifyProtoV2){
+    var houseList = SD.houseUpgrades ? SD.houseUpgrades() : (SD.upgrades || []);
+    var h = ScopifyProtoV2.wholeHeadHtml() + '<div class="chips">' +
+      houseList.map(function(u){
+        var on = picked[u.id] && picked[u.id].qty > 0;
+        return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-proto-hup="' + esc(u.id) + '">' +
+          '<span class="pl">' + (on ? '\u2713' : '+') + '</span>' + esc(upgradeLabel(u.name)) + '</button>';
+      }).join('') + '</div>';
+    var active = S.upgrades.filter(function(u){ return !u.spaceUid && u.qty > 0; });
+    h += active.length ? protoHouseUpgradeCards(picked) :
+      '<div class="empty">Nothing whole-house? That\u2019s common. Continue to your number.</div>';
+    var n = active.length;
+    var can = !active.length || !active.some(function(u){ return UPGRADE_FLOORS.indexOf(u.floor) === -1; });
+    var foot5 = bandsOn() ? sectionFoot('house', 6) : calcFoot('Whole house', 5,
+      can ? 'Saved as you go.' : 'Choose a location for each item.', 'Continue', 7, can);
+    return calcStepShell(6, h, foot5);
+  }
 
   var h = '<span class="eyebrow">Step 5 of 6 · Whole house</span>' +
     '<h1 class="step-h1">Whole-house work</h1><p class="subtitle">Work that isn\u2019t tied to one room</p>' +
@@ -3790,7 +3892,22 @@ function step5Html(){
 
 // ── Step 6 · review ───────────────────────────────────────────
 // A scope review, not a cost summary. There is no number on this page.
+function contactFieldsOk(){
+  var email = String(S.form.email || '').trim();
+  var digits = String(S.form.cellPhone || '').replace(/\D/g, '');
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && digits.length >= 10;
+}
+
 function step6Html(){
+  if(USE_PROTO_V2 && window.ScopifyProtoV2){
+    var can = canSubmit() && contactFieldsOk();
+    var body = ScopifyProtoV2.contactBody(S.form, { submitError: S.submitError, canScope: canSubmit() });
+    var foot6 = protoBbarFor(5, can && !S.submitting, can ? 'Saved as you go.' :
+      (canSubmit() ? 'Email and a 10-digit mobile.' : 'Add at least one room or upgrade.'),
+      S.submitting ? 'Working\u2026' : 'Show me the number', 7, true);
+    if(S.submitting) foot6 = foot6.replace('data-submit="1"', 'data-submit="1" disabled');
+    return calcStepShell(7, body, foot6);
+  }
   var h = '<span class="eyebrow">Step 6 of 6 · Your number</span>' +
     '<h1 class="step-h1">This is what you\u2019ve asked for.</h1>' +
     (bandsOn()
@@ -3962,7 +4079,7 @@ function render(){
   if(S.step === 0 && !S.locked && !WL_HOSTNAME) mountCarousel();
   var boot = byId('boot');
   if(boot) boot.hidden = true;
-  document.body.classList.toggle('proto-v2-page', USE_PROTO_V2 && !S.locked && !S.submitting);
+  document.body.classList.toggle('proto-v2-page', USE_PROTO_V2 && !S.locked);
   document.body.classList.toggle('lp-design-page',
     !USE_PROTO_V2 && S.step === 0 && !S.locked && !WL_HOSTNAME && !HERO_MODE);
   document.body.classList.toggle('calc-design-page',
@@ -4055,7 +4172,7 @@ function lockedHtml(){
 // ══════════════════════════════════════════════════════════════
 // Events — delegated, because the whole step repaints on change
 // ══════════════════════════════════════════════════════════════
-var TEXT_FIELDS = ['firstName','lastName','zipCode','projectGoals'];
+var TEXT_FIELDS = ['firstName','lastName','zipCode','projectGoals','email','cellPhone'];
 
 // Text inputs write to state WITHOUT repainting — repainting on every
 // keystroke would lose the caret. The step's own paint reads them back.
@@ -4251,6 +4368,18 @@ document.addEventListener('click', function(e){
       if(s.tier === a('data-tier') && s.id === a('data-fid')) cur = s.qty;
     });
     setFeature(a('data-sp'), a('data-tier'), a('data-fid'), cur + parseInt(a('data-step-f'), 10));
+    return;
+  }
+
+  if(a('data-proto-hup')){
+    var hid = a('data-proto-hup');
+    var hu = S.upgrades.filter(function(x){ return x.id === hid && !x.spaceUid; })[0];
+    if(hu && hu.qty > 0) setUpgrade(hid, 'qty', 0);
+    else setUpgrade(hid, 'qty', 1);
+    return;
+  }
+  if(a('data-set-upf')){
+    setUpgrade(a('data-set-upf'), 'floor', a('data-floor'));
     return;
   }
 
@@ -4779,7 +4908,7 @@ function applyV3Fixture(params){
   }
   if(step >= 6 && !S.upgrades.filter(function(u){ return u.qty > 0; }).length){
     var list = SD.houseUpgrades ? SD.houseUpgrades() : (SD.upgrades || []);
-    if(list[0]) S.upgrades.push({ id: list[0].id, qty: 1, floor: 'exterior', spaceUid: null });
+    if(list[0]) S.upgrades.push({ id: list[0].id, qty: 1, floor: 'Roof', spaceUid: null });
   }
   render();
   return true;
@@ -4944,7 +5073,16 @@ function genSteps(){
   ];
 }
 
+function scopeLineCount(){
+  var n = S.spaces.length;
+  S.upgrades.forEach(function(u){ if(u.qty > 0) n++; });
+  return n;
+}
+
 function generatingHtml(){
+  if(USE_PROTO_V2 && window.ScopifyProtoV2){
+    return ScopifyProtoV2.calcGeneratingHtml(S.form.zipCode, scopeLineCount());
+  }
   var st = genSteps();
   return '<div class="gen gen-screen" role="status" aria-live="polite"><div class="gen-inner">' +
     '<h1 class="gen-h" id="gen-head">Creating your <span class="gen-dot">outline</span></h1>' +
@@ -4978,6 +5116,22 @@ function genShow(n){
 
 function genStart(){
   genStop();
+  if(USE_PROTO_V2 && byId('ticks')){
+    var items = document.querySelectorAll('#ticks li');
+    var bar = byId('bar');
+    var run = byId('run');
+    var stepMs = GEN_STEP_MS;
+    var tick = function(n){
+      if(!S.submitting) return;
+      for(var k = 0; k < items.length; k++){
+        items[k].classList.toggle('done', k < n);
+      }
+      if(bar) bar.style.width = Math.min(92, 12 + n * 14) + '%';
+      if(n < items.length) GEN.timers.push(setTimeout(tick.bind(null, n + 1), stepMs));
+    };
+    requestAnimationFrame(function(){ tick(0); });
+    return;
+  }
   if(!byId('gen-head')) return;
   requestAnimationFrame(function(){ genShow(0); });
   for (var n = 1; n < 4; n++) GEN.timers.push(setTimeout(genShow.bind(null, n), n * GEN_STEP_MS));
