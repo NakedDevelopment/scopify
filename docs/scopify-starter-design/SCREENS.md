@@ -10,7 +10,7 @@ QA pass rule: side-by-side against design at **1440** and **390**, artifacts und
 |---|--------|----------------|------------------|--------|----------|
 | 0 | Landing (organic + 21 markets) | `lib/scopify-runtime/sites/homeowner/index.html` · `brand/v3/homeowner-landing-design.css` | `2-design-target.png` | **Matched** (PR #9) | Done |
 | W | Calculator welcome | `index.html` · `welcomeHtml()` · `brand/v3/calculator-v3.css` | `design/docs/calculator-screens/01-welcome.png` | Partial | 9:30 AM |
-| 1 | Calculator step 1 · Home | `index.html` · `homeHtml()` · `property-cards.js` · `calculator-v3.css` | `4-calculator-step1-design-target.png` | In progress | **9:00 AM** |
+| 1 | Calculator step 1 · Home | `index.html` · `homeHtml()` · `property-cards.js` · `calculator-v3.css` | `4-calculator-step1-design-target.png` | **Pushed** (QA artifacts) | **9:00 AM** |
 | 2 | Calculator step 2 · Goals | `index.html` · `goalsHtml()` | `design/docs/calculator-screens/03-goals.png` | Queued | 10:00 AM |
 | 3 | Calculator step 3 · Renovations | `index.html` · `scopeStepHtml('renovation')` | `04-renovations.png` · `05-renovations-room-card.png` | Queued | 10:45 AM |
 | 4 | Calculator step 4 · Additions | `index.html` · `scopeStepHtml('addition')` | `06-additions.png` | Queued | 11:15 AM |
