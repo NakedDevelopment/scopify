@@ -1118,6 +1118,7 @@
 <link rel="stylesheet" href="/brand/v3/scopify-v3-tokens.css">
 <link rel="stylesheet" href="/brand/v3/scopify-app.css">
 <link rel="stylesheet" href="/brand/v3/scopify-v3-bridge.css">
+<link rel="stylesheet" href="/brand/v3/homeowner-landing-design.css">
 <link rel="stylesheet" href="/brand/v3/calculator-v3.css">
 
 <script>
@@ -2301,17 +2302,17 @@ function hcWrapX(x, half){
   return x;
 }
 document.addEventListener('pointerdown', function(e){
-  var wrap = e.target.closest && e.target.closest('.hc-wrap');
+  var wrap = e.target.closest && (e.target.closest('.hc-wrap') || e.target.closest('.gm-wrap'));
   if(!wrap || (e.pointerType === 'mouse' && e.button !== 0)) return;
   if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var track = wrap.querySelector('.hc-track');
+  var track = wrap.querySelector('.hc-track') || wrap.querySelector('.gm-track');
   if(!track) return;
   var half = track.scrollWidth / 2;
   var dur = parseFloat(getComputedStyle(track).animationDuration) || 60;
   var x = hcWrapX(hcOffsetOf(track), half);
   track.style.animation = 'none';
   track.style.transform = 'translateX(' + x + 'px)';
-  wrap.classList.add('hc-dragging');
+  wrap.classList.add(wrap.classList.contains('gm-wrap') ? 'gm-dragging' : 'hc-dragging');
   HC_DRAG = { wrap: wrap, track: track, half: half, dur: dur, x0: x, x: x,
               startX: e.clientX, startY: e.clientY, id: e.pointerId, live: e.pointerType === 'mouse' };
   if(HC_DRAG.live){ try { wrap.setPointerCapture(e.pointerId); } catch(err){} e.preventDefault(); }
@@ -2335,7 +2336,7 @@ function hcRelease(){
   var d = HC_DRAG;
   if(!d) return;
   HC_DRAG = null;
-  d.wrap.classList.remove('hc-dragging');
+  d.wrap.classList.remove('hc-dragging', 'gm-dragging');
   var progress = d.half > 0 ? (-d.x / d.half) : 0;   // 0..1 through one loop
   d.track.style.transform = '';
   d.track.style.animation = '';
@@ -2389,6 +2390,25 @@ function situationCrawlHtml(){
   }), 6);
 }
 
+// Organic landing: goal phrases only — no label, icons, or market list.
+function goalsMarqueeHtml(){
+  var west = MARKET && WEST_MARKETS.indexOf(MARKET.code) > -1;
+  var keys = Object.keys(SITUATIONS).filter(function(k){
+    return !(SITUATIONS[k].eastOnly && (west || !MARKET));
+  });
+  if(!keys.length) return '';
+  function chunk(dup){
+    return keys.map(function(k){
+      return '<span class="gm-item"' + (dup ? ' aria-hidden="true"' : '') + '>' +
+        esc(SITUATIONS[k].c) + '</span><span class="gm-dot" aria-hidden="true"></span>';
+    }).join('');
+  }
+  var dur = Math.max(50, keys.length * 9);
+  return '<section class="lp-goals-marquee" aria-label="Family goals">' +
+    '<div class="gm-wrap"><div class="gm-track" style="--gm-dur:' + dur + 's">' +
+    chunk(false) + chunk(true) + '</div></div></section>';
+}
+
 // The hero, by mode. LEGACY hands straight to the untouched renderer.
 // The two ad modes share its frame (bar, qualifier strip, two-column grid,
 // eyebrow, market strip) and change four things: the picture, the
@@ -2428,12 +2448,46 @@ function feeStatHtml(){
       ' project, usually paid before anyone tells you what it will cost to build.</div></div>';
 }
 
+function heroHtmlOrganic(){
+  var slides = heroSlidesHtml();
+  var dots = S.heroes.length > 1
+    ? S.heroes.map(function(_, i){ return '<i class="' + (i === 0 ? 'on' : '') + '"></i>'; }).join('')
+    : '';
+  var eyebrow = MARKET_SET ? esc(MARKET_SET.eyebrow) : 'Licensed local architects';
+  var cityEm = MARKET_SET
+    ? '<span class="em">' + esc(MARKET_SET.adjective) + '</span> '
+    : '';
+  return '<header class="lp-design-appbar"><div class="lp-design-bar">' +
+      '<a class="logo" href="/"><img class="mk" src="' + MARK + '" alt=""><span>Scopify' + TM + '</span></a>' +
+      '<nav class="lp-design-nav">' +
+        '<span class="sign-in-prompt">Already have an outline? <a href="/myscopify"><strong>Sign in</strong></a></span>' +
+        '<a href="https://os.scopifyapp.com/">Architects</a>' +
+      '</nav></div></header>' +
+    '<div class="lp-design-strip">' +
+      '<span>Renovation cost estimator</span><span>Free</span>' +
+      '<span>About 10 minutes</span><span>No drawings required</span></div>' +
+    '<section class="hero lp-design-hero" id="top">' +
+      '<div class="grid">' +
+        '<div class="media">' +
+          '<div class="band" id="hero-band">' + slides + '</div>' +
+          '<div class="band-foot">' +
+            '<span class="credit" id="hero-credit">' + heroCreditHtml(0) + '</span>' +
+            '<span class="dots" id="hero-dots">' + dots + '</span></div></div>' +
+        '<div class="copy">' +
+          '<div class="eyebrow">' + eyebrow + '</div>' +
+          '<h1>Tell us how you want to <span class="em">live.</span></h1>' +
+          '<p class="hero-sub">We\u2019ll tell you what it costs to build and connect you with ' +
+            cityEm + 'architects who can deliver it.</p>' +
+          '<div class="cta-row"><button type="button" class="go" data-go="1">Tell us how you live \u2192</button></div>' +
+          '<p class="hero-trust"><span>Free</span><span>About 10 minutes</span><span>No drawings required</span></p>' +
+        '</div>' +
+      '</div></section>' +
+    goalsMarqueeHtml();
+}
+
 function heroHtml(){
   if(!HERO_MODE){
-    var legacy = heroHtmlLegacy();
-    var at = legacy.indexOf('<div class="mkt-strip">');
-    return (at > -1 ? legacy.slice(0, at) + situationCrawlHtml() + legacy.slice(at) : legacy) +
-      landingHtml();
+    return heroHtmlOrganic() + landingHtml();
   }
 
   var arch = HERO_MODE === 'architects';
@@ -2465,7 +2519,7 @@ function heroHtml(){
   return '<header class="appbar lp-v3-appbar"><div class="appbar-in lp-bar">' +
       '<a class="appbar-logo" href="/"><img class="mk" src="' + MARK + '" alt="Scopify"></a>' +
       '<nav class="navlinks">' +
-        '<a class="linkbtn hide-sm" href="#lp-how">How it works</a>' +
+        '<a class="linkbtn hide-sm" href="#lp-why">How it works</a>' +
         '<a class="linkbtn hide-sm" href="#lp-faq">Questions</a>' +
         '<a class="linkbtn" href="/myscopify">Sign in</a>' +
       '</nav></div></header>' +
@@ -2582,10 +2636,10 @@ function landingHtml(marketEyebrow, finalHeadline){
     ? '<div class="markets"><h4>Scopify markets</h4><ul>' +
         MARKET_LABELS.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>'
     : '';
-  return '<section id="lp-how"><div class="lp">' +
-    '<span class="eb">How it works</span>' +
-    '<h2 class="sec-h">From an idea to <span class="em">the right architect.</span></h2>' +
-    '<p class="sec-lede">No drawings, no sales calls. You describe the house and what it should do; Scopify does the pricing and the introductions.</p>' +
+  return '<section id="lp-why"><div class="lp">' +
+    '<span class="eb">Why the number comes first</span>' +
+    '<h2 class="sec-h">Most families find out what it costs <span class="em">last.</span></h2>' +
+    '<p class="sec-lede">You deserve the number before you spend months on design, drawings, or sales calls. Scopify prices what you want from how your family lives\u2014then connects you with architects who can deliver it.</p>' +
     '<div class="steps">' +
       '<div class="step"><span class="num">01</span><h3>Tell us about the house</h3><p>ZIP, layout, and the rooms you want to change.</p><div class="ft">About 5 minutes</div></div>' +
       '<div class="step"><span class="num">02</span><h3>Pick your goals</h3><p>Choose up to six from fifteen goals that drive your matches.</p><div class="ft">They drive your matches</div></div>' +
@@ -3740,6 +3794,8 @@ function render(){
   if(S.step === 0 && !S.locked && !WL_HOSTNAME) mountCarousel();
   var boot = byId('boot');
   if(boot) boot.hidden = true;
+  document.body.classList.toggle('lp-design-page',
+    S.step === 0 && !S.locked && !WL_HOSTNAME && !HERO_MODE);
   if(keepY) window.scrollTo(0, keepY);
 }
 
