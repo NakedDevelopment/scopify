@@ -4566,7 +4566,10 @@ function boot(){
   if(!dealId){ S.step = 0; render(); fetchHero(); return; }
 
   S.dealId = dealId;
-  fetch(API_BASE + '/get-qpo?dealId=' + encodeURIComponent(dealId))
+  var _gq = (window.ScopifySession && ScopifySession.dealQuery)
+    ? ScopifySession.dealQuery(dealId)
+    : ('dealId=' + encodeURIComponent(dealId));
+  fetch(API_BASE + '/get-qpo?' + _gq)
     .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
     .then(function(res){
       if(!res.ok || !res.j.success) throw new Error(res.j.error || 'Could not load that outline');
@@ -4587,7 +4590,7 @@ function boot(){
 // Submit — scope in, dollars out
 // ══════════════════════════════════════════════════════════════
 function buildPayload(){
-  return {
+  var payload = {
     email: S.form.email.trim(),
     formData: {
       schemaVersion: 2,
@@ -4636,6 +4639,13 @@ function buildPayload(){
       })
     }
   };
+  if (S.dealId) payload.dealId = S.dealId;
+  try {
+    if (window.ScopifySession && ScopifySession.loginAuthBody) {
+      Object.assign(payload, ScopifySession.loginAuthBody());
+    }
+  } catch (e) {}
+  return payload;
 }
 
 var ERROR_COPY = {
@@ -4759,6 +4769,10 @@ function doSubmit(){
       if(res.ok && res.j.success && res.j.dealId){
         S.leaving = true;
         var dest = '/qpo.html?dealId=' + encodeURIComponent(res.j.dealId);
+        if (res.j.dealSig && res.j.dealExp) {
+          dest += '&dealSig=' + encodeURIComponent(res.j.dealSig) +
+            '&dealExp=' + encodeURIComponent(res.j.dealExp);
+        }
         // The credential they just typed IS the sign-in. Stamp the shared
         // session now — post-generation only, and only the credential — so
         // qpo.html opens without asking for what was entered ten seconds ago.
@@ -4767,6 +4781,10 @@ function doSubmit(){
           var digits = String(S.form.cellPhone || '').replace(/\D/g, '');
           if (window.ScopifySession && S.form.email && digits.length >= 4) {
             ScopifySession.save(String(S.form.email).trim().toLowerCase(), digits.slice(-4));
+          }
+          if (window.ScopifySession && ScopifySession.saveLoginTicket &&
+              res.j.loginSig && res.j.loginExp) {
+            ScopifySession.saveLoginTicket(res.j.loginSig, res.j.loginExp);
           }
         } catch (e) { /* session is a convenience; the redirect still happens */ }
         // The server returned a dealId, so a QPO provably exists. This is the

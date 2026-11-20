@@ -179,12 +179,11 @@ Presentation-only: `/user-portal` React OS replaces OsShell; `get-qpos` wiring u
 
 ---
 
-## Live QA — homeowner session (blocked)
+## Live QA — homeowner session (2026-11-20, post PR #6)
 
 **Target:** https://scopify-starter.replit.app  
-**Due:** 7:00 PM PT  
-**Credentials:** `docs/scopify3-design/qa-live/credentials.local.txt` (gitignored; template `credentials.local.example.txt`)  
-**Recapture:** `node scripts/qa-live-homeowner-screenshots.mjs` (exits `2` while blocker remains)
+**Credentials:** `docs/scopify3-design/qa-live/credentials.local.txt` (gitignored)  
+**Recapture:** `node scripts/qa-live-homeowner-screenshots.mjs` (exit `2` = 410 auth; exit `3` = HubSpot/connector)
 
 ### Test account
 
@@ -195,42 +194,55 @@ Presentation-only: `/user-portal` React OS replaces OsShell; `get-qpos` wiring u
 | Deal | `373074787006` — kitchen / ZIP 07042, indexed for login on **pre-alpha** |
 | Deal creation | `POST …/generate-report` on pre-alpha (same HubSpot path as calculator submit). **Full calculator UI E2E on live not completed this session** (blocked before signed-in results/QPO). |
 
-### Stop point — gap #1 / #4 / #5 cannot finish on live
+### Login status (live)
 
-Deployed homeowner HTML rewrites `https://pre-alpha-scopify-backend.netlify.app` → `https://scopify-starter.replit.app/backend/.netlify/functions` (`lib/scopify-runtime/urls.cjs` `rewriteText`). The unified Replit backend applies `lib/scopify-runtime/auth.cjs` **`LEGACY_AUTH_RETIRED` (HTTP 410)** to `homeowner-login`.
+| Probe | HTTP | Body |
+|-------|------|------|
+| `POST …/backend/.netlify/functions/homeowner-login` — dummy email | **500** | `Unable to look up your account` |
+| `POST …/backend/.netlify/functions/homeowner-login` — **QA TEST** account | **500** | Same (not 401/410) |
+| `POST …/pre-alpha…/homeowner-login` — QA TEST | **200** | `success: true`, deal `373074787006` |
+| `GET …/backend/healthz` | **200** | `"mode":"migration-safe"`, `"customerActions":"disabled"` |
 
-| Probe | HTTP | Outcome |
-|-------|------|---------|
-| `POST …/backend/.netlify/functions/homeowner-login` (live) | **410** | `LEGACY_AUTH_RETIRED` — sign-in gate cannot complete in browser |
-| `POST …/pre-alpha-scopify-backend.netlify.app/.netlify/functions/homeowner-login` | **200** | `success: true`, deal `373074787006` in payload |
+**410 `LEGACY_AUTH_RETIRED`:** fixed after [PR #6](https://github.com/NakedDevelopment/scopify/pull/6).
 
-Repo **source** still points at pre-alpha (`myscopify.html`, `qpo.html`); **served** HTML on live uses `/backend/`. No captcha, email verification, or third-party inbox required — **auth wiring on the starter deployment** is the blocker.
+**500 root cause:** Replit backend HubSpot traffic goes through `lib/scopify-runtime/connectors.cjs` → `hubspotFetch` → Replit **HubSpot connector** (not `HUBSPOT_ACCESS_TOKEN` from env; `hubspot.cjs` strips bearer tokens). While `SCOPIFY_EXTERNAL_ACTIONS` is not `enabled`, `requireHubspotAccess()` throws before the connector runs; the handler maps that to **500** “Unable to look up your account”.
 
-### Live evidence (honest, not signed-in)
+| Missing / required on Scopify-Starter | Notes |
+|---------------------------------------|--------|
+| **`SCOPIFY_EXTERNAL_ACTIONS=enabled`** | Ops toggle — healthz `customerActions` becomes `connected`. Enables all HubSpot/Gmail gated paths (architect CRM still blocked by `previewGuard` + Clerk). |
+| **Replit HubSpot connector** | On Scopify-Starter, connector is tied to portal **43674467** (not Scopify production Hub **242039746**). Pre-alpha uses Netlify `HUBSPOT_ACCESS_TOKEN` on Hub 242039746. |
+| **`HUBSPOT_ACCESS_TOKEN` (preferred)** | **Not set** on starter today. When added for Hub **242039746**, migration-safe **read-only** homeowner routes use the token directly; connector remains fallback. |
+| **Code (PR #7)** | Migration-safe HubSpot reads **only** on `homeowner-login` (GET/HEAD + HubSpot `…/search` POST). `get-qpo`, `get-consultation-status`, etc. stay blocked at connector until ownership checks + allowlist follow-up. **Writes** require `SCOPIFY_EXTERNAL_ACTIONS=enabled`. |
+| **Pre-alpha parity** | `get-qpo?dealId=` and `get-consultation-status?dealId=` already return **200 without session** on pre-alpha Netlify (deal IDs appear in public `/qpo.html` links) — same data exposure class as production today. |
 
-| Asset | Verdict | Notes |
-|-------|---------|-------|
-| `live/qa-live-blocker-myscopify-gate-{1440,375}.png` | **Blocked** | Gate after submit; network hits retired `homeowner-login` |
-| `live/qa-live-blocker-qpo-unsigned-{1440,375}.png` | **Blocked** | `qpo.html?dealId=…` stays on gate / “Finding your project…” |
-| `live/qa-live-calculator-step1-unsigned-{1440,375}.png` | **Pass (shell)** | v3 calculator step 1 loads unsigned; **results vs design** still **Major** without session |
-| Gap #1 signed-in tabs (projects, properties, profile, contract, consult) | **Not captured** | Blocked |
-| Gap #3/#4 QPO outline + send **without** `?v3fixture=1` | **Not captured** | Blocked |
-| Gap #4 calculator **results** vs design lead-magnet | **Not captured** | Blocked |
+Agent did **not** change production secrets or Replit env.
 
-Earlier `qa-live-myscopify-*` / `qa-live-qpo-*` captures were **duplicate gate frames** (same MD5 for all 1440px files) and were **removed**; replaced by the `qa-live-blocker-*` set above.
+### Gaps 1 / 4 / 5 — live verdict (2026-11-20)
 
-### Unblock (follow-up PR)
+| Gap | Live verdict | Evidence / design compare |
+|-----|--------------|-------------------------|
+| **#1** myScopify signed-in tabs (projects, properties, profile, contract, consult) | **Fail (blocked)** | No signed-in session. Pre-#6: `live/qa-live-blocker-myscopify-gate-{1440,375}.png`. Post-#6: gate still fails on **500** login. Local design ref: `design/myscopify-*`; signed-in not compared. |
+| **#4** QPO outline + send **without** `?v3fixture=1` | **Fail (blocked)** | `live/qa-live-blocker-qpo-unsigned-{1440,375}.png`. Compare target: `design/qpo.html`, `design/send.html`. |
+| **#5** Calculator **results** vs design lead-magnet (step 8) | **Fail (blocked)** | `live/qa-live-calculator-step1-unsigned-{1440,375}.png` only (unsigned shell). Results vs `design/lead-magnet` not captured. |
 
-`homeowner-login` and related homeowner phone+email handlers are removed from the migration **retired** set and listed in `homeownerPhoneAuthBypassNames` (`auth.cjs` / `shim.cjs` `previewGuard`). Architect password routes (`login`, `signup`, `change-password`) and Clerk-gated CRM routes (`get-qpos`, etc.) stay unchanged.
+### Architect OS dashboard (live)
 
-After deploy: re-run `node scripts/qa-live-homeowner-screenshots.mjs` for signed-in tab + QPO/send/results screenshots.
+| Item | Verdict |
+|------|---------|
+| React OS on `/architect/user-portal` | **Not verified live** — no Clerk test session on starter; local `?v3fixture=1` remains source of truth (`local/os-dashboard-*`). Bundle on live: `index-BD93YqJL.js` per deploy note. |
 
-**Verify locally:** `node --test lib/scopify-runtime/auth.test.cjs` and `node scripts/qa-backend-homeowner-login-smoke.mjs` (full HTTP 200 for QA TEST account on Replit with `SCOPIFY_EXTERNAL_ACTIONS=enabled` + HubSpot connector).
+### Live evidence paths
 
-### Local vs live (gaps 1 / 4 / 5)
+| Asset | Notes |
+|-------|--------|
+| `live/qa-live-blocker-myscopify-gate-{1440,375}.png` | Post submit — login error / gate (pre- and post-#6) |
+| `live/qa-live-blocker-qpo-unsigned-{1440,375}.png` | Unsigned QPO |
+| `live/qa-live-calculator-step1-unsigned-{1440,375}.png` | Unsigned calculator step 1 |
 
-| Gap | Local branch (`?v3fixture=1` or local backend) | Live starter |
-|-----|-----------------------------------------------|--------------|
-| myScopify signed-in tabs | **Major** — fixture harness unsigned only | **Blocked** — 410 login |
-| QPO / send production | **Major** — fixture Pass | **Blocked** |
-| Calculator results | **Major** — no static fixture | **Blocked** after submit |
+After HubSpot unblocks: re-run `node scripts/qa-live-homeowner-screenshots.mjs` for signed-in captures; commit `qa-live-myscopify-*`, `qa-live-qpo`, `qa-live-send`, `qa-live-calc-results`.
+
+### Unblock checklist
+
+1. Set **`HUBSPOT_ACCESS_TOKEN`** on Scopify-Starter for Hub **242039746** (preferred), or fix connector portal / set `SCOPIFY_EXTERNAL_ACTIONS=enabled`.
+2. Merge + republish **read-only HubSpot scope** PR (`homeownerHubspotReadOnlyFunctionNames` + write block in `connectors.cjs`).
+3. Re-run `node scripts/qa-live-homeowner-screenshots.mjs`; update gap table vs `design/*`.

@@ -759,7 +759,8 @@
   // ── Load ──────────────────────────────────────────────
   async function loadForSend(dealId) {
     try {
-      const res = await fetch(`${API_BASE}/get-qpo?dealId=${dealId}`);
+      const dq = window.ScopifySession ? ScopifySession.dealQuery(dealId) : `dealId=${encodeURIComponent(dealId)}`;
+      const res = await fetch(`${API_BASE}/get-qpo?${dq}`);
       const data = await res.json();
       if (!data.success) { showError('This outline was not found.'); return; }
       const p = data.properties;
@@ -771,7 +772,7 @@
 
       let consultations = [];
       try {
-        const sr = await fetch(`${API_BASE}/get-consultation-status?dealId=${dealId}`);
+        const sr = await fetch(`${API_BASE}/get-consultation-status?${dq}`);
         const sd = await sr.json();
         if (sd.success) consultations = sd.consultations || [];
       } catch (e) { console.error('status', e); }
@@ -782,7 +783,7 @@
       if (zip) {
         try {
           const email = encodeURIComponent(p.qpo_homeowner_email || '');
-          const ar = await fetch(`${API_BASE}/match-architects?zip=${zip}&email=${email}&dealId=${encodeURIComponent(dealId)}`);
+          const ar = await fetch(`${API_BASE}/match-architects?zip=${zip}&email=${email}&${dq}`);
           const ad = await ar.json();
           if (ad.success && ad.architects) architects = ad.architects;
           matchFunnel = (ad.success && ad.funnel) || null;
@@ -1381,7 +1382,7 @@
     const check = async () => {
       if (SND.gone) return;
       try {
-        const r = await fetch(`${API_BASE}/get-consultation-status?dealId=${encodeURIComponent(currentDealId)}`);
+        const r = await fetch(`${API_BASE}/get-consultation-status?${window.ScopifySession ? ScopifySession.dealQuery(currentDealId) : 'dealId=' + encodeURIComponent(currentDealId)}`);
         const d = await r.json();
         if (d.success) {
           const have = new Set((d.consultations || []).map(c => String(c.architectDealId || '')));

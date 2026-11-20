@@ -825,7 +825,10 @@
         const res = await fetch(`${API_BASE}/homeowner-login`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, phoneLast4: last4 })
+          body: JSON.stringify(Object.assign(
+            { email, phoneLast4: last4 },
+            (window.ScopifySession && ScopifySession.loginAuthBody) ? ScopifySession.loginAuthBody() : {}
+          ))
         });
         const data = await res.json();
         if (data && data.success) return data;
@@ -966,7 +969,8 @@
   // ── Load QPO ────────────────────────────────────────
   async function loadQPO(dealId) {
     try {
-      const res = await fetch(`${API_BASE}/get-qpo?dealId=${dealId}`);
+      const dq = window.ScopifySession ? ScopifySession.dealQuery(dealId) : `dealId=${encodeURIComponent(dealId)}`;
+      const res = await fetch(`${API_BASE}/get-qpo?${dq}`);
       const data = await res.json();
 
       if (!data.success) {
@@ -992,7 +996,7 @@
       let consultations = [];
 
       try {
-        const statusRes = await fetch(`${API_BASE}/get-consultation-status?dealId=${dealId}`);
+        const statusRes = await fetch(`${API_BASE}/get-consultation-status?${dq}`);
         const statusData = await statusRes.json();
         if (statusData.success) {
           consultations = statusData.consultations || [];
@@ -1014,7 +1018,7 @@
       if (zip) {
         try {
          const email = encodeURIComponent(p.qpo_homeowner_email || '');
-          const archRes = await fetch(`${API_BASE}/match-architects?zip=${zip}&email=${email}`);
+          const archRes = await fetch(`${API_BASE}/match-architects?zip=${zip}&email=${email}&${dq}`);
           const archData = await archRes.json();
           if (archData.success && archData.architects) {
             architects = archData.architects;
@@ -1104,7 +1108,7 @@
       if (String(currentDealId) !== String(dealId)) return;
       tries++;
       try {
-        const r = await fetch(`${API_BASE}/get-consultation-status?dealId=${encodeURIComponent(dealId)}`);
+        const r = await fetch(`${API_BASE}/get-consultation-status?${window.ScopifySession ? ScopifySession.dealQuery(dealId) : 'dealId=' + encodeURIComponent(dealId)}`);
         const d = await r.json();
         if (d.success) {
           const merged = mergeJustSent(dealId, d.consultations || []);
@@ -1132,8 +1136,10 @@
     if (!btn || !p || !p.qpo_homeowner_zip) return;
     try {
       const email = encodeURIComponent(p.qpo_homeowner_email || '');
-      const r = await fetch(`${API_BASE}/match-architects?zip=${encodeURIComponent(p.qpo_homeowner_zip)}` +
-        `&email=${email}&dealId=${encodeURIComponent(currentDealId)}`);
+      const mq = window.ScopifySession
+        ? (`zip=${encodeURIComponent(p.qpo_homeowner_zip)}&email=${email}&` + ScopifySession.dealQuery(currentDealId))
+        : (`zip=${encodeURIComponent(p.qpo_homeowner_zip)}&email=${email}&dealId=${encodeURIComponent(currentDealId)}`);
+      const r = await fetch(`${API_BASE}/match-architects?${mq}`);
       const d = await r.json();
       if (d && d.success && d.matchType === 'host' && d.host && d.host.firm) {
         btn.textContent = 'Send to ' + d.host.firm + ' \u2192';

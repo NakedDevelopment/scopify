@@ -121,9 +121,16 @@ async function main() {
       '\nBLOCKED: Live site rewrites API to',
       LIVE_BACKEND,
       'which returns LEGACY_AUTH_RETIRED for homeowner-login.',
-      'Pre-alpha login still succeeds for the QA account; signed-in tabs/QPO/send cannot be captured on live until login path is fixed.',
     );
     process.exit(2);
+  }
+  if (liveProbe.status === 500 && liveProbe.body?.error?.includes('Unable to look up')) {
+    console.error(
+      '\nBLOCKED: homeowner-login reaches handler but HubSpot lookup failed.',
+      'Check https://scopify-starter.replit.app/backend/healthz (customerActions, mode)',
+      'and Replit HubSpot connector + SCOPIFY_EXTERNAL_ACTIONS or homeowner HubSpot scope deploy.',
+    );
+    process.exit(3);
   }
   if (!gateResponses.some((r) => r.status === 200)) {
     console.error('BLOCKED: Browser sign-in did not receive HTTP 200 from homeowner-login.');
