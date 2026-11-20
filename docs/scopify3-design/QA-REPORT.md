@@ -210,8 +210,9 @@ Presentation-only: `/user-portal` React OS replaces OsShell; `get-qpos` wiring u
 | Missing / required on Scopify-Starter | Notes |
 |---------------------------------------|--------|
 | **`SCOPIFY_EXTERNAL_ACTIONS=enabled`** | Ops toggle — healthz `customerActions` becomes `connected`. Enables all HubSpot/Gmail gated paths (architect CRM still blocked by `previewGuard` + Clerk). |
-| **Replit HubSpot connector** | Required for live CRM; pre-alpha uses Netlify `HUBSPOT_ACCESS_TOKEN` instead. |
-| **Code fix (follow-up PR)** | Scope HubSpot connector to `homeownerPhoneAuthBypassNames` routes via `allowHomeownerHubspot` request context so QA can run in migration-safe mode without global customer actions. |
+| **Replit HubSpot connector** | On Scopify-Starter, connector is tied to portal **43674467** (not Scopify production Hub **242039746**). Pre-alpha uses Netlify `HUBSPOT_ACCESS_TOKEN` on Hub 242039746. |
+| **`HUBSPOT_ACCESS_TOKEN` (preferred)** | **Not set** on starter today. When added for Hub **242039746**, migration-safe **read-only** homeowner routes use the token directly; connector remains fallback. |
+| **Code (PR #7 rework)** | HubSpot allowed only on `homeownerHubspotReadOnlyFunctionNames` (`homeowner-login`, `get-qpo`, `get-consultation-status`, `match-architects`, `designer-directory`, `get-contract`) and only for GET/HEAD/HubSpot `…/search` POST. **Writes** still require `SCOPIFY_EXTERNAL_ACTIONS=enabled`. |
 
 Agent did **not** change production secrets or Replit env.
 
@@ -241,6 +242,6 @@ After HubSpot unblocks: re-run `node scripts/qa-live-homeowner-screenshots.mjs` 
 
 ### Unblock checklist
 
-1. Merge + republish **homeowner HubSpot scope** PR (`allowHomeownerHubspot` in `connectors.cjs` / `shim.cjs`), **or** set `SCOPIFY_EXTERNAL_ACTIONS=enabled` on Scopify-Starter.
-2. Confirm Replit **HubSpot connector** is authorized for the deployment.
-3. Re-run live screenshot script; update this table with Pass/Fail vs `design/*`.
+1. Set **`HUBSPOT_ACCESS_TOKEN`** on Scopify-Starter for Hub **242039746** (preferred), or fix connector portal / set `SCOPIFY_EXTERNAL_ACTIONS=enabled`.
+2. Merge + republish **read-only HubSpot scope** PR (`homeownerHubspotReadOnlyFunctionNames` + write block in `connectors.cjs`).
+3. Re-run `node scripts/qa-live-homeowner-screenshots.mjs`; update gap table vs `design/*`.
