@@ -33,6 +33,8 @@ node_modules
 !.vscode/launch.json
 !.vscode/extensions.json
 
+docs/scopify3-design/qa-live/credentials.local.txt
+
 # misc
 /.sass-cache
 /connect.lock

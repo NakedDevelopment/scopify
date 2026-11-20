@@ -163,3 +163,72 @@ Paths: `docs/scopify3-design/qa-screenshots/local/*-{1440,375}.png` vs `design/*
 1. Design refs: static server on `docs/scopify3-design/design` (port 8765).
 2. Local capture at 1440 and 375 via Playwright.
 3. No HubSpot deals, payments, prod publish, or DB migrations.
+
+---
+
+## PR #5 — React Scopify OS dashboard (2026-11-20)
+
+| Check | Result |
+|-------|--------|
+| [PR #5](https://github.com/NakedDevelopment/scopify/pull/5) CI | **SUCCESS** (mergeable, clean) |
+| `pnpm --filter @workspace/scopify-architect run typecheck` | **Pass** (re-verified this session) |
+| `PORT=24874 BASE_PATH=/architect/ pnpm --filter @workspace/scopify-architect run build` | **Pass** |
+| OS dashboard screenshots | `local/os-dashboard-overview-{1440,375}.png`, `local/os-dashboard-consult-{1440,375}.png` (`?v3fixture=1` on local architect preview) |
+
+Presentation-only: `/user-portal` React OS replaces OsShell; `get-qpos` wiring unchanged. **My Practice** editors remain Minor (billing readout only).
+
+---
+
+## Live QA — homeowner session (blocked)
+
+**Target:** https://scopify-starter.replit.app  
+**Due:** 7:00 PM PT  
+**Credentials:** `docs/scopify3-design/qa-live/credentials.local.txt` (gitignored; template `credentials.local.example.txt`)  
+**Recapture:** `node scripts/qa-live-homeowner-screenshots.mjs` (exits `2` while blocker remains)
+
+### Test account
+
+| Field | Value |
+|-------|--------|
+| Label | **QA TEST** homeowner (not John’s Gmail) |
+| Sign-in | Email + phone last 4 (no password) |
+| Deal | `373074787006` — kitchen / ZIP 07042, indexed for login on **pre-alpha** |
+| Deal creation | `POST …/generate-report` on pre-alpha (same HubSpot path as calculator submit). **Full calculator UI E2E on live not completed this session** (blocked before signed-in results/QPO). |
+
+### Stop point — gap #1 / #4 / #5 cannot finish on live
+
+Deployed homeowner HTML rewrites `https://pre-alpha-scopify-backend.netlify.app` → `https://scopify-starter.replit.app/backend/.netlify/functions` (`lib/scopify-runtime/urls.cjs` `rewriteText`). The unified Replit backend applies `lib/scopify-runtime/auth.cjs` **`LEGACY_AUTH_RETIRED` (HTTP 410)** to `homeowner-login`.
+
+| Probe | HTTP | Outcome |
+|-------|------|---------|
+| `POST …/backend/.netlify/functions/homeowner-login` (live) | **410** | `LEGACY_AUTH_RETIRED` — sign-in gate cannot complete in browser |
+| `POST …/pre-alpha-scopify-backend.netlify.app/.netlify/functions/homeowner-login` | **200** | `success: true`, deal `373074787006` in payload |
+
+Repo **source** still points at pre-alpha (`myscopify.html`, `qpo.html`); **served** HTML on live uses `/backend/`. No captcha, email verification, or third-party inbox required — **auth wiring on the starter deployment** is the blocker.
+
+### Live evidence (honest, not signed-in)
+
+| Asset | Verdict | Notes |
+|-------|---------|-------|
+| `live/qa-live-blocker-myscopify-gate-{1440,375}.png` | **Blocked** | Gate after submit; network hits retired `homeowner-login` |
+| `live/qa-live-blocker-qpo-unsigned-{1440,375}.png` | **Blocked** | `qpo.html?dealId=…` stays on gate / “Finding your project…” |
+| `live/qa-live-calculator-step1-unsigned-{1440,375}.png` | **Pass (shell)** | v3 calculator step 1 loads unsigned; **results vs design** still **Major** without session |
+| Gap #1 signed-in tabs (projects, properties, profile, contract, consult) | **Not captured** | Blocked |
+| Gap #3/#4 QPO outline + send **without** `?v3fixture=1` | **Not captured** | Blocked |
+| Gap #4 calculator **results** vs design lead-magnet | **Not captured** | Blocked |
+
+Earlier `qa-live-myscopify-*` / `qa-live-qpo-*` captures were **duplicate gate frames** (same MD5 for all 1440px files) and were **removed**; replaced by the `qa-live-blocker-*` set above.
+
+### Unblock options (out of PR #5 scope)
+
+1. Exempt `homeowner-login` from `retiredNames` on the Replit **backend** slice only, or proxy it to pre-alpha.
+2. Stop rewriting homeowner API base to `/backend/` for phone+email auth while Clerk homeowner migration is pending.
+3. Re-run `node scripts/qa-live-homeowner-screenshots.mjs` after deploy fix for signed-in tab + QPO/send/results screenshots.
+
+### Local vs live (gaps 1 / 4 / 5)
+
+| Gap | Local branch (`?v3fixture=1` or local backend) | Live starter |
+|-----|-----------------------------------------------|--------------|
+| myScopify signed-in tabs | **Major** — fixture harness unsigned only | **Blocked** — 410 login |
+| QPO / send production | **Major** — fixture Pass | **Blocked** |
+| Calculator results | **Major** — no static fixture | **Blocked** after submit |
