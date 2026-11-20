@@ -1766,7 +1766,7 @@ function chrome(step){
   });
   var exit = S.dealId
     ? '<a href="#" class="exit-link" data-exit="1">Back to my outline</a>'
-    : '';
+    : '<a href="#" class="exit-link" data-exit="1">Save &amp; exit</a>';
   return '<header class="appbar">' +
     '<div class="appbar-inner">' +
       '<a class="appbar-logo" href="/"><img class="mk" src="' + MARK + '" alt="Scopify"></a>' +
@@ -1791,6 +1791,57 @@ function foot(backLabel, backStep, count, goLabel, goStep, ghost){
     '<span class="actionbar-meta">' + esc(count) + '</span>' +
     '<button type="button" class="btn btn-primary go' + (ghost ? ' ghost' : '') + '" data-go="' + goStep + '">' + esc(goLabel) + ' \u2192</button>' +
     '</div></footer>';
+}
+
+function calcFoot(backLabel, backStep, hint, goLabel, goStep, canContinue){
+  return '<footer class="actionbar"><div class="actionbar-inner calc-actionbar">' +
+    (backStep == null ? '<span></span>' :
+      '<button type="button" class="btn btn-ghost go back" data-step="' + backStep + '">\u2190 ' + esc(backLabel) + '</button>') +
+    '<span class="actionbar-meta calc-foot-hint">' + esc(hint) + '</span>' +
+    '<button type="button" class="btn btn-primary go"' + (canContinue ? '' : ' disabled') + ' data-go="' + goStep + '">' +
+      esc(goLabel) + ' \u2192</button></div></footer>';
+}
+
+function homeCanContinue(){
+  var f = S.form;
+  return f.firstName.trim().length >= 2 && f.lastName.trim().length >= 2 &&
+    isValidUsZip(f.zipCode.trim()) && !!f.homeType && !!f.foundationType;
+}
+
+function runningTotalHtml(){
+  var zip = (S.form.zipCode || '').trim();
+  var zipDisp = zip.length === 5 ? esc(zip) : '\u2014';
+  var lines = [];
+  var bandSum = 0;
+  ['renovation', 'addition', 'house'].forEach(function(sec){
+    var b = S.bands[sec];
+    if(b != null){
+      var m = String(b).replace(/[^0-9.]/g, '');
+      if(m) bandSum += parseFloat(m) || 0;
+      lines.push({ label: SECTION_WORD[sec], amt: b });
+    }
+  });
+  if(!(bandsOn() && anyBand())){
+    ['renovation', 'addition'].forEach(function(mode){
+      labelledSpaces(mode).forEach(function(row){
+        lines.push({ label: row.label, amt: '$\u2014' });
+      });
+    });
+    houseUps().forEach(function(u){
+      var list = SD.houseUpgrades ? SD.houseUpgrades() : (SD.upgrades || []);
+      var up = list.filter(function(x){ return x.id === u.id; })[0];
+      if(up) lines.push({ label: up.label || up.name || u.id, amt: '$\u2014' });
+    });
+  }
+  var total = bandSum > 0 ? ('$' + bandSum.toLocaleString('en-US')) : '$\u2014';
+  var body = lines.length
+    ? '<ul class="rt-lines">' + lines.map(function(ln){
+        return '<li><span class="rt-line-label">' + esc(ln.label) + '</span><span class="rt-line-amt tabular">' + esc(String(ln.amt)) + '</span></li>';
+      }).join('') + '</ul>'
+    : '<p class="rt-empty">Add rooms and watch your number build, line by line.</p>';
+  return '<aside class="running-total" aria-label="Running total">' +
+    '<div class="rt-head"><span class="rt-eyebrow">RUNNING TOTAL \u00B7 ZIP ' + zipDisp + '</span></div>' +
+    '<div class="rt-amount tabular">' + esc(total) + '</div>' + body + '</aside>';
 }
 
 // ── Section bands ─────────────────────────────────────────────
@@ -2780,6 +2831,13 @@ var FLOOR_CARD_INDEX = [
   { key:'2split', stories:'2' }, { key:'2bilevel', stories:'2' }, { key:'1raised', stories:'1' }
 ];
 var FOUNDATION_KEYS = ['slab','slabCrawl','crawlspace','partialCombo','fullBasement'];
+var DESIGN_HOME_KEYS = ['1story','1.5story','2story','2.5story','2split','1raised'];
+var DESIGN_HOME_LABEL = {
+  '1story':'1 story', '1.5story':'1½ story', '2story':'2 story', '2.5story':'2½ story',
+  '2split':'Split level', '1raised':'Ranch (no basement)'
+};
+var DESIGN_FOUND_KEYS = ['slab','crawlspace','fullBasement','partialCombo'];
+var DESIGN_FOUND_LABEL = { slab:'Slab', crawlspace:'Crawl', fullBasement:'Basement', partialCombo:'Combo' };
 
 function countFieldHtml(field, label, sub, min, max){
   var v = parseInt(S.form[field], 10) || 0;
@@ -2792,35 +2850,43 @@ function countFieldHtml(field, label, sub, min, max){
     '</span></div>';
 }
 
-function propertyCardsHtml(){
+function propertyCardsHtml(designMode){
   var PC = window.ScopifyPropertyCards;
   if(PC) PC.mountCss();
   var f = S.form, h = '';
   var floors = PC ? PC.FLOOR_CARDS : [];
+  if(designMode) floors = floors.filter(function(c){ return DESIGN_HOME_KEYS.indexOf(c.key) !== -1; });
   if(floors.length){
-    h += '<div class="fld"><label class="f">Floor configuration <span>Pick the closest match</span></label>' +
-      '<div class="card-grid">' + floors.map(function(c){
+    h += '<div class="fld"><label class="f">Which looks most like your house? <span>Pick the closest match</span></label>' +
+      '<div class="card-grid tile-grid cols-3 design-tiles">' + floors.map(function(c){
         var sel = f.homeType === c.key;
-        return '<button type="button" class="ftcard' + (sel ? ' selected' : '') + '" data-floorcard="' + esc(c.key) + '" data-stories="' + esc(c.stories) + '" aria-pressed="' + sel + '">' +
-          c.art + '<span class="ft-label">' + c.label + '</span>' + (c.sub ? '<span class="ft-sub">' + c.sub + '</span>' : '') + '</button>';
-      }).join('') + '</div></div>';
+        var lbl = designMode ? (DESIGN_HOME_LABEL[c.key] || c.label) : c.label;
+        return '<button type="button" class="tile' + (sel ? ' selected' : '') + '" data-floorcard="' + esc(c.key) + '" data-stories="' + esc(c.stories) + '" aria-pressed="' + sel + '">' +
+          '<div class="tile-diagram">' + c.art + '</div>' +
+          '<span class="tile-title">' + esc(lbl) + '</span></button>';
+      }).join('') + '</div>' + errFor('homeType') + '</div>';
   }
   var founds = PC ? PC.FOUNDATION_CARDS : [];
+  if(designMode) founds = founds.filter(function(c){ return DESIGN_FOUND_KEYS.indexOf(c.key) !== -1; });
   if(founds.length){
-    h += '<div class="fld"><label class="f">Foundation type <span>Closest match</span></label>' +
-      '<div class="card-grid">' + founds.map(function(c){
+    h += '<div class="fld"><label class="f">What\u2019s underneath it? <span>Closest match</span></label>' +
+      '<div class="card-grid tile-grid cols-3 design-tiles">' + founds.map(function(c){
         var sel = f.foundationType === c.key;
-        return '<button type="button" class="ftcard' + (sel ? ' selected' : '') + '" data-foundcard="' + esc(c.key) + '" aria-pressed="' + sel + '">' +
-          c.art + '<span class="ft-label">' + esc(c.label) + '</span></button>';
-      }).join('') + '</div></div>';
+        var lbl = designMode ? (DESIGN_FOUND_LABEL[c.key] || c.label) : c.label;
+        return '<button type="button" class="tile' + (sel ? ' selected' : '') + '" data-foundcard="' + esc(c.key) + '" aria-pressed="' + sel + '">' +
+          '<div class="tile-diagram">' + c.art + '</div>' +
+          '<span class="tile-title">' + esc(lbl) + '</span></button>';
+      }).join('') + '</div>' + errFor('foundationType') + '</div>';
   }
-  var ctypes = PC ? PC.CONSTRUCTION_TYPES : [];
-  if(ctypes.length){
-    h += '<div class="fld"><label class="f">Exterior <span>Siding type</span></label>' +
-      '<div class="chips">' + ctypes.map(function(c){
-        var on = f.constructionType === c.v;
-        return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-construction="' + esc(c.v) + '" aria-pressed="' + on + '">' + esc(c.t) + '</button>';
-      }).join('') + '</div></div>';
+  if(!designMode){
+    var ctypes = PC ? PC.CONSTRUCTION_TYPES : [];
+    if(ctypes.length){
+      h += '<div class="fld"><label class="f">Exterior <span>Siding type</span></label>' +
+        '<div class="chips">' + ctypes.map(function(c){
+          var on = f.constructionType === c.v;
+          return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-construction="' + esc(c.v) + '" aria-pressed="' + on + '">' + esc(c.t) + '</button>';
+        }).join('') + '</div></div>';
+    }
   }
   return h;
 }
@@ -2848,37 +2914,38 @@ function welcomeHtml(){
 
 function homeHtml(){
   var f = S.form;
-  var h = chrome(2) + '<main class="main"><div class="main-inner">' +
-    '<span class="eyebrow">Step 1 of 6 \u00B7 Your home</span>' +
-    '<h1 class="step-h1">Tell us about your <span class="em">home</span>.</h1>' +
-    '<p class="step-lede">The basics that drive cost: ZIP code, layout, and structure. Pick what looks closest.</p>';
+  var can = homeCanContinue();
+  var form = '<span class="eyebrow">Step 1 of 6 \u00B7 Home</span>' +
+    '<h1 class="step-h1">Tell us about <span class="em accent-teal">your home.</span></h1>' +
+    '<p class="step-lede">The basics that drive cost: ZIP code, size and structure. Most homeowners don\u2019t know the technical details. That\u2019s fine. Pick what looks closest.</p>';
 
   if(S.prefilled){
-    h += '<div class="banner info"><strong>Picking up where you left off.</strong> Everything you entered before is still here.</div>';
+    form += '<div class="banner info"><strong>Picking up where you left off.</strong> Everything you entered before is still here.</div>';
   }
 
-  h += '<div class="fld">' +
-      '<label class="f">Your name <span>as the property owner</span></label>' +
+  form += '<div class="fld">' +
+      '<label class="f">Your name <span>As property owner \u00B7 required</span></label>' +
       '<div class="two">' +
-        '<input type="text" id="firstName" class="' + badIf('firstName') + '" placeholder="First name" autocomplete="given-name" value="' + esc(f.firstName) + '">' +
-        '<input type="text" id="lastName" class="' + badIf('lastName') + '" placeholder="Last name" autocomplete="family-name" value="' + esc(f.lastName) + '">' +
+        '<input type="text" id="firstName" class="' + badIf('firstName') + '" placeholder="First" autocomplete="given-name" value="' + esc(f.firstName) + '">' +
+        '<input type="text" id="lastName" class="' + badIf('lastName') + '" placeholder="Last" autocomplete="family-name" value="' + esc(f.lastName) + '">' +
       '</div>' + errFor('firstName') + errFor('lastName') +
+      '<p class="hint">We use your full name on the outline your architect receives.</p>' +
     '</div>' +
     '<div class="fld">' +
-      '<label class="f">Property ZIP code</label>' +
+      '<label class="f">ZIP code</label>' +
       '<input type="text" id="zipCode" inputmode="numeric" maxlength="5" class="' + badIf('zipCode') + '" placeholder="12345" style="max-width:220px" value="' + esc(f.zipCode) + '"' + ((WL_HOSTNAME || (bandsOn() && anyBand())) ? ' readonly' : '') + '>' +
       errFor('zipCode') +
-      '<p class="hint">Every price is calibrated to local labor and material costs.</p>' +
+      '<p class="hint">Five digits.</p>' +
     '</div>' +
     '<div class="fld"><label class="f">Rooms today</label><div class="card" style="padding:8px 18px">' +
       countFieldHtml('bedrooms', 'Bedrooms', 'How many today \u2014 not what you\u2019re planning.', 0, 12) +
-      countFieldHtml('fullBathrooms', 'Full bathrooms', 'Tub or shower, sink, and toilet.', 0, 10) +
-      countFieldHtml('halfBathrooms', 'Half bathrooms', 'Sink and toilet only.', 0, 10) +
+      countFieldHtml('fullBathrooms', 'Bathrooms', 'Tub or shower, sink, and toilet.', 0, 10) +
     '</div></div>' +
-    propertyCardsHtml() +
-    '</div></main>' +
-    foot('Back', 1, 'Step 1 of 6', 'Continue to goals', 3);
-  return h;
+    propertyCardsHtml(true);
+
+  return chrome(2) + '<main class="main calc-main"><div class="calc-workspace">' +
+    '<div class="main-inner calc-form-col">' + form + '</div>' + runningTotalHtml() + '</div></main>' +
+    calcFoot('Home', 1, 'Name, ZIP, house and foundation to continue.', 'Continue', 3, can);
 }
 
 function goalsHtml(){
@@ -3796,6 +3863,8 @@ function render(){
   if(boot) boot.hidden = true;
   document.body.classList.toggle('lp-design-page',
     S.step === 0 && !S.locked && !WL_HOSTNAME && !HERO_MODE);
+  document.body.classList.toggle('calc-design-page',
+    !S.locked && !S.submitting && S.step >= 2 && S.step <= 7);
   if(keepY) window.scrollTo(0, keepY);
 }
 
@@ -3914,6 +3983,15 @@ document.addEventListener('input', function(e){
       var d = t.value.replace(/\D/g, '').slice(0, 5);
       if(d !== t.value){ t.value = d; S.form.zipCode = d; }
     }
+    if(S.step === 2){
+      var cont = document.querySelector('.go[data-go="3"]');
+      if(cont) cont.disabled = !homeCanContinue();
+      var zipEl = document.querySelector('.rt-eyebrow');
+      if(zipEl){
+        var z = (S.form.zipCode || '').trim();
+        zipEl.textContent = 'RUNNING TOTAL \u00B7 ZIP ' + (z.length === 5 ? z : '\u2014');
+      }
+    }
     if(t.id === 'projectGoals'){
       var c = byId('goalCount');
       if(c) c.textContent = t.value.length + ' / 500 characters';
@@ -3966,6 +4044,7 @@ document.addEventListener('change', function(e){
 document.addEventListener('click', function(e){
   var t = e.target.closest ? e.target.closest('button,[data-go],[data-step]') : null;
   if(!t) return;
+  if(t.disabled && (t.hasAttribute('data-go') || t.classList.contains('go'))) return;
 
   var a = function(n){ return t.getAttribute(n); };
 
@@ -4115,6 +4194,8 @@ function validateHome(){
   if(f.lastName.trim().length < 2) e.lastName = 'And a last name.';
   if(!isValidUsZip(f.zipCode.trim()))
     e.zipCode = 'We need a valid U.S. ZIP code \u2014 we can only price homes in the 50 states and DC.';
+  if(!f.homeType) e.homeType = 'Pick the house type that looks closest.';
+  if(!f.foundationType) e.foundationType = 'Pick what is underneath.';
   S.errors = e;
   return !Object.keys(e).length;
 }

@@ -1648,3 +1648,83 @@ input, textarea, select { font-family: inherit; }
 @media (hover:hover) and (pointer:fine) {
   .app .actpill:hover { border-color: var(--teal); box-shadow: var(--sh-card-hover); }
 }
+
+/* =================== Calculator step 1 · design layout =================== */
+.step-h1 .em.accent-teal { color: var(--teal); }
+
+.calc-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  gap: 28px 40px;
+  align-items: start;
+  max-width: 1180px;
+  margin: 0 auto;
+  width: 100%;
+}
+.calc-main .main-inner.calc-form-col { max-width: none; margin: 0; padding: 0; }
+
+.running-total {
+  position: sticky;
+  top: 88px;
+  background: #fff;
+  border: 1px solid var(--teal-border);
+  border-radius: var(--r-card);
+  box-shadow: var(--sh-card);
+  padding: 22px 22px 20px;
+}
+.rt-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rt-amount {
+  font-size: 44px;
+  font-weight: 700;
+  color: var(--disabled-text);
+  letter-spacing: -0.03em;
+  margin: 10px 0 14px;
+  line-height: 1;
+}
+.rt-empty {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0;
+}
+.rt-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--teal-border);
+}
+.rt-lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--teal-border);
+  font-size: 13px;
+}
+.rt-line-amt { font-weight: 600; color: var(--forest); }
+
+.design-tiles .tile-diagram { min-height: 92px; }
+.design-tiles .tile-diagram .hd,
+.design-tiles .tile-diagram svg { transform: scale(0.92); }
+
+.calc-actionbar .calc-foot-hint {
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+  flex: 1 1 auto;
+}
+
+body.calc-design-page .progress-bar-fill {
+  background: linear-gradient(90deg, #c4a574 0%, #d4b896 100%);
+}
+
+@media (max-width: 960px) {
+  .calc-workspace { grid-template-columns: 1fr; }
+  .running-total { position: static; order: -1; margin-bottom: 8px; }
+}
