@@ -212,7 +212,8 @@ Presentation-only: `/user-portal` React OS replaces OsShell; `get-qpos` wiring u
 | **`SCOPIFY_EXTERNAL_ACTIONS=enabled`** | Ops toggle — healthz `customerActions` becomes `connected`. Enables all HubSpot/Gmail gated paths (architect CRM still blocked by `previewGuard` + Clerk). |
 | **Replit HubSpot connector** | On Scopify-Starter, connector is tied to portal **43674467** (not Scopify production Hub **242039746**). Pre-alpha uses Netlify `HUBSPOT_ACCESS_TOKEN` on Hub 242039746. |
 | **`HUBSPOT_ACCESS_TOKEN` (preferred)** | **Not set** on starter today. When added for Hub **242039746**, migration-safe **read-only** homeowner routes use the token directly; connector remains fallback. |
-| **Code (PR #7 rework)** | HubSpot allowed only on `homeownerHubspotReadOnlyFunctionNames` (`homeowner-login`, `get-qpo`, `get-consultation-status`, `match-architects`, `designer-directory`, `get-contract`) and only for GET/HEAD/HubSpot `…/search` POST. **Writes** still require `SCOPIFY_EXTERNAL_ACTIONS=enabled`. |
+| **Code (PR #7)** | Migration-safe HubSpot reads **only** on `homeowner-login` (GET/HEAD + HubSpot `…/search` POST). `get-qpo`, `get-consultation-status`, etc. stay blocked at connector until ownership checks + allowlist follow-up. **Writes** require `SCOPIFY_EXTERNAL_ACTIONS=enabled`. |
+| **Pre-alpha parity** | `get-qpo?dealId=` and `get-consultation-status?dealId=` already return **200 without session** on pre-alpha Netlify (deal IDs appear in public `/qpo.html` links) — same data exposure class as production today. |
 
 Agent did **not** change production secrets or Replit env.
 
