@@ -6,6 +6,7 @@
   "main": "index.cjs",
   "exports": "./index.cjs",
   "dependencies": {
+    "@clerk/backend": "^2.33.9",
     "@clerk/express": "^2.1.88",
     "@clerk/shared": "^4.44.1",
     "@hubspot/api-client": "^12.0.0",

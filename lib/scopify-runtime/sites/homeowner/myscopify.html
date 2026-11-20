@@ -527,13 +527,16 @@
       if (!d.zip || !d.dealId) return;
       var q = 'zip=' + encodeURIComponent(d.zip) +
               '&email=' + encodeURIComponent(state.email) +
-              '&dealId=' + encodeURIComponent(d.dealId);
+              '&dealId=' + encodeURIComponent(d.dealId) +
+              '&phoneLast4=' + encodeURIComponent(state.last4);
       fetch(API + '/match-architects?' + q)
         .then(function (r) { return r.json(); })
         .then(function (j) {
           var f = (j && j.funnel) || {};
           if (!f.refinishOnly || (j.architects || []).length > 0) return;
-          return fetch(API + '/designer-directory?zip=' + encodeURIComponent(d.zip))
+          return fetch(API + '/designer-directory?zip=' + encodeURIComponent(d.zip) +
+            '&email=' + encodeURIComponent(state.email) +
+            '&phoneLast4=' + encodeURIComponent(state.last4))
             .then(function (r) { return r.json(); })
             .then(function (dj) { renderDesigners(d.dealId, (dj && dj.designers) || []); });
         })

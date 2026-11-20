@@ -4566,7 +4566,10 @@ function boot(){
   if(!dealId){ S.step = 0; render(); fetchHero(); return; }
 
   S.dealId = dealId;
-  fetch(API_BASE + '/get-qpo?dealId=' + encodeURIComponent(dealId))
+  var _gq = (window.ScopifySession && ScopifySession.dealQuery)
+    ? ScopifySession.dealQuery(dealId)
+    : ('dealId=' + encodeURIComponent(dealId));
+  fetch(API_BASE + '/get-qpo?' + _gq)
     .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
     .then(function(res){
       if(!res.ok || !res.j.success) throw new Error(res.j.error || 'Could not load that outline');
@@ -4759,6 +4762,10 @@ function doSubmit(){
       if(res.ok && res.j.success && res.j.dealId){
         S.leaving = true;
         var dest = '/qpo.html?dealId=' + encodeURIComponent(res.j.dealId);
+        if (res.j.dealSig && res.j.dealExp) {
+          dest += '&dealSig=' + encodeURIComponent(res.j.dealSig) +
+            '&dealExp=' + encodeURIComponent(res.j.dealExp);
+        }
         // The credential they just typed IS the sign-in. Stamp the shared
         // session now — post-generation only, and only the credential — so
         // qpo.html opens without asking for what was entered ten seconds ago.

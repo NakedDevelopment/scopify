@@ -3118,11 +3118,11 @@ function ContractOverlay({ p, currentStage, onClose, onSend, sending, readOnly }
     let alive = true;
     fetch('/.netlify/functions/get-contract', {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         dealId: p.id,
         mode: 'architect',
-        architectEmail: window.__scopifyArchitectEmail || '',
       }),
     })
       .then(r => r.json())
