@@ -36,7 +36,7 @@ function dealToProperties(deal: QpoDeal): QpoDetailProperties {
     homeowner_city: deal.city,
     qpo_scope_summary: deal.scope,
     qpo_project_goals: deal.projectGoals,
-    qpo_goal_tags: deal.goalTags?.join(";"),
+    qpo_goal_tags: Array.isArray(deal.goalTags) ? deal.goalTags.join(";") : deal.goalTags,
     qpo_line_items: deal.lineItems,
     qpo_total_cost: deal.totalCost,
     qpo_low_end_cost: deal.lowEndCost,

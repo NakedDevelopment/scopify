@@ -7,7 +7,8 @@ import { QpoDetailView } from "./QpoDetailView";
 import { ConsultationRoomView } from "./ConsultationRoomView";
 import { AddCardModal } from "./AddCardModal";
 import type { DashboardPayload, OsNavId, QpoDeal } from "./types";
-import { usd } from "./format";
+import { personInitials, usd } from "./format";
+import { OsLogo } from "./Wordmark";
 import { boardStage, courtTag, KANBAN_STAGES, stageLabel } from "./stages";
 import { ClockTag, CourtTag, IconOut, Italic, OsBadge, PriceHiLo } from "./v2Ui";
 import { NavIcon } from "./osIcons";
@@ -38,6 +39,25 @@ function hoursLeft(expiresAt?: string | null): number | null {
   const end = Date.parse(expiresAt);
   if (!Number.isFinite(end)) return null;
   return Math.ceil((end - Date.now()) / (1000 * 60 * 60));
+}
+
+const HELD_STAGES = new Set([
+  "preparing-draft",
+  "draft-under-review",
+  "issuing-final-contract",
+  "awaiting-signature",
+  "client-converted",
+]);
+
+function initialNav(): OsNavId {
+  try {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("ptab")) return "practice";
+    if (q.get("addcard") === "1") return "inbox";
+  } catch {
+    /* ignore */
+  }
+  return "overview";
 }
 
 function waitingLeads(data: DashboardPayload): QpoDeal[] {
@@ -94,7 +114,9 @@ function LeadRowButton({ deal, basePath }: { deal: QpoDeal; basePath: string }) 
 
 function OverviewView({ data, basePath }: { data: DashboardPayload; basePath: string }) {
   const conversions = data.qpos.filter((d) => d.status === "converted").length;
-  const held = data.qpos.filter((d) => d.discoveryHeldAt || d.consultDate || d.consultationStage).length;
+  const held = data.qpos.filter(
+    (d) => d.status === "converted" || (d.consultationStage != null && HELD_STAGES.has(d.consultationStage)),
+  ).length;
   const wait = waitingLeads(data);
   const over = wait.filter((l) => {
     const h = hoursLeft(l.expiresAt);
@@ -157,7 +179,7 @@ function OverviewView({ data, basePath }: { data: DashboardPayload; basePath: st
       </div>
       <div className="card" style={{ marginTop: 24 }}>
         <div className="card-t">
-          Inbox · Waiting on you <OsBadge n={wait.length} />
+          Waiting on you <span className="r tag gold">{wait.length}</span>
         </div>
         {wait.map((d) => (
           <LeadRowButton key={d.id} deal={d} basePath={basePath} />
@@ -330,7 +352,7 @@ function ArchiveView({ data }: { data: DashboardPayload }) {
               <small>{a.archiveReason || a.scope}</small>
             </div>
             <span className="help" style={{ margin: 0 }}>
-              ZIP {a.zip}
+              ZIP {a.zip} · {a.scope}
             </span>
           </div>
         ))}
@@ -361,7 +383,7 @@ export function ScopifyOsApp({
   practiceTab?: string;
 }) {
   const { signOut, isSignedIn } = useClerk();
-  const [nav, setNav] = useState<OsNavId>("overview");
+  const [nav, setNav] = useState<OsNavId>(initialNav);
   const [cardModal, setCardModal] = useState(false);
   const { payload, loading, error, reload } = useDashboardData(email, enabled);
 
@@ -374,7 +396,11 @@ export function ScopifyOsApp({
     payload?.qpos.filter((d) => d.status !== "consultation-requested" && d.status !== "converted").length ?? 0;
 
   const activeDeal = dealId && payload ? payload.qpos.find((d) => d.id === dealId) : undefined;
-  const roomDeal = roomId && payload ? payload.qpos.find((d) => d.id === roomId) : activeDeal;
+  const fixtureRoom =
+    roomId && payload && new URLSearchParams(window.location.search).get("v3fixture") === "1"
+      ? payload.qpos.find((d) => d.id === "L1")
+      : undefined;
+  const roomDeal = fixtureRoom || (roomId && payload ? payload.qpos.find((d) => d.id === roomId) : activeDeal);
   const practiceName = payload?.practice?.firm;
   const profileName = payload?.practice?.contactName || displayName;
   const navActive: OsNavId = activeDeal || roomId ? nav : nav;
@@ -424,7 +450,7 @@ export function ScopifyOsApp({
     <div className="os">
       <aside className="side">
         <Link className="brand" href={`${basePath}/user-portal`}>
-          <img src={`${basePath}/logo.svg`} alt="Scopify" height={28} width={28} />
+          <OsLogo height={28} light />
           <span className="os-t">OS</span>
         </Link>
         {NAV.map((item) => (
@@ -443,7 +469,7 @@ export function ScopifyOsApp({
           </button>
         ))}
         <div className="me">
-          <span className="av sm">{profileName.charAt(0)}</span>
+          <span className="av sm">{personInitials(profileName, practiceName)}</span>
           <div>
             <b>{profileName}</b>
             {practiceName || email}

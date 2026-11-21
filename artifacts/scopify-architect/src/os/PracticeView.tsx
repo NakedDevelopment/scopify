@@ -22,8 +22,65 @@ const GOALS = [
   ["open-concept-living", "Open-concept living areas"],
   ["ample-natural-light", "Ample natural light"],
   ["built-ins-millwork", "Built-ins and custom millwork"],
+  ["interior-design", "Help with finishes and interiors"],
   ["energy-efficiency", "Energy efficiency"],
+  ["mobility-access", "Design that works with mobility challenges"],
+  ["growing-family", "Room for a growing family"],
+  ["office-study", "Dedicated office or study space"],
+  ["indoor-outdoor", "Strong indoor–outdoor connection"],
+  ["gathering-spaces", "Room to gather and entertain"],
+  ["working-kitchen", "A kitchen that fits cooks and company"],
+  ["multigenerational", "Space for parents or adult kids to live with us"],
+  ["sense-of-place", "Fits its setting and neighborhood"],
 ];
+
+const PORTFOLIO = [
+  "Shingle-style addition, Westport",
+  "Kitchen and breakfast room, Southport",
+  "Primary suite under the eaves, Weston",
+  "Screened porch and mudroom, Fairfield",
+];
+
+function PortfolioScene({ index }: { index: number }) {
+  const hue = ["#3b5743", "#4a5c3d", "#3d5a55", "#56603f"][index] || "#3b5743";
+  const treesA = Array.from({ length: 22 }, (_, i) => {
+    const x = i * 19 + 6;
+    const h = 34 + ((i * 37 + index * 11) % 30);
+    return <path key={i} d={`M${x} ${250 - h} l9 ${h} h-18z`} />;
+  });
+  const treesB = Array.from({ length: 16 }, (_, i) => {
+    const x = i * 26 + 2;
+    const h = 26 + ((i * 53) % 24);
+    return <path key={i} d={`M${x} ${310 - h} l12 ${h} h-24z`} />;
+  });
+  return (
+    <svg className="scene" viewBox="0 0 400 310" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <defs>
+        <linearGradient id={`sky${index}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#cfd8d6" />
+          <stop offset="1" stopColor="#eef0ea" />
+        </linearGradient>
+        <radialGradient id={`glw${index}`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#f3c77e" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#f3c77e" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="400" height="310" fill={`url(#sky${index})`} />
+      <path d="M0 170 C80 120 150 70 230 95 C300 115 340 80 400 110 V310 H0Z" fill="#6f8571" opacity="0.55" />
+      <path d="M0 200 C90 150 170 140 250 165 C320 185 360 160 400 170 V310 H0Z" fill={hue} />
+      <g fill="#2a4232">{treesA}</g>
+      <rect x="118" y="214" width="170" height="34" fill="#2b2f2a" />
+      <rect x="108" y="208" width="190" height="7" fill="#3a3d36" />
+      <g fill="#f0c372">
+        {[126, 150, 174, 198, 222, 246, 268].map((x) => (
+          <rect key={x} x={x} y="220" width="16" height="22" opacity="0.92" />
+        ))}
+      </g>
+      <ellipse cx="200" cy="236" rx="120" ry="30" fill={`url(#glw${index})`} opacity="0.5" />
+      <g fill="#1f3327">{treesB}</g>
+    </svg>
+  );
+}
 
 const ASP = ["old-charm-character", "built-ins-millwork", "ample-natural-light", "sense-of-place", "historic-preservation"];
 
@@ -157,6 +214,16 @@ export function PracticeView({
             </button>
           ))}
         </div>
+        <div className="row2" style={{ marginTop: 24, maxWidth: 420 }}>
+          <div>
+            <div className="field-l">From</div>
+            <input className="inp" defaultValue="9:00 am" readOnly />
+          </div>
+          <div>
+            <div className="field-l">To</div>
+            <input className="inp" defaultValue="4:00 pm" readOnly />
+          </div>
+        </div>
         <p className="help" style={{ marginTop: 18 }}>
           Consultations are 45-minute video calls. Homeowners can reschedule once, at least 24 hours ahead.
         </p>
@@ -173,9 +240,10 @@ export function PracticeView({
           </div>
         </div>
         <div className="tiles" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 18 }}>
-          {["Shingle-style addition, Westport", "Kitchen and breakfast room, Southport"].map((c, i) => (
+          {PORTFOLIO.map((c, i) => (
             <div key={c}>
               <div className="ph">
+                <PortfolioScene index={i} />
                 <small>Photo {i + 1} · placed by Scopify</small>
               </div>
               <input className="inp" style={{ marginTop: 10, fontSize: 14, padding: "12px 14px" }} defaultValue={c} readOnly />
@@ -193,7 +261,7 @@ export function PracticeView({
         <div className="row">
           <input className="inp num" style={{ maxWidth: 120 }} defaultValue="9" readOnly />
           <span className="help" style={{ margin: 0 }}>
-            On a $250,000 outline: <b className="num" style={{ color: "var(--ink)" }}>{usd(22500)}</b>
+            On a $315,000 outline: <b className="num" style={{ color: "var(--ink)" }}>{usd(28350)}</b>
           </span>
         </div>
         <div className="field-l" style={{ marginTop: 24 }}>
@@ -246,6 +314,7 @@ export function PracticeView({
           {[
             ["Nov 1 – Nov 30", "In progress"],
             ["Oct 1 – Oct 31", "$1,296"],
+            ["Sep 1 – Sep 30", "$894"],
           ].map(([period, amt]) => (
             <div key={period} className="stmt">
               <span>{period}</span>

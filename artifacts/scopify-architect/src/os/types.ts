@@ -11,7 +11,7 @@ export type QpoDeal = {
   totalCost: number;
   lowEndCost: number;
   projectGoals?: string;
-  goalTags?: string[];
+  goalTags?: string[] | string;
   lineItems?: string;
   expiresAt?: string | null;
   requestedAt?: string;

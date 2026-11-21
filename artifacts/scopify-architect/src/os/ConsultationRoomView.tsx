@@ -46,7 +46,7 @@ export function ConsultationRoomView({
   return (
     <>
       <Link className="back" href={backHref}>
-        ← Back to {first}
+        ← Back to {deal.homeownerName}
       </Link>
       <div className="os-top">
         <div className="h2">

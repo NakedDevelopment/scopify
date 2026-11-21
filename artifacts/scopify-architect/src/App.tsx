@@ -1,5 +1,5 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import { ClerkProvider, SignIn, SignUp, Show, UserProfile, useClerk, useAuth, useUser } from "@clerk/react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ClerkProvider, SignUp, Show, UserProfile, useClerk, useAuth, useSignIn, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { Switch, Route, Redirect, Link, useLocation, useRoute, Router as WouterRouter } from "wouter";
 import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
@@ -7,6 +7,7 @@ import { useGetAuthSession, getGetAuthSessionQueryKey } from "@workspace/api-cli
 import { ArrowRight, ArrowLeft, LogOut, RefreshCw, ShieldCheck, UserCog } from "lucide-react";
 import { queryClient } from "./lib/queryClient";
 import { ScopifyOsApp } from "./os/ScopifyOsApp";
+import { OsLogo } from "./os/Wordmark";
 
 // REQUIRED — copy verbatim. Resolves the key from window.location.hostname so the
 // same build serves multiple Clerk custom domains. Do not inline the env var, leave
@@ -239,8 +240,7 @@ function AuthFrame({ children }: { children: ReactNode }) {
     >
       <div
         style={{
-          background:
-            "linear-gradient(180deg,rgba(31,51,39,.55),rgba(31,51,39,.92)), linear-gradient(135deg,#2f4b39,#1f3327)",
+          background: `linear-gradient(180deg,rgba(31,51,39,.55),rgba(31,51,39,.92)),url(${basePath}/proto-img/home-07.jpg) center/cover`,
           color: "#fff",
           padding: 48,
           display: "flex",
@@ -248,8 +248,8 @@ function AuthFrame({ children }: { children: ReactNode }) {
           minHeight: 420,
         }}
       >
-        <Link href="/" className="logo">
-          <img src={`${basePath}/logo.svg`} alt="Scopify" height={32} width={32} />
+        <Link href="/" className="logo" aria-label="Scopify home">
+          <OsLogo height={32} light />
         </Link>
         <div style={{ marginTop: "auto" }}>
           <p className="eb" style={{ color: "var(--gold-soft)" }}>
@@ -279,10 +279,65 @@ function AuthFrame({ children }: { children: ReactNode }) {
 }
 
 function SignInPage() {
+  const { signIn } = useSignIn();
+  const [email, setEmail] = useState("dana@hollowarch.com");
+  const [password, setPassword] = useState("prototype");
+  const [error, setError] = useState("");
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    const result = await signIn.password({ identifier: email, password });
+    if (result.error) {
+      setError(result.error.longMessage || result.error.message || "Sign-in didn’t go through.");
+      return;
+    }
+    if (signIn.status === "complete") {
+      const done = await signIn.finalize();
+      if (done.error) {
+        setError(done.error.longMessage || done.error.message || "Could not start the session.");
+        return;
+      }
+      window.location.assign(`${basePath}/user-portal`);
+    }
+  }
+
   return (
     <AuthFrame>
-      {/* path must be the full browser path — Clerk reads window.location.pathname directly */}
-      <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} fallbackRedirectUrl={`${basePath}/user-portal`} />
+      <h2 className="h2">
+        Sign in to <span className="it">Scopify OS.</span>
+      </h2>
+      <p className="lede" style={{ marginBottom: 28 }}>
+        Use the email on your practice account.
+      </p>
+      <form onSubmit={(e) => void submit(e)}>
+        <div className="blk" style={{ marginBottom: 18 }}>
+          <div className="field-l">Email</div>
+          <input className="inp" id="osem" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+        <div className="blk" style={{ marginBottom: 22 }}>
+          <div className="field-l">
+            Password{" "}
+            <small>
+              <button type="button" className="link" style={{ fontWeight: 600 }}>
+                Forgot?
+              </button>
+            </small>
+          </div>
+          <input className="inp" id="ospw" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        </div>
+        {error ? (
+          <p className="help" style={{ color: "var(--error)" }}>
+            {error}
+          </p>
+        ) : null}
+        <button className="btn btn-d" style={{ width: "100%" }} type="submit">
+          Sign in →
+        </button>
+      </form>
+      <p className="help" style={{ textAlign: "center", marginTop: 18 }}>
+        New to Scopify? Your Scopify rep sets up your practice account.
+      </p>
     </AuthFrame>
   );
 }
