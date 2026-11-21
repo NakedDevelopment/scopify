@@ -1,3 +1,5 @@
+import { OsIcon } from "./osIcons";
+
 export function AddCardModal({ open, onClose, onSave }: { open: boolean; onClose: () => void; onSave: () => void }) {
   if (!open) return null;
   return (
@@ -15,7 +17,9 @@ export function AddCardModal({ open, onClose, onSave }: { open: boolean; onClose
           <input placeholder="MM / YY" defaultValue="08 / 29" readOnly />
           <input placeholder="CVC" defaultValue="123" readOnly />
         </div>
-        <p className="help">Payments by Stripe.</p>
+        <p className="help">
+          <OsIcon name="lock" size={13} /> Payments by Stripe.
+        </p>
         <div className="row" style={{ marginTop: 22 }}>
           <button type="button" className="btn btn-d" onClick={onSave}>
             Save card

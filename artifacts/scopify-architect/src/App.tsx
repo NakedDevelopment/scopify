@@ -8,6 +8,7 @@ import { ArrowRight, ArrowLeft, LogOut, RefreshCw, ShieldCheck, UserCog } from "
 import { queryClient } from "./lib/queryClient";
 import { ScopifyOsApp } from "./os/ScopifyOsApp";
 import { OsLogo } from "./os/Wordmark";
+import { DemoToolbar, OsIcon } from "./os/osIcons";
 
 // REQUIRED — copy verbatim. Resolves the key from window.location.hostname so the
 // same build serves multiple Clerk custom domains. Do not inline the env var, leave
@@ -266,7 +267,7 @@ function AuthFrame({ children }: { children: ReactNode }) {
           >
             Budgets that knock, <span className="it" style={{ color: "var(--gold-soft)" }}>already priced.</span>
           </h1>
-          <p style={{ fontSize: 18, color: "rgba(255,255,255,.75)", maxWidth: 460, lineHeight: 1.55, marginTop: 20 }}>
+          <p style={{ fontSize: 18, color: "rgba(255,255,255,.75)", maxWidth: 460, lineHeight: 1.55, marginTop: 20, marginBottom: 18 }}>
             Homeowners arrive with a room-by-room construction cost and the goals they care about. You decide who to meet.
           </p>
         </div>
@@ -332,9 +333,10 @@ function SignInPage() {
           </p>
         ) : null}
         <button className="btn btn-d" style={{ width: "100%" }} type="submit">
-          Sign in →
+          Sign in <OsIcon name="arrow" />
         </button>
       </form>
+      <DemoToolbar />
       <p className="help" style={{ textAlign: "center", marginTop: 18 }}>
         New to Scopify? Your Scopify rep sets up your practice account.
       </p>

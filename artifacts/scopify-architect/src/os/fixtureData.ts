@@ -1,4 +1,4 @@
-import type { DashboardPayload } from "./types";
+import type { DashboardPayload, QpoDeal } from "./types";
 import { MARIA_LINE_ITEMS_JSON } from "./mariaOutline";
 
 const JAMES_LINE_ITEMS = JSON.stringify({
@@ -34,25 +34,7 @@ export const OS_DASHBOARD_FIXTURE: DashboardPayload = {
       lowEndCost: 168200,
       otherArchitectCount: 1,
       hoursLeft: 9,
-      expiresAt: new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString(),
       lineItems: JAMES_LINE_ITEMS,
-    },
-    {
-      id: "L1",
-      homeownerName: "Maria Marchetti",
-      city: "Westport, CT",
-      zip: "06880",
-      scope: "Kitchen · Bathroom · Primary bedroom · Family room · Mudroom",
-      status: "confirmed",
-      consultationStage: "scheduled-discovery",
-      slotDateLabel: "Thursday, Nov 19",
-      slotTimeLabel: "10:00 am",
-      totalCost: 438320,
-      lowEndCost: 384491,
-      otherArchitectCount: 0,
-      projectGoals: "Room for a growing family; Ample natural light; A kitchen that fits cooks and company",
-      goalTags: "growing-family;ample-natural-light;working-kitchen",
-      lineItems: MARIA_LINE_ITEMS_JSON,
     },
     {
       id: "L3",
@@ -79,7 +61,7 @@ export const OS_DASHBOARD_FIXTURE: DashboardPayload = {
       consultationStage: "scheduled-discovery",
       projectGoals: "Old-house charm and character; A kitchen that fits cooks and company",
       goalTags: "old-charm-character;working-kitchen",
-      slotDateLabel: "Thursday, Nov 19",
+      slotDateLabel: "Thu, Nov 19",
       slotTimeLabel: "10:00 am",
       totalCost: 290500,
       lowEndCost: 254800,
@@ -187,3 +169,28 @@ export const OS_DASHBOARD_FIXTURE: DashboardPayload = {
   selfVettedBuild: 4200000,
   billing: { plan: "standard", cardOnFile: false, needsCardToAccept: true, freeConsultationsRemaining: 0 },
 };
+
+/**
+ * Lead detail is captured after the consultation-room jump, which persists a booked Maria.
+ * List screens are captured before that, so she stays off the dashboard lists.
+ */
+export const MARIA_DEAL: QpoDeal = {
+  id: "L1",
+  homeownerName: "Maria Marchetti",
+  city: "Westport, CT",
+  zip: "06880",
+  scope: "Kitchen · Bathroom · 3 more",
+  status: "confirmed",
+  consultationStage: "scheduled-discovery",
+  slotDateLabel: "Thursday, Nov 19",
+  slotTimeLabel: "10:00 am",
+  totalCost: 438320,
+  lowEndCost: 384491,
+  otherArchitectCount: 0,
+  projectGoals: "Room for a growing family; Ample natural light; A kitchen that fits cooks and company",
+  goalTags: "growing-family;ample-natural-light;working-kitchen",
+  lineItems: MARIA_LINE_ITEMS_JSON,
+};
+
+/** `os-room` is the same booked Maria. */
+export const MARIA_ROOM_DEAL: QpoDeal = MARIA_DEAL;

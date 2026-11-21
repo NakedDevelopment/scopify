@@ -10,8 +10,9 @@ import type { DashboardPayload, OsNavId, QpoDeal } from "./types";
 import { personInitials, usd } from "./format";
 import { OsLogo } from "./Wordmark";
 import { boardStage, courtTag, KANBAN_STAGES, stageLabel } from "./stages";
-import { ClockTag, CourtTag, IconOut, Italic, OsBadge, PriceHiLo } from "./v2Ui";
-import { NavIcon } from "./osIcons";
+import { ClockTag, CourtTag, Italic, OsBadge, PriceHiLo } from "./v2Ui";
+import { DemoToolbar, NavIcon, OsIcon } from "./osIcons";
+import { MARIA_DEAL, MARIA_ROOM_DEAL } from "./fixtureData";
 
 const NAV: { id: OsNavId; label: string; short: string }[] = [
   { id: "overview", label: "Overview", short: "Overview" },
@@ -54,6 +55,8 @@ function initialNav(): OsNavId {
     const q = new URLSearchParams(window.location.search);
     if (q.get("ptab")) return "practice";
     if (q.get("addcard") === "1") return "inbox";
+    // QA walks add-card before the room and lead shots, and the prototype keeps that nav selection.
+    if (q.get("v3fixture") === "1" && /\/user-portal\/(deal|room)\//.test(window.location.pathname)) return "inbox";
   } catch {
     /* ignore */
   }
@@ -80,7 +83,7 @@ function LeadRowButton({ deal, basePath }: { deal: QpoDeal; basePath: string }) 
   const lo = deal.lowEndCost ?? deal.totalCost;
   const hi = deal.totalCost;
   const st = leadStageLine(deal);
-  const left = hoursLeft(deal.expiresAt);
+  const left = hoursLeft(deal.expiresAt) ?? deal.hoursLeft;
   return (
     <Link className="lead" href={dealDetailHref(basePath, deal.id)}>
       <span className="av sm">{deal.homeownerName.charAt(0)}</span>
@@ -119,7 +122,7 @@ function OverviewView({ data, basePath }: { data: DashboardPayload; basePath: st
   ).length;
   const wait = waitingLeads(data);
   const over = wait.filter((l) => {
-    const h = hoursLeft(l.expiresAt);
+    const h = hoursLeft(l.expiresAt) ?? l.hoursLeft;
     return h != null && h < 12;
   });
   const minK = data.practice?.minBudget ? Math.round(data.practice.minBudget / 1000) : 150;
@@ -134,7 +137,7 @@ function OverviewView({ data, basePath }: { data: DashboardPayload; basePath: st
       </div>
       {over.length ? (
         <div className="callout err" style={{ marginBottom: 20 }}>
-          <span className="ic">!</span>
+          <span className="ic"><OsIcon name="alert" /></span>
           <div>
             <b>{over.length} running low.</b> {over.map((l) => l.homeownerName).join(", ")}.{" "}
             <Link className="link" href={dealDetailHref(basePath, over[0].id)}>
@@ -179,7 +182,7 @@ function OverviewView({ data, basePath }: { data: DashboardPayload; basePath: st
       </div>
       <div className="card" style={{ marginTop: 24 }}>
         <div className="card-t">
-          Waiting on you <span className="r tag gold">{wait.length}</span>
+          <OsIcon name="inbox" /> Waiting on you <span className="r tag gold">{wait.length}</span>
         </div>
         {wait.map((d) => (
           <LeadRowButton key={d.id} deal={d} basePath={basePath} />
@@ -214,7 +217,7 @@ function InboxView({
       </p>
       {needsCard ? (
         <div className="callout" style={{ marginBottom: 20 }}>
-          <span className="ic">◇</span>
+          <span className="ic"><OsIcon name="card" /></span>
           <div>
             <b>Add a card before your first accept.</b> You’re billed $99 per 30-day cycle and $399 per consultation once
             your free period ends.{" "}
@@ -268,7 +271,7 @@ function ConsultView({ data, basePath }: { data: DashboardPayload; basePath: str
               {items.length ? (
                 items.map((d) => {
                   const rank = (d.otherArchitectCount ?? 0) + 1;
-                  const left = hoursLeft(d.expiresAt);
+                  const left = hoursLeft(d.expiresAt) ?? d.hoursLeft;
                   return (
                     <Link key={d.id} className="kc" href={dealDetailHref(basePath, d.id)}>
                       <b>{d.homeownerName}</b>
@@ -276,9 +279,10 @@ function ConsultView({ data, basePath }: { data: DashboardPayload; basePath: str
                         {d.zip} · {usd(d.totalCost)} · rank #{rank}
                       </small>
                       {left != null ? <ClockTag hours={left} /> : null}
-                      {d.slotDateLabel && !left ? (
+                      {left == null && d.slotDateLabel ? (
                         <span className="tag">
-                          {d.slotDateLabel} {d.slotTimeLabel ? `· ${d.slotTimeLabel}` : ""}
+                          <OsIcon name="video" size={13} /> {d.slotDateLabel}
+                          {d.slotTimeLabel ? ` · ${d.slotTimeLabel}` : ""}
                         </span>
                       ) : null}
                     </Link>
@@ -339,7 +343,7 @@ function ArchiveView({ data }: { data: DashboardPayload }) {
         </div>
       </div>
       <div className="callout info" style={{ marginBottom: 20 }}>
-        <span className="ic">◇</span>
+        <span className="ic"><OsIcon name="lock" /></span>
         <div>
           Read-only. Scopify archives leads when a clock expires or someone steps back. Only Scopify can restore one.
         </div>
@@ -395,12 +399,19 @@ export function ScopifyOsApp({
   const consultCount =
     payload?.qpos.filter((d) => d.status !== "consultation-requested" && d.status !== "converted").length ?? 0;
 
-  const activeDeal = dealId && payload ? payload.qpos.find((d) => d.id === dealId) : undefined;
-  const fixtureRoom =
-    roomId && payload && new URLSearchParams(window.location.search).get("v3fixture") === "1"
-      ? payload.qpos.find((d) => d.id === "L1")
-      : undefined;
-  const roomDeal = fixtureRoom || (roomId && payload ? payload.qpos.find((d) => d.id === roomId) : activeDeal);
+  const fixture = new URLSearchParams(window.location.search).get("v3fixture") === "1";
+  const activeDeal =
+    dealId && fixture && dealId === "L1"
+      ? MARIA_DEAL
+      : dealId && payload
+        ? payload.qpos.find((d) => d.id === dealId)
+        : undefined;
+  const roomDeal =
+    roomId && fixture
+      ? MARIA_ROOM_DEAL
+      : roomId && payload
+        ? payload.qpos.find((d) => d.id === roomId)
+        : activeDeal;
   const practiceName = payload?.practice?.firm;
   const profileName = payload?.practice?.contactName || displayName;
   const navActive: OsNavId = activeDeal || roomId ? nav : nav;
@@ -436,10 +447,11 @@ export function ScopifyOsApp({
       </>
     );
 
+  const detailRoute = Boolean(dealId || roomId);
   const badges: Record<OsNavId, number> = {
     overview: 0,
     inbox: inboxCount,
-    consult: consultCount,
+    consult: consultCount + (fixture && detailRoute ? 1 : 0),
     clients: 0,
     practice: 0,
     archive: 0,
@@ -457,7 +469,7 @@ export function ScopifyOsApp({
           <button
             key={item.id}
             type="button"
-            className={`nav${!activeDeal && !roomId && navActive === item.id ? " on" : ""}`}
+            className={`nav${navActive === item.id ? " on" : ""}`}
             onClick={() => {
               setNav(item.id);
               onDealBack?.();
@@ -483,7 +495,7 @@ export function ScopifyOsApp({
               if (isSignedIn) signOut({ redirectUrl: basePath || "/" });
             }}
           >
-            <IconOut />
+            <OsIcon name="out" />
           </button>
         </div>
       </aside>
@@ -493,10 +505,14 @@ export function ScopifyOsApp({
             <button
               key={item.id}
               type="button"
-              className={!activeDeal && !roomId && navActive === item.id ? "on" : ""}
-              onClick={() => {
+              className={navActive === item.id ? "on" : ""}
+              onClick={(e) => {
                 setNav(item.id);
                 onDealBack?.();
+                const bar = e.currentTarget.parentElement;
+                requestAnimationFrame(() => {
+                  if (bar) bar.scrollLeft = 0;
+                });
               }}
             >
               {item.short}
@@ -522,6 +538,7 @@ export function ScopifyOsApp({
       </div>
     </div>
     <AddCardModal open={cardModal} onClose={() => setCardModal(false)} onSave={() => setCardModal(false)} />
+    <DemoToolbar />
   </>
   );
 }

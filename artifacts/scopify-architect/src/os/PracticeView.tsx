@@ -3,6 +3,7 @@ import { useUser } from "@clerk/react";
 import type { DashboardPayload } from "./types";
 import { usd } from "./format";
 import { Italic } from "./v2Ui";
+import { OsIcon } from "./osIcons";
 import { postUpdateProfile } from "./qpoApi";
 import { PRACTICE_ASPIRATIONS } from "./goalLabels";
 
@@ -165,7 +166,7 @@ export function PracticeView({
         </div>
         <div className="card" style={{ marginTop: 20 }}>
           <div className="card-t">
-            Aspirations <span className="r tag gold">{ASP.length} of 3–6</span>
+            <OsIcon name="home" /> Aspirations <span className="r tag gold">{ASP.length} of 3–6</span>
           </div>
           <p className="help" style={{ margin: "-8px 0 16px" }}>
             The goals you most want to design for. Homeowners who pick them see you ranked higher.
@@ -233,7 +234,7 @@ export function PracticeView({
     body = (
       <>
         <div className="callout info" style={{ marginBottom: 20 }}>
-          <span className="ic">◇</span>
+          <span className="ic"><OsIcon name="info" /></span>
           <div>
             Scopify places your portfolio photos so every architect looks their best. You can edit captions. To change a
             photo, contact your Scopify rep.
@@ -261,18 +262,19 @@ export function PracticeView({
         <div className="row">
           <input className="inp num" style={{ maxWidth: 120 }} defaultValue="9" readOnly />
           <span className="help" style={{ margin: 0 }}>
-            On a $315,000 outline: <b className="num" style={{ color: "var(--ink)" }}>{usd(28350)}</b>
+            On a $250,000 outline: <b className="num" style={{ color: "var(--ink)" }}>{usd(22500)}</b>
           </span>
         </div>
         <div className="field-l" style={{ marginTop: 24 }}>
           Contract template
         </div>
         <div className="line" style={{ border: "1.5px solid var(--line)", borderRadius: 14, padding: "14px 16px" }}>
+          <span className="av sm"><OsIcon name="file" /></span>
           <div>
             <b>{firm} — Design Services v3</b>
             <small>Uploaded Sep 12 · used for every draft</small>
           </div>
-          <span className="btn btn-o btn-s">Replace</span>
+          <label className="btn btn-o btn-s" style={{ cursor: "pointer" }}>Replace</label>
         </div>
       </div>
     );
@@ -280,14 +282,14 @@ export function PracticeView({
     body = (
       <>
         <div className="card">
-          <div className="card-t">Plan</div>
+          <div className="card-t"><OsIcon name="brief" /> Plan</div>
           <b>Practice</b>
           <p className="help" style={{ marginTop: 4 }}>
             $99 per 30-day cycle · $399 per consultation after your free period
           </p>
         </div>
         <div className="card" style={{ marginTop: 20 }}>
-          <div className="card-t">Card on file</div>
+          <div className="card-t"><OsIcon name="card" /> Card on file</div>
           {b?.cardOnFile ? (
             <div className="line">
               <div>
@@ -310,7 +312,7 @@ export function PracticeView({
           )}
         </div>
         <div className="card" style={{ marginTop: 20 }}>
-          <div className="card-t">Statements</div>
+          <div className="card-t"><OsIcon name="file" /> Statements</div>
           {[
             ["Nov 1 – Nov 30", "In progress"],
             ["Oct 1 – Oct 31", "$1,296"],

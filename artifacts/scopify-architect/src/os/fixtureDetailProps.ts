@@ -13,7 +13,7 @@ export const FIXTURE_DETAIL_PROPS: Record<string, QpoDetailProperties> = {
     qpo_homeowner_name: "Maria Marchetti",
     qpo_homeowner_zip: "06880",
     homeowner_city: "Westport, CT",
-    qpo_scope_summary: "Kitchen · Bathroom · Primary bedroom · Family room · Mudroom",
+    qpo_scope_summary: "Kitchen · Bathroom · 3 more",
     qpo_goal_tags: MARIA_GOAL_IDS.join(";"),
     qpo_project_goals: "Room for a growing family; Ample natural light; A kitchen that fits cooks and company",
     qpo_line_items: MARIA_LINE_ITEMS_JSON,

@@ -6,6 +6,7 @@ import { boardStage, KANBAN_STAGES, stageLabel } from "./stages";
 import { WORKFLOW_STEPS } from "./workflowSteps";
 import { useQpoDetail } from "./useQpoDetail";
 import { ClockTag, CourtTag } from "./v2Ui";
+import { OsIcon } from "./osIcons";
 import { roomHref } from "./ScopifyOsApp";
 import { OutlineCard, type OutlinePayload } from "./OutlineCard";
 import { goalLabel, PRACTICE_ASPIRATIONS } from "./goalLabels";
@@ -74,6 +75,10 @@ export function QpoDetailView({
   const [declining, setDeclining] = useState(false);
   const [declineReason, setDeclineReason] = useState("");
   const [msg, setMsg] = useState("");
+  const [comments, setComments] = useState<Array<{ q: string; d: string | null }>>([
+    { q: "Can phase 1 billing start after permits are filed?", d: null },
+    { q: "Please add one more revision round in design development.", d: null },
+  ]);
 
   const rank = (deal.otherArchitectCount ?? 0) + 1;
   const city = props?.homeowner_city || deal.city || "";
@@ -152,7 +157,7 @@ export function QpoDetailView({
       <>
         <div className="row">
           <button type="button" className="btn btn-d" disabled={!!busy} onClick={() => void accept()}>
-            ✓ Accept
+            <OsIcon name="check" /> Accept
           </button>
           <button type="button" className="btn btn-x" disabled={!!busy} onClick={() => setDeclining(true)}>
             Decline
@@ -171,7 +176,7 @@ export function QpoDetailView({
           Send a reminder
         </button>
         <div className="callout info" style={{ marginTop: 14 }}>
-          <span className="ic">◇</span>
+          <span className="ic"><OsIcon name="info" /></span>
           <div>
             Prototype:{" "}
             <button type="button" className="link">
@@ -185,10 +190,10 @@ export function QpoDetailView({
     actions = (
       <>
         <div className="callout info" style={{ marginBottom: 14 }}>
-          <span className="ic">◇</span>
+          <span className="ic"><OsIcon name="video" /></span>
           <div>
             <b>
-              {deal.slotDateLabel || "Thursday, Nov 19"}
+              {deal.slotDateLabel || "Thu, Nov 19"}
               {deal.slotTimeLabel ? ` · ${deal.slotTimeLabel}` : " · 10:00 am"}
             </b>{" "}
             · 45-minute video call
@@ -196,7 +201,7 @@ export function QpoDetailView({
         </div>
         <div className="row">
           <Link className="btn btn-d btn-s" href={roomHref(basePath, deal.id)}>
-            Open consultation room
+            <OsIcon name="video" /> Open consultation room
           </Link>
           <button
             type="button"
@@ -223,7 +228,7 @@ export function QpoDetailView({
             disabled={!!busy}
             onClick={() => void runAction("send-draft", { termsConfirmed: true })}
           >
-            Send draft
+            <OsIcon name="file" /> Send draft
           </button>
           <button type="button" className="btn btn-o btn-s" disabled={!!busy}>
             Extend 48 hours
@@ -238,7 +243,7 @@ export function QpoDetailView({
           {name} is reading the draft and can leave comments. You’ll answer each one before issuing the final.
         </p>
         <div className="callout info">
-          <span className="ic">◇</span>
+          <span className="ic"><OsIcon name="info" /></span>
           <div>
             Prototype:{" "}
             <button type="button" className="link">
@@ -249,15 +254,45 @@ export function QpoDetailView({
       </>
     );
   } else if (stageId === "issuing-final-contract") {
+    const pending = comments.filter((c) => !c.d).length;
     actions = (
-      <button
-        type="button"
-        className="btn btn-d"
-        disabled={!!busy}
-        onClick={() => void runAction("issue-final-contract", { termsConfirmed: true })}
-      >
-        Issue final contract
-      </button>
+      <>
+        <div className="lbl">Comments to answer · {pending} left</div>
+        {comments.map((c, i) => (
+          <div key={c.q} className="cmt" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+            <span style={{ flex: 1, minWidth: 200 }}>“{c.q}”</span>
+            {c.d ? (
+              <span className={`tag${c.d === "Accepted" ? "" : " err"}`}>{c.d}</span>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-o btn-s"
+                  onClick={() => setComments((rows) => rows.map((row, j) => (j === i ? { ...row, d: "Accepted" } : row)))}
+                >
+                  Accept
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-g btn-s"
+                  onClick={() => setComments((rows) => rows.map((row, j) => (j === i ? { ...row, d: "Declined" } : row)))}
+                >
+                  Decline
+                </button>
+              </>
+            )}
+          </div>
+        ))}
+        <button
+          type="button"
+          className="btn btn-d"
+          style={{ marginTop: 16 }}
+          disabled={!!busy || pending > 0}
+          onClick={() => void runAction("issue-final-contract", { termsConfirmed: true })}
+        >
+          <OsIcon name="pen" /> Issue final contract
+        </button>
+      </>
     );
   } else if (stageId === "awaiting-signature") {
     actions = (
@@ -266,7 +301,7 @@ export function QpoDetailView({
           Final contract issued. Waiting for {name} to sign. If the window passes, the price expires and you’ll re-issue.
         </p>
         <div className="callout info">
-          <span className="ic">◇</span>
+          <span className="ic"><OsIcon name="info" /></span>
           <div>
             Prototype:{" "}
             <button type="button" className="link">
@@ -325,7 +360,7 @@ export function QpoDetailView({
   return (
     <>
       <button type="button" className="back" onClick={onBack}>
-        ← Back
+        <OsIcon name="back" /> Back
       </button>
       <div className="os-top" style={{ marginBottom: 14 }}>
         <div className="h2">{name}</div>
@@ -398,7 +433,7 @@ export function QpoDetailView({
           </div>
 
           <div className="card soft" style={{ marginTop: 20 }}>
-            <div className="card-t">Their goals</div>
+            <div className="card-t"><OsIcon name="home" /> Their goals</div>
             <div className="tags">
               {goalIdList.map((g) => {
                 const match = PRACTICE_ASPIRATIONS.includes(g);

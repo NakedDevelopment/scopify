@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import type { QpoDeal } from "./types";
 import { postUpdateQpo } from "./qpoApi";
+import { OsIcon } from "./osIcons";
 
 export function ConsultationRoomView({
   deal,
@@ -25,7 +26,7 @@ export function ConsultationRoomView({
     return (
       <>
         <Link className="back" href={backHref}>
-          ← Back to {deal.homeownerName}
+          <OsIcon name="back" /> Back to {deal.homeownerName}
         </Link>
         <div className="os-top">
           <div className="h2">
@@ -37,7 +38,7 @@ export function ConsultationRoomView({
           You now have 48 business hours to send a draft.
         </p>
         <Link className="btn btn-d" href={backHref}>
-          Prepare the draft
+          <OsIcon name="file" /> Prepare the draft
         </Link>
       </>
     );
@@ -46,7 +47,7 @@ export function ConsultationRoomView({
   return (
     <>
       <Link className="back" href={backHref}>
-        ← Back to {deal.homeownerName}
+        <OsIcon name="back" /> Back to {deal.homeownerName}
       </Link>
       <div className="os-top">
         <div className="h2">
@@ -57,11 +58,11 @@ export function ConsultationRoomView({
         {when} · 45 minutes · their outline is on the right
       </p>
       <div className="vroom">
-        <div className="wait">You’re in the waiting room. {first} will join shortly.</div>
+        <div className="wait">You’re in the waiting room. {deal.homeownerName} will join shortly.</div>
         <div className="stage">
           <div className="vt">
             <span className="ini">{first.charAt(0)}</span>
-            <span className="who">{first}</span>
+            <span className="who">{deal.homeownerName}</span>
           </div>
           <div className="vt">
             <span className="ini" style={{ color: "#86ad95" }}>
@@ -72,13 +73,13 @@ export function ConsultationRoomView({
         </div>
         <div className="ctrls">
           <button type="button" className="cbtn" title="Mute" aria-label="Mute">
-            ○
+            <OsIcon name="mic" />
           </button>
           <button type="button" className="cbtn" title="Camera" aria-label="Camera">
-            ○
+            <OsIcon name="video" />
           </button>
           <button type="button" className="cbtn" title="Share outline" aria-label="Share outline">
-            ○
+            <OsIcon name="file" />
           </button>
           {joined ? (
             <button
