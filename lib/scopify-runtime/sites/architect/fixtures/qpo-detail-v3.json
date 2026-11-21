@@ -1,25 +1,19 @@
 {
   "properties": {
-    "qpo_homeowner_name": "Jordan Example",
-    "homeowner_city": "Montclair",
-    "qpo_homeowner_zip": "07042",
+    "qpo_homeowner_name": "James Okafor",
+    "homeowner_city": "Fairfield, CT",
+    "qpo_homeowner_zip": "06824",
     "qpo_homeowner_address": "12 Oak Street",
-    "homeowner_state": "NJ",
+    "homeowner_state": "CT",
     "identityRevealed": true,
-    "qpo_goal_tags": "open-concept-living;working-kitchen",
-    "qpo_project_goals": "open-concept-living, working-kitchen",
-    "qpo_scope_summary": "Kitchen renovation with new pantry; primary bath refresh; whole-house window replacement on the first floor.",
-    "qpo_form_data": "{\"cornerLot\":false,\"numStories\":\"2\",\"homeType\":\"2story\",\"foundationType\":\"fullBasement\",\"bedrooms\":\"4\",\"fullBathrooms\":\"2\",\"halfBathrooms\":\"1\"}",
-    "qpo_line_items": "{\"renovations\":[{\"name\":\"Kitchen\",\"value\":185000}],\"additions\":[],\"upgrades\":[{\"name\":\"Windows\",\"value\":42000}]}",
-    "qpo_total_cost": 245000,
-    "qpo_generation_count": "1",
-    "propertyInfo": {
-      "numStories": "2",
-      "homeType": "2story",
-      "foundationType": "fullBasement",
-      "bedrooms": "4",
-      "fullBathrooms": "2",
-      "halfBathrooms": "1"
-    }
+    "qpo_goal_tags": "dedicated-office;ample-natural-light",
+    "qpo_project_goals": "Dedicated office or study space, Ample natural light",
+    "qpo_scope_summary": "Primary suite · bathroom · closet renovation",
+    "qpo_line_items": "{\"renovations\":[{\"name\":\"Primary suite · Bathroom · Closet\",\"value\":168200,\"spec\":\"Good finishes\"}],\"additions\":[],\"upgrades\":[{\"name\":\"Contractor premium add-ons\",\"value\":23550}]}",
+    "qpo_total_cost": 191750,
+    "qpo_low_end_cost": 168200,
+    "qpo_status": "consultation-requested",
+    "qpo_workflow_stage": "scheduling-discovery",
+    "qpo_generation_count": "1"
   }
 }

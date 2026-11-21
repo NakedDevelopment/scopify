@@ -1,12 +1,14 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import { ClerkProvider, SignIn, SignUp, Show, UserProfile, useClerk, useAuth, useUser } from "@clerk/react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ClerkProvider, SignUp, Show, UserProfile, useClerk, useAuth, useSignIn, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
-import { Switch, Route, Redirect, Link, useLocation, Router as WouterRouter } from "wouter";
+import { Switch, Route, Redirect, Link, useLocation, useRoute, Router as WouterRouter } from "wouter";
 import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { useGetAuthSession, getGetAuthSessionQueryKey } from "@workspace/api-client-react";
 import { ArrowRight, ArrowLeft, LogOut, RefreshCw, ShieldCheck, UserCog } from "lucide-react";
 import { queryClient } from "./lib/queryClient";
 import { ScopifyOsApp } from "./os/ScopifyOsApp";
+import { OsLogo } from "./os/Wordmark";
+import { DemoToolbar, OsIcon } from "./os/osIcons";
 
 // REQUIRED — copy verbatim. Resolves the key from window.location.hostname so the
 // same build serves multiple Clerk custom domains. Do not inline the env var, leave
@@ -43,8 +45,8 @@ try {
   /* storage unavailable */
 }
 
-const FOREST = "#094427";
-const TEAL = "#129788";
+const FOREST = "#233a2d";
+const TEAL = "#548c6b";
 const FONT =
   '-apple-system, "SF Pro Display", "SF Pro Text", Inter, system-ui, "Helvetica Neue", Arial, sans-serif';
 
@@ -102,9 +104,9 @@ const clerkProfileAppearance = {
 
 /* ───────────────────────── Shell ───────────────────────── */
 
-function Ground({ children }: { children: ReactNode }) {
+function Ground({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className="sc-ground relative min-h-[100dvh]" style={{ fontFamily: FONT }}>
+    <div className={`sc-ground relative min-h-[100dvh] ${className}`} style={{ fontFamily: FONT }}>
       <div className="sc-orbs" aria-hidden="true">
         <div className="sc-orb sc-orb-1" /><div className="sc-orb sc-orb-2" />
         <div className="sc-orb sc-orb-3" /><div className="sc-orb sc-orb-4" />
@@ -229,18 +231,115 @@ function Home() {
 
 function AuthFrame({ children }: { children: ReactNode }) {
   return (
-    <Ground>
-      <TopBar />
-      <div className="flex justify-center px-4 pb-20 pt-4 md:pt-10">{children}</div>
-    </Ground>
+    <div
+      className="os-auth"
+      style={{
+        minHeight: "100vh",
+        display: "grid",
+        gridTemplateColumns: "1fr 1fr",
+      }}
+    >
+      <div
+        style={{
+          background: `linear-gradient(180deg,rgba(31,51,39,.55),rgba(31,51,39,.92)),url(${basePath}/proto-img/home-07.jpg) center/cover`,
+          color: "#fff",
+          padding: 48,
+          display: "flex",
+          flexDirection: "column",
+          minHeight: 420,
+        }}
+      >
+        <Link href="/" className="logo" aria-label="Scopify home">
+          <OsLogo height={32} light />
+        </Link>
+        <div style={{ marginTop: "auto" }}>
+          <p className="eb" style={{ color: "var(--gold-soft)" }}>
+            Scopify OS · for architects
+          </p>
+          <h1
+            style={{
+              fontSize: "clamp(40px,4.6vw,64px)",
+              lineHeight: 1,
+              fontWeight: 800,
+              letterSpacing: "-.04em",
+              margin: 0,
+            }}
+          >
+            Budgets that knock, <span className="it" style={{ color: "var(--gold-soft)" }}>already priced.</span>
+          </h1>
+          <p style={{ fontSize: 18, color: "rgba(255,255,255,.75)", maxWidth: 460, lineHeight: 1.55, marginTop: 20, marginBottom: 18 }}>
+            Homeowners arrive with a room-by-room construction cost and the goals they care about. You decide who to meet.
+          </p>
+        </div>
+      </div>
+      <div style={{ display: "grid", placeItems: "center", padding: "40px 24px" }}>
+        <div style={{ width: "100%", maxWidth: 420 }}>{children}</div>
+      </div>
+    </div>
   );
 }
 
 function SignInPage() {
+  const { signIn } = useSignIn();
+  const [email, setEmail] = useState("dana@hollowarch.com");
+  const [password, setPassword] = useState("prototype");
+  const [error, setError] = useState("");
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    const result = await signIn.password({ identifier: email, password });
+    if (result.error) {
+      setError(result.error.longMessage || result.error.message || "Sign-in didn’t go through.");
+      return;
+    }
+    if (signIn.status === "complete") {
+      const done = await signIn.finalize();
+      if (done.error) {
+        setError(done.error.longMessage || done.error.message || "Could not start the session.");
+        return;
+      }
+      window.location.assign(`${basePath}/user-portal`);
+    }
+  }
+
   return (
     <AuthFrame>
-      {/* path must be the full browser path — Clerk reads window.location.pathname directly */}
-      <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} fallbackRedirectUrl={`${basePath}/user-portal`} />
+      <h2 className="h2">
+        Sign in to <span className="it">Scopify OS.</span>
+      </h2>
+      <p className="lede" style={{ marginBottom: 28 }}>
+        Use the email on your practice account.
+      </p>
+      <form onSubmit={(e) => void submit(e)}>
+        <div className="blk" style={{ marginBottom: 18 }}>
+          <div className="field-l">Email</div>
+          <input className="inp" id="osem" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+        <div className="blk" style={{ marginBottom: 22 }}>
+          <div className="field-l">
+            Password{" "}
+            <small>
+              <button type="button" className="link" style={{ fontWeight: 600 }}>
+                Forgot?
+              </button>
+            </small>
+          </div>
+          <input className="inp" id="ospw" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        </div>
+        {error ? (
+          <p className="help" style={{ color: "var(--error)" }}>
+            {error}
+          </p>
+        ) : null}
+        <button className="btn btn-d" style={{ width: "100%" }} type="submit">
+          Sign in <OsIcon name="arrow" />
+        </button>
+      </form>
+      <DemoToolbar />
+      <p className="help" style={{ textAlign: "center", marginTop: 18 }}>
+        New to Scopify? Your Scopify rep sets up your practice account.
+      </p>
     </AuthFrame>
   );
 }
@@ -292,13 +391,11 @@ function UserPortalPage() {
   const canLoadDashboard = Boolean(isSignedIn) && Boolean(portalEmail);
 
   return (
-    <Ground>
-      <TopBar right={<>
-        <Link href="/account" className="sc-btn-ghost" data-testid="link-account"><UserCog className="h-4 w-4" /> <span className="hidden sm:inline">Account</span></Link>
-        <LogoutButton />
-      </>} />
+    <>
       {(session.isLoading || session.isError) && !canLoadDashboard ? (
-        <main className="mx-auto max-w-3xl px-5 pb-20 pt-4">
+        <Ground className="sc-os-ground">
+          <TopBar right={<LogoutButton />} />
+          <main className="mx-auto max-w-3xl px-5 pb-20 pt-4">
           {session.isLoading && (
             <div className="sc-glass space-y-5 rounded-[18px] p-8" data-testid="status-loading">
               <div className="sc-skel h-4 w-40" /><div className="sc-skel h-4 w-72" /><div className="sc-skel h-24 w-full" />
@@ -314,23 +411,61 @@ function UserPortalPage() {
               </button>
             </div>
           )}
-        </main>
+          </main>
+        </Ground>
       ) : (
-        <ScopifyOsApp
+        <OsPortalBody
           basePath={basePath}
           displayName={greeting || "Architect"}
           email={portalEmail}
           enabled={canLoadDashboard}
-          footer={
-            data?.access.status === "pending" ? (
-              <p className="mt-10 text-xs text-[#687f8f]" data-testid="status-access">
-                Practice access is pending manual approval — inbox data appears once your account is linked.
-              </p>
-            ) : null
-          }
+          accessPending={data?.access.status === "pending"}
         />
       )}
-    </Ground>
+    </>
+  );
+}
+
+function OsPortalBody({
+  basePath,
+  displayName,
+  email,
+  enabled,
+  accessPending,
+}: {
+  basePath: string;
+  displayName: string;
+  email?: string;
+  enabled: boolean;
+  accessPending?: boolean;
+}) {
+  const [, setLocation] = useLocation();
+  const [dealMatch, dealParams] = useRoute("/user-portal/deal/:dealId");
+  const [roomMatch, roomParams] = useRoute("/user-portal/room/:dealId");
+  const dealId = dealMatch && dealParams ? dealParams.dealId : undefined;
+  const roomId = roomMatch && roomParams ? roomParams.dealId : undefined;
+  const qs = typeof window !== "undefined" ? window.location.search : "";
+  const practiceTab =
+    typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("ptab") || undefined : undefined;
+
+  return (
+    <ScopifyOsApp
+      basePath={basePath}
+      displayName={displayName}
+      email={email}
+      enabled={enabled}
+      dealId={dealId}
+      roomId={roomId}
+      practiceTab={practiceTab}
+      onDealBack={() => setLocation(`/user-portal${qs}`)}
+      footer={
+        accessPending ? (
+          <p className="mt-10 text-xs text-[#687f8f]" data-testid="status-access">
+            Practice access is pending manual approval — inbox data appears once your account is linked.
+          </p>
+        ) : null
+      }
+    />
   );
 }
 
@@ -372,11 +507,21 @@ function HomeRedirect() {
 }
 
 function UserPortalFixturePreview() {
+  const [, setLocation] = useLocation();
+  const [dealMatch, dealParams] = useRoute("/user-portal/deal/:dealId");
+  const [roomMatch, roomParams] = useRoute("/user-portal/room/:dealId");
+  const practiceTab = new URLSearchParams(window.location.search).get("ptab") || undefined;
   return (
-    <Ground>
-      <TopBar right={<Link href="/sign-in" className="sc-btn-ghost">Sign in</Link>} />
-      <ScopifyOsApp basePath={basePath} displayName="Dana Hollow" email="fixture@example.com" enabled />
-    </Ground>
+    <ScopifyOsApp
+      basePath={basePath}
+      displayName="Dana Hollow"
+      email="fixture@example.com"
+      enabled
+      dealId={dealMatch && dealParams ? dealParams.dealId : undefined}
+      roomId={roomMatch && roomParams ? roomParams.dealId : undefined}
+      practiceTab={practiceTab}
+      onDealBack={() => setLocation("/user-portal?v3fixture=1")}
+    />
   );
 }
 
@@ -459,6 +604,8 @@ function ClerkProviderWithRoutes() {
         <Route path="/" component={HomeRedirect} />
         <Route path="/sign-in/*?" component={SignInPage} />
         <Route path="/sign-up/*?" component={SignUpPage} />
+        <Route path="/user-portal/deal/:dealId" component={UserPortal} />
+        <Route path="/user-portal/room/:dealId" component={UserPortal} />
         <Route path="/user-portal" component={UserPortal} />
         <Route path="/account/*?" component={Account} />
         <Route component={NotFound} />
