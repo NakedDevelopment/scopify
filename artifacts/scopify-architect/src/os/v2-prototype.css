@@ -8,7 +8,8 @@
   --ease:cubic-bezier(.16,1,.3,1);--ease-q:cubic-bezier(.25,1,.5,1);
 }
 *{box-sizing:border-box}
-svg{display:inline;vertical-align:middle}
+svg{display:inline;vertical-align:baseline}
+small{font-size:smaller}
 html,body{margin:0}
 body{font-family:var(--sans);line-height:normal;color:var(--ink);-webkit-font-smoothing:antialiased;background:
   radial-gradient(1100px 700px at 0% 100%,var(--mist) 0%,rgba(228,235,226,0) 60%),
@@ -63,7 +64,7 @@ button{cursor:pointer}
 .btn-g:hover{color:var(--ink)}
 .btn-x{background:none;color:var(--error);border:1.5px solid #e6cfca}
 .btn-s{padding:11px 18px;font-size:14px}
-.link{font-weight:700;border:0;border-bottom:1.5px solid currentColor;background:none;padding:0 0 2px;color:inherit}
+.link{display:inline-block;font-weight:700;border:0;border-bottom:1.5px solid currentColor;background:none;padding:0 0 2px;color:inherit}
 .back{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:0;color:var(--muted);font-weight:600;font-size:14px;margin-bottom:28px}
 .back:hover{color:var(--ink)}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}

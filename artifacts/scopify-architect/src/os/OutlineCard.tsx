@@ -23,9 +23,9 @@ function lineDetail(row: OutlineLine, zip: string): string {
   const parts: string[] = [];
   if (row.finish) parts.push(`${row.finish} finishes`);
   if (row.intensity) parts.push(row.intensity);
+  if (row.qty) parts.push(row.qty);
   if (row.floor) parts.push(row.floor);
   if (row.builtin) parts.push("Built-in");
-  if (row.qty) parts.push(row.qty);
   if (row.note) parts.push(`“${row.note}”`);
   if (!parts.length && row.spec) return row.spec;
   if (!parts.length) return `Good finishes · priced to ZIP ${zip}`;

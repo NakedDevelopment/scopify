@@ -488,7 +488,7 @@ export function ScopifyOsApp({
           </div>
           <button
             type="button"
-            style={{ marginLeft: "auto", background: "none", border: 0, color: "rgba(255,255,255,.6)" }}
+            style={{ marginLeft: "auto", background: "none", border: 0, color: "rgba(255,255,255,.6)", padding: "1px 6px" }}
             title="Sign out"
             aria-label="Sign out"
             onClick={() => {
