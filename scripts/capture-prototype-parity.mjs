@@ -40,6 +40,12 @@ const prodRoutes = {
   'status:booked': '/proto-post-fixture.html?v3fixture=1&screen=status:booked',
   book: '/proto-post-fixture.html?v3fixture=1&screen=book',
   notnow: '/proto-post-fixture.html?v3fixture=1&screen=notnow',
+  'mail:ready': '/proto-post-fixture.html?v3fixture=1&screen=mail:ready',
+  'mail:accepted': '/proto-post-fixture.html?v3fixture=1&screen=mail:accepted',
+  'mail:reminder': '/proto-post-fixture.html?v3fixture=1&screen=mail:reminder',
+  'mail:draft': '/proto-post-fixture.html?v3fixture=1&screen=mail:draft',
+  'mail:final': '/proto-post-fixture.html?v3fixture=1&screen=mail:final',
+  'mail:newlead': '/proto-post-fixture.html?v3fixture=1&screen=mail:newlead',
 };
 
 function startProtoServer() {

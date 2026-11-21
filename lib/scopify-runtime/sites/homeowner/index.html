@@ -1123,6 +1123,7 @@
 <link rel="stylesheet" href="/brand/v3/scopify-v3-bridge.css">
 <link rel="stylesheet" href="/brand/v2/homeowner-prototype-v2.css">
 <script src="/prototype-v2-ui.js"></script>
+<script src="/proto-v2-render.js"></script>
 
 <script>
 /* Ground wash: two large blobs, repositioned on every load. Each is
@@ -2284,6 +2285,9 @@ function geoUrlSlug(state, hit){
 }
 
 function fetchHero(){
+  // Organic "/" stays on the prototype landing (Northern California copy,
+  // Walker Warner hero). Geo must not rename that screen.
+  if(USE_PROTO_V2 && !HERO_MODE && !MARKET) return;
   fetch(API_BASE + '/get-hero' + MARKET_Q)
     .then(function(r){ return r.json(); })
     .then(function(j){
@@ -2586,6 +2590,9 @@ function feeStatHtml(){
 }
 
 function heroHtmlOrganic(){
+  if(USE_PROTO_V2 && window.ScopifyProtoRender && !MARKET && !HERO_MODE){
+    return ScopifyProtoRender.html('landing');
+  }
   if(USE_PROTO_V2 && window.ScopifyProtoV2){
     var eyebrow = MARKET_SET ? MARKET_SET.eyebrow : 'Northern California';
     var adj = MARKET_SET ? MARKET_SET.adjective : 'San Francisco';
@@ -4141,6 +4148,7 @@ function render(){
   var boot = byId('boot');
   if(boot) boot.hidden = true;
   document.body.classList.toggle('proto-v2-page', USE_PROTO_V2 && !S.locked);
+  if(USE_PROTO_V2 && !S.locked && S.step === 0 && !HERO_MODE && !MARKET) quietV3Sheets();
   document.body.classList.toggle('lp-design-page',
     !USE_PROTO_V2 && S.step === 0 && !S.locked && !WL_HOSTNAME && !HERO_MODE);
   document.body.classList.toggle('calc-design-page',
@@ -4953,8 +4961,34 @@ function wlStart(){
   goTo(2, true);
 }
 
+function quietV3Sheets(){
+  document.querySelectorAll('link[href*="/brand/v3/"]').forEach(function(l){ l.disabled = true; });
+  // The calculator stylesheet targets .step and .chip. On prototype screens
+  // those names are the layout frame and the room chips, so the old rules
+  // clip every button to 32px and overlap the upgrade list.
+  document.querySelectorAll('style').forEach(function(s){ s.disabled = true; });
+}
 function applyV3Fixture(params){
   if(params.get('v3fixture') !== '1') return false;
+  if(window.ScopifyProtoRender){
+    var step = parseInt(params.get('calcStep') || '2', 10);
+    if(isNaN(step)) step = 2;
+    var screen = params.get('screen') || '';
+    if(!screen){
+      if(params.get('submitting') === '1') screen = 'calc';
+      else if(step >= 2 && step <= 7) screen = 'flow:' + (step - 2);
+      else screen = 'landing';
+    }
+    quietV3Sheets();
+    document.body.className = 'proto-v2-page';
+    var app = byId('app');
+    app.hidden = false;
+    app.innerHTML = ScopifyProtoRender.html(screen);
+    var boot = byId('boot');
+    if(boot) boot.hidden = true;
+    if(screen === 'calc') ScopifyProtoRender.startCalc();
+    return true;
+  }
   S.form.firstName = 'Jordan';
   S.form.lastName = 'Example';
   S.form.zipCode = '07042';

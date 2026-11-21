@@ -492,3 +492,21 @@ body.proto-v2-page .proto-picker .tabs{margin-bottom:16px}
 body.proto-v2-page .proto-picker .tab{flex:0 0 auto;min-width:max-content}
 body.proto-v2-page .proto-picker .chips{margin-top:4px}
 body.proto-v2-page .proto-picker .morespaces{border:1.5px solid var(--line);border-radius:999px;padding:11px 18px;font-size:15px;font-weight:600;background:#fff;color:var(--ink)}
+
+/* Beat v3 bridge !important rules on prototype screens. */
+body.proto-v2-page{
+  background:
+    radial-gradient(1100px 700px at 0% 100%,var(--mist) 0%,rgba(228,235,226,0) 60%),
+    radial-gradient(900px 600px at 100% 0%,var(--blush) 0%,rgba(242,232,227,0) 60%),var(--cream) !important;
+  background-attachment:fixed !important;
+  color:var(--ink) !important;
+  font-family:var(--sans) !important;
+}
+body.proto-v2-page .foot{position:static !important;left:auto !important;right:auto !important;bottom:auto !important;z-index:auto !important;display:flex !important;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:36px 32px !important;background:transparent !important;border-top:1px solid var(--line) !important;box-shadow:none !important}
+body.proto-v2-page .chip{background:#fff !important;color:var(--ink) !important;border:1.5px solid var(--line) !important;border-radius:999px !important}
+body.proto-v2-page .chip.on{background:var(--ink) !important;color:#fff !important;border-color:var(--ink) !important}
+body.proto-v2-page .lede{color:var(--body) !important}
+body.proto-v2-page .prog span{background:linear-gradient(90deg,var(--sage),var(--gold)) !important;height:2px !important}
+body.proto-v2-page .back{background:transparent !important}
+body.proto-v2-page input.inp,body.proto-v2-page textarea.inp{border:1.5px solid var(--line) !important;border-radius:16px !important;background:#fff !important}
+body.proto-v2-page select.inp{border:1.5px solid var(--line) !important;border-radius:16px !important}
