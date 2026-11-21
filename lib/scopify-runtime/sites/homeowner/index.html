@@ -4967,6 +4967,12 @@ function quietV3Sheets(){
   // those names are the layout frame and the room chips, so the old rules
   // clip every button to 32px and overlap the upgrade list.
   document.querySelectorAll('style').forEach(function(s){ s.disabled = true; });
+  // Inter 400–700 (loaded with EB Garamond) does not include weight 800.
+  // The calculator total would synthesize that weight instead of using the
+  // same Inter 800 file as the prototype.
+  document.querySelectorAll('link[rel="stylesheet"]').forEach(function(l){
+    if(l.href.indexOf('fonts.googleapis') !== -1 && l.href.indexOf('Fraunces') === -1) l.disabled = true;
+  });
 }
 function applyV3Fixture(params){
   if(params.get('v3fixture') !== '1') return false;
