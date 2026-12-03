@@ -124,7 +124,7 @@
      "name": "How accurate is it?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "A Qualified Project Outline is an estimate, so a contractor’s final contract will differ. In practice it lands close enough to plan around. An architect who tested it on a project he’d already put out to bid found it within $5,000 on more than $600,000."
+      "text": "A Qualified Project Outline is an estimate, so a contractor’s final contract will differ. In practice it lands close enough to budget around. An architect who tested it on a project he’d already put out to bid found it within $5,000 on more than $600,000."
      }
     },
     {
@@ -201,7 +201,7 @@
 <link rel="apple-touch-icon" href="/appletouchicon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
 
 <!-- ── Advertising consent gate ──────────────────────────────────
      Runs before any tag. Advertising stays off one way: the browser sends
@@ -217,7 +217,13 @@
 <script>
   window.ScopifyConsent = (function () {
     var gpc = navigator.globalPrivacyControl === true;
-    return { allowed: !gpc, gpc: gpc };
+    var host = String(location.hostname || '').toLowerCase();
+    // Preview hosts must not send PageView or Lead into the client's live
+    // Google Ads and Meta accounts. Production and architect white-label
+    // hosts keep the existing gate.
+    var sandbox = host === 'localhost' || host === '127.0.0.1' ||
+      host === 'scopify-starter.replit.app' || /\.replit\.dev$/.test(host);
+    return { allowed: !gpc && !sandbox, gpc: gpc };
   })();
 </script>
 <style>
@@ -230,7 +236,7 @@
     --card:#FFFFFF;
     --ink:#17241D;
     --ink-soft:#63756B;
-    --forest:#094427;
+    --forest:#1B3B2C;
     --leaf:#3E8E68;
     --wash:#EAF3ED;
     --line:#DFE7E1;
@@ -257,7 +263,7 @@
       radial-gradient(var(--b2r) var(--b2r) at var(--b2x) var(--b2y), var(--wash-sage),  transparent 72%);}
   /* 3 Nov 2026: the italic serif words read in leaf green, a touch larger
      than the sans around them (Fraunces italic sits small beside Inter). */
-  em.s{font-family:var(--serif);font-style:italic;font-weight:600;color:var(--leaf);font-size:1.1em}
+  em.s{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;color:var(--leaf);font-size:1.1em}
   [hidden]{display:none !important}
 
   .screen{display:none}
@@ -463,7 +469,7 @@
   /* Trunk picker */
     .trunkwrap{position:relative;margin:6px 0 26px;padding:20px 24px 22px;border-radius:18px;
     background:radial-gradient(120% 90% at 18% 0%,rgba(90,140,105,.55),rgba(27,59,44,0) 55%),
-               linear-gradient(160deg,#2C5A40 0%,#094427 55%,#15301F 100%);
+               linear-gradient(160deg,#2C5A40 0%,#1B3B2C 55%,#15301F 100%);
     border:1px solid rgba(184,151,91,.55);
     box-shadow:0 18px 44px rgba(12,28,18,.35),inset 0 1px 0 rgba(255,255,255,.14)}
   .tierlbl{font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:#C9B07A;margin-bottom:2px}
@@ -478,7 +484,7 @@
   .trunkwrap .rchip{background:rgba(255,255,255,.06);border:1.5px solid rgba(201,176,122,.8);color:#fff}
   .trunkwrap .rchip:hover{background:rgba(201,176,122,.18);border-color:#C9B07A}
   .trunkwrap .rchip.open{background:#C9B07A;border-color:#C9B07A;color:var(--forest)}
-  .trunkwrap .variants{background:linear-gradient(160deg,#274f39 0%,#094427 100%);border:1px solid rgba(201,176,122,.55);
+  .trunkwrap .variants{background:linear-gradient(160deg,#274f39 0%,#1B3B2C 100%);border:1px solid rgba(201,176,122,.55);
     box-shadow:0 14px 34px rgba(8,20,13,.45),inset 0 1px 0 rgba(255,255,255,.1)}
   .trunkwrap .variants::before{background:#274f39;border-color:rgba(201,176,122,.55)}
   .trunkwrap .vlbl{color:#C9B07A}
@@ -519,9 +525,9 @@
   /* space card */
   .sc select{width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}
   .trunkwrap select{max-width:100%;min-width:0;text-overflow:ellipsis}
-  .sc{position:relative;min-width:0;background:var(--card);border:1.5px solid #dbefeb;border-radius:var(--r);
+  .sc{position:relative;min-width:0;background:var(--card);border:1.5px solid #B8975B;border-radius:var(--r);
     padding:20px 22px;margin-bottom:14px;box-shadow:0 0 0 3px rgba(184,151,91,.12)}
-  .dogear{position:absolute;top:-1.5px;left:-1.5px;background:#dbefeb;color:#fff;border:0;border-radius:var(--r) 0 12px 0;
+  .dogear{position:absolute;top:-1.5px;left:-1.5px;background:#B8975B;color:#fff;border:0;border-radius:var(--r) 0 12px 0;
     padding:6px 14px 6px 12px;font:inherit;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
   .dogear:hover{background:#A3844A}
   .sc .sc-h{margin-top:14px}
@@ -600,9 +606,9 @@
   .sc.relocated .sc-body{opacity:.45}
   .sc.relocated .sc-body select,.sc.relocated .sc-body button{filter:grayscale(1)}
   .segpills{display:flex;flex-wrap:nowrap;gap:8px;margin:0 0 16px}
-  .segpill{flex:1 1 0;min-width:0;background:#fff;border:1.5px solid #dbefeb;border-radius:999px;padding:8px 10px;font:inherit;font-size:13px;font-weight:600;color:var(--forest);cursor:pointer;white-space:nowrap;text-align:center}
+  .segpill{flex:1 1 0;min-width:0;background:#fff;border:1.5px solid #B8975B;border-radius:999px;padding:8px 10px;font:inherit;font-size:13px;font-weight:600;color:var(--forest);cursor:pointer;white-space:nowrap;text-align:center}
   .segpill:hover{background:var(--wash)}
-  .segpill.on{background:var(--forest);border-color:#dbefeb;color:#fff;box-shadow:0 0 0 2px #fff inset}
+  .segpill.on{background:var(--forest);border-color:#B8975B;color:#fff;box-shadow:0 0 0 2px #fff inset}
   @media(max-width:640px){.segpills{flex-wrap:wrap}.segpill{flex:1 1 auto}}
   .reloc-note{background:var(--wash);border-radius:10px;padding:12px 14px;margin:10px 0 4px}
   .reloc-note p{margin:0 0 10px;font-size:13px;color:var(--forest);line-height:1.5}
@@ -631,7 +637,7 @@
   .step .q{width:38px;height:32px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
     display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--card)}
   /* Section band (28 Oct 2026): same brass rim as the room card. */
-  .bandcard{background:var(--card);border:1.5px solid #dbefeb;border-radius:var(--r);
+  .bandcard{background:var(--card);border:1.5px solid #B8975B;border-radius:var(--r);
     padding:22px 24px;margin:0 0 14px;box-shadow:0 0 0 3px rgba(184,151,91,.12)}
   .bandcard .bk{font-size:12px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--leaf)}
   .bandcard .bv{font-size:38px;font-weight:700;letter-spacing:-.02em;color:var(--forest);
@@ -695,7 +701,7 @@
   .fy .fy-q{font-size:14px;font-weight:600;margin:0 0 8px}
   .corner label,.fy label{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:600;cursor:pointer}
   .corner input,.fy input{margin-top:2px;flex:0 0 auto;accent-color:var(--forest);width:16px;height:16px}
-  .fy{border:1.5px dashed #dbefeb;border-radius:10px;padding:11px 14px;margin:10px 0 14px;color:var(--forest)}
+  .fy{border:1.5px dashed #B8975B;border-radius:10px;padding:11px 14px;margin:10px 0 14px;color:var(--forest)}
   .fy.on{border-style:solid;background:var(--amber-bg)}
   .fy-note{margin:8px 0 0 26px;font-size:13px;line-height:1.5;color:var(--amber);text-wrap:pretty}
 
@@ -722,8 +728,12 @@
   .count{font-size:13.5px;color:var(--ink-soft);margin:0 auto 0 6px}
   .go{background:var(--forest);color:#fff;border:none;border-radius:99px;padding:14px 26px;
     font:inherit;font-size:15px;font-weight:600;cursor:pointer}
-  .go:hover{background:#12291F}
+  /* Hover goes BRIGHTER, to leaf (2 Dec 2026). Back, ghost and the white
+     closing pill keep their own, more specific hovers. */
+  .go{transition:background-color .15s ease}
+  .go:hover{background:var(--leaf)}
   .go[disabled]{opacity:.55;cursor:not-allowed}
+  .go[disabled]:hover{background:var(--forest)}
   .go.ghost{background:none;color:var(--forest);border:1px solid var(--line)}
   .go.ghost:hover{background:var(--wash);color:var(--forest)}
 
@@ -803,7 +813,7 @@
      gesture; at mobile there is no measure to indent within, so it goes.
      Ratio and weight are both DOWN: at .75em and inherited 700 the promise
      ran four mobile lines and outweighed the question it answers. */
-  .hero h1 .mkt-word{color:var(--leaf);font-family:var(--serif);font-style:italic;font-weight:600;font-size:1.1em}
+  .hero h1 .mkt-word{color:var(--leaf);font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-size:1.1em}
   .hero h1 .h1-b{display:block;font-size:.55em;font-weight:600;line-height:1.2;
     margin-top:.62em;margin-left:.8em;text-align:left;text-wrap:balance}
   /* The ratio DROPS as the ask grows. Scaling both together would have kept
@@ -828,6 +838,23 @@
      than one drifting. */
   .hero .cta-row{margin-top:30px;text-align:center}
   .hero .cta-row .go{min-width:200px;padding:15px 30px;font-size:16px}
+  /* Notes under the hero button: a left-aligned block, centred under the
+     button, each line led by a leaf tick and a bold lead-in (2 Dec 2026). */
+  .hero .cta-notes{list-style:none;margin:22px auto 0;padding:0;max-width:410px;
+    text-align:left;display:grid;gap:12px}
+  .hero .cta-notes li{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;
+    font-size:15px;line-height:1.45;color:var(--ink-soft)}
+  .hero .cta-notes b{color:var(--forest);font-weight:600}
+  .hero .cta-tick{width:22px;height:22px;color:var(--leaf);margin-top:-1px}
+  /* Ad modes, desktop (2 Dec 2026): two left edges, not four. The ask (eyebrow,
+     headline) holds the column edge; everything that answers it, the promise,
+     the button and the notes, hangs on the promise's indent (.8em of .55em of
+     50px = 22px). The legacy hero keeps its centred action block. Mobile
+     stays centred: a left pill under stacked copy reads as an orphan. */
+  @media(min-width:901px){
+    .hero .cta-row.cta-ad{text-align:left;padding-left:22px}
+    .hero .cta-row.cta-ad .cta-notes{margin-left:0;margin-right:0}
+  }
   @media(max-width:900px){
     .hero .cta-row{margin-top:26px}
     .hero .cta-row .go{min-width:240px}
@@ -921,21 +948,21 @@
   .lp-how.noimg .lp-cards.two{grid-template-columns:repeat(4,minmax(0,1fr))}
   .lp-how-img{margin:0}
   .lp-how-img img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;
-    border-radius:var(--r);border:1.5px solid #dbefeb;box-shadow:0 0 0 3px rgba(184,151,91,.12)}
+    border-radius:var(--r);border:1.5px solid #B8975B;box-shadow:0 0 0 3px rgba(184,151,91,.12)}
   .lp-how-img figcaption{margin-top:10px;font-size:12.5px;color:var(--ink-soft);text-align:center;text-wrap:balance}
   @media(max-width:900px){.lp-how{grid-template-columns:minmax(0,1fr);gap:22px}
     .lp-how-img{max-width:560px;margin:0 auto;width:100%}
     .lp-how.noimg .lp-cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:900px){.lp-cards,.lp-cards.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:640px){.lp-cards,.lp-cards.four,.lp-cards.two,.lp-how.noimg .lp-cards.two{grid-template-columns:minmax(0,1fr)}}
-  .lp-card{margin:0;background:var(--card);border:1.5px solid #dbefeb;border-radius:var(--r);
+  .lp-card{margin:0;background:var(--card);border:1.5px solid #B8975B;border-radius:var(--r);
     padding:22px 22px 20px;box-shadow:0 0 0 3px rgba(184,151,91,.12)}
   .lp-card h3{margin:0 0 8px;font-size:17px;line-height:1.3;color:var(--forest);
     letter-spacing:-.01em;text-wrap:balance}
   .lp-card p{margin:0;font-size:14.5px;line-height:1.55;color:#3D4F45;text-wrap:pretty}
-  .lp-num{font-family:var(--serif);font-style:italic;font-weight:600;font-size:32px;
-    line-height:1;color:#dbefeb;margin-bottom:12px}
-  .lp-pull{margin:56px auto 0;max-width:760px;text-align:center;font-family:var(--serif);
+  .lp-num{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-size:32px;
+    line-height:1;color:#B8975B;margin-bottom:12px}
+  .lp-pull{margin:56px auto 0;max-width:760px;text-align:center;font-family:Fraunces,Georgia,serif;
     font-style:italic;font-weight:600;font-size:28px;line-height:1.3;color:var(--forest);text-wrap:balance}
   @media(max-width:640px){.lp-pull{font-size:22px}}
   .lp-cta{text-align:center;margin-top:40px}
@@ -946,15 +973,15 @@
   .lp-list{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-direction:column;gap:14px;max-width:640px}
   .lp-list li{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;line-height:1.5;color:#3D4F45}
   .lp-list li::before{content:'';flex:0 0 auto;width:9px;height:9px;border-radius:50%;
-    background:#dbefeb;margin-top:8px}
+    background:#B8975B;margin-top:8px}
   .lp-list b{color:var(--forest)}
   .lp-sample{margin:0}
   .lp-sample figcaption{margin-top:10px;font-size:12.5px;color:var(--ink-soft);text-align:center;text-wrap:balance}
-  .lp-sample img{display:block;max-width:480px;margin:0 auto;width:100%;border-radius:var(--r);border:1.5px solid #dbefeb;
+  .lp-sample img{display:block;max-width:480px;margin:0 auto;width:100%;border-radius:var(--r);border:1.5px solid #B8975B;
     box-shadow:0 18px 44px rgba(12,28,18,.18)}
   .lp-band{margin-top:96px;color:#fff;
     background:radial-gradient(120% 90% at 18% 0%,rgba(90,140,105,.55),rgba(27,59,44,0) 55%),
-               linear-gradient(160deg,#2C5A40 0%,#094427 55%,#15301F 100%);
+               linear-gradient(160deg,#2C5A40 0%,#1B3B2C 55%,#15301F 100%);
     border-top:1px solid rgba(184,151,91,.55);border-bottom:1px solid rgba(184,151,91,.55)}
   .lp-band .lp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px;padding-top:52px;padding-bottom:52px}
   /* 2 Nov 2026: the band is three stats with a market tally, two without. */
@@ -964,7 +991,7 @@
   @media(max-width:520px){.lp-band .lp{grid-template-columns:minmax(0,1fr)}}
   /* 2 Nov 2026: figures in Fraunces italic, larger, light green — the same
      serif as the market word in the hero headline. */
-  .lp-stat-v{font-family:var(--serif);font-style:italic;font-weight:600;
+  .lp-stat-v{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;
     font-size:58px;letter-spacing:-.01em;line-height:1;color:#B4DCC3;
     font-variant-numeric:lining-nums;margin-bottom:12px;white-space:nowrap}
   @media(max-width:900px){.lp-stat-v{font-size:50px}}
@@ -973,14 +1000,19 @@
   .lp-stat-stack{margin-top:11px}
   .lp-band-3 .lp-stat-pair .lp-stat-v{font-size:34px;margin-bottom:6px}
   @media(max-width:900px){.lp-band-3 .lp-stat-pair .lp-stat-v{font-size:34px}}
+  /* 11 Nov 2026: the band's headline, over the stats. Full row, white,
+     smaller than a section h2 because it is a sentence, not a title. */
+  .lp-band .lp-band-h{grid-column:1/-1;margin:0 0 6px;max-width:820px;color:#fff;
+    font-size:26px;line-height:1.3;letter-spacing:-.015em;font-weight:700;text-wrap:balance}
+  @media(max-width:640px){.lp-band .lp-band-h{font-size:21px}}
   .lp-band-note{grid-column:1/-1;margin:6px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.14);
     font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.62)}
-  .lp-stat-v em{font-family:var(--serif);font-style:italic;font-weight:600;color:#C9B07A;font-size:.62em}
-  .lp-stat-q{font-family:var(--serif);font-style:italic;font-weight:600;font-size:20px;
+  .lp-stat-v em{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;color:#C9B07A;font-size:.62em}
+  .lp-stat-q{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-size:20px;
     line-height:1.3;color:#fff;margin-bottom:10px;text-wrap:balance}
   .lp-stat-l{font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.76);text-wrap:pretty}
   .lp-quote{display:flex;flex-direction:column}
-  .lp-quote blockquote{margin:0;flex:1;font-family:var(--serif);font-style:italic;
+  .lp-quote blockquote{margin:0;flex:1;font-family:Fraunces,Georgia,serif;font-style:italic;
     font-weight:500;font-size:18px;line-height:1.45;color:var(--ink);text-wrap:pretty}
   .lp-quote figcaption{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
     font-size:13px;color:var(--ink-soft)}
@@ -989,10 +1021,10 @@
   .lp-founder.noimg{grid-template-columns:minmax(0,1fr)}
   @media(max-width:900px){.lp-founder{grid-template-columns:minmax(0,1fr);gap:28px}}
   .lp-founder-img img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 40%;
-    border-radius:var(--r);border:1.5px solid #dbefeb;box-shadow:0 18px 44px rgba(12,28,18,.18)}
+    border-radius:var(--r);border:1.5px solid #B8975B;box-shadow:0 18px 44px rgba(12,28,18,.18)}
   .lp-founder-img{margin:0}
   .lp-founder-img figcaption{margin-top:10px;font-size:12.5px;color:var(--ink-soft);text-align:center}
-  .lp-fq{font-family:var(--serif);font-style:italic;font-weight:600;font-size:26px;
+  .lp-fq{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-size:26px;
     line-height:1.3;color:var(--forest);margin:0 0 18px;text-wrap:balance}
   @media(max-width:640px){.lp-fq{font-size:22px}}
   .lp-fb{font-size:15.5px;line-height:1.6;color:#3D4F45;margin:0 0 18px;max-width:560px;text-wrap:pretty}
@@ -1002,11 +1034,11 @@
   .lp-faq h3{font-size:16px}
   .lp-close{margin-top:96px;text-align:center;color:#fff;
     background:radial-gradient(120% 90% at 82% 0%,rgba(90,140,105,.5),rgba(27,59,44,0) 55%),
-               linear-gradient(160deg,#2C5A40 0%,#094427 55%,#15301F 100%);
+               linear-gradient(160deg,#2C5A40 0%,#1B3B2C 55%,#15301F 100%);
     border-top:1px solid rgba(184,151,91,.55)}
   .lp-close .lp{padding-top:72px;padding-bottom:72px}
   .lp-close h2{color:#fff;margin:0 auto 30px;max-width:720px}
-  .lp-close h2 em{font-family:var(--serif);font-style:italic;font-weight:600;color:#C9B07A}
+  .lp-close h2 em{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;color:#C9B07A}
   .lp-close .go{background:#fff;color:var(--forest)}
   .lp-close .go:hover{background:var(--wash)}
   .lp-arch{margin:40px 0 0;font-size:14px;color:rgba(255,255,255,.72)}
@@ -1021,11 +1053,11 @@
      clear of the centred button and creed. */
   .lp-more{position:fixed;left:50%;bottom:22px;z-index:40;transform:translateX(-50%);
     display:inline-flex;align-items:center;gap:7px;padding:9px 16px 9px 18px;border-radius:99px;
-    background:rgba(255,255,255,.94);color:var(--forest);border:1.5px solid #dbefeb;font:inherit;
+    background:rgba(255,255,255,.94);color:var(--forest);border:1.5px solid #B8975B;font:inherit;
     font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 8px 22px rgba(12,28,18,.16);
     transition:opacity .35s ease;animation:lp-nudge 2.4s ease-in-out infinite}
   .lp-more:hover{background:var(--wash)}
-  .lp-more svg{color:#dbefeb}
+  .lp-more svg{color:#B8975B}
   .lp-more.gone{opacity:0;pointer-events:none}
   @keyframes lp-nudge{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,5px)}}
   @media(max-width:640px){
@@ -1106,7 +1138,7 @@
   .wl-step h3{margin:0;font-family:var(--wl-btn);font-size:19px;font-weight:700;color:#303030}
   .wl-step p{margin:0;font-size:16px;line-height:1.6;color:#3D3D3D}
   .wl-foot{max-width:1200px;margin:0 auto;padding:24px;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;font-size:14px;color:#5A5A5A}
-  .wl-foot b{font-family:var(--wl-btn);color:#094427}
+  .wl-foot b{font-family:var(--wl-btn);color:#1B3B2C}
   .wl-down{max-width:640px;margin:0 auto;padding:96px 24px;text-align:center}
   .wl-down h1{font-family:var(--wl-head);color:var(--wl-p);font-weight:500}
   @media (max-width:640px){
@@ -1115,11 +1147,6 @@
     .wl-card{padding:22px 18px}
   }
 </style>
-<link rel="stylesheet" href="/brand/v3/scopify-v3-tokens.css">
-<link rel="stylesheet" href="/brand/v3/scopify-app.css">
-<link rel="stylesheet" href="/brand/v3/scopify-v3-bridge.css">
-<link rel="stylesheet" href="/brand/v3/calculator-v3.css">
-
 <script>
 /* Ground wash: two large blobs, repositioned on every load. Each is
    confined to its own diagonal half so they can never stack on top of
@@ -1189,11 +1216,45 @@ if (window.ScopifyConsent && window.ScopifyConsent.allowed) {
   window.gtag = function(){};   // no-op, so callers never branch
 }
 </script>
+<!-- Meta Pixel (16 Nov 2026). Same gate as the Google tag, plus one more:
+     it never loads on a Change Scope return (?dealId=), because the pixel
+     sends the full page URL to Meta and a deal id is not to reach any
+     third party. Dataset "Scopify Website", owned by the Scopify portfolio
+     (not the 776850361615225 pixel removed in August, which sat elsewhere).
+
+     Two events only: PageView here, and Lead at the one moment a QPO
+     provably exists (beside the Google conversion in the generate path).
+     autoConfig is OFF so Meta does not read buttons, form fields or page
+     metadata on its own — those are homeowners' answers. No <noscript>
+     beacon: it would fire for visitors whose browsers send GPC.
+     Also set in Events Manager: automatic website matching off,
+     "more detailed page info" off, track-without-code off, allow list
+     scopifyapp.com. No Conversions API — a server-side copy would go
+     around this gate. Disclosed in Privacy Notice §8. -->
+<script>
+window.SCOPIFY_META_PIXEL = '1476737884660956';
+(function(){
+  var ok = window.SCOPIFY_META_PIXEL &&
+    window.ScopifyConsent && window.ScopifyConsent.allowed &&
+    !new URLSearchParams(location.search).get('dealId');
+  if (!ok) { window.fbq = function(){}; return; }   // no-op, so callers never branch
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('set', 'autoConfig', false, window.SCOPIFY_META_PIXEL);
+  fbq('init', window.SCOPIFY_META_PIXEL);
+  fbq('track', 'PageView');
+})();
+</script>
 <script src="/scopify-data.js?v=2026-08-09c"></script>
 <script src="/scopify-data-additions.js?v=2026-09-13c"></script>
 <script src="/qpo-cost.js?v=2026-08-09c"></script>
 <script src="/activity-icons.js?v=2026-09-02a"></script>
-<script src="/property-cards.js"></script>
 <script src="/homeowner-session.js"></script>
 <script src="/market-copy.js?v=2026-10-20a"></script>
 <script>
@@ -1256,7 +1317,7 @@ if (window.ScopifyConsent && window.ScopifyConsent.allowed) {
       var d = document.querySelector('meta[name="description"]');
       if(d) d.setAttribute('content', 'A real construction cost for your ' + adj +
         ' renovation, addition or new home, priced room by room for your ZIP code. Free, ' +
-        'about ten minutes, no drawings. Then meet ' + adj + ' architects matched to your goals.');
+        'about ten minutes, no drawings. Your first project step starts here.');
     }
   }catch(e){}
 })();
@@ -1746,54 +1807,46 @@ function applyPrompt(uid, cta, targetIdx){
 // ══════════════════════════════════════════════════════════════
 // Render
 // ══════════════════════════════════════════════════════════════
-var STEPS = ['Home', 'Goals', 'Renovations', 'Additions', 'Whole house', 'Your number'];
+var STEPS = ['Your home', 'Renovations', 'Additions', 'Upgrades', 'Review'];
 
 function chrome(step){
   var rail = '';
-  var cur = Math.max(1, step - 1);
   STEPS.forEach(function(name, i){
     var n = i + 1;
-    var cls = 'stepper-item' + (n === cur ? ' active' : (n < cur ? ' done' : ''));
+    var cls = n === step ? 'st now' : (n < step ? 'st done' : 'st');
     // Completed steps are reachable; steps ahead are not, so the rail
     // can't be used to skip a required field.
-    if(n < cur){
-      rail += '<button type="button" class="' + cls + '" data-step="' + (n + 1) + '"><span class="stepper-dot"></span>' + esc(name) + '</button>';
+    if(n < step){
+      rail += '<button class="' + cls + '" data-step="' + n + '"><i></i>' + esc(name) + '</button>';
     } else {
-      rail += '<span class="' + cls + '"><span class="stepper-dot"></span>' + esc(name) + '</span>';
+      rail += '<span class="' + cls + '"><i></i>' + esc(name) + '</span>';
     }
-    if(n < STEPS.length) rail += '<span class="stepper-sep" aria-hidden="true"></span>';
+    if(n < STEPS.length) rail += '<span class="sep"></span>';
   });
-  var exit = S.dealId
-    ? '<a href="#" class="exit-link" data-exit="1">Back to my outline</a>'
-    : '';
-  return '<header class="appbar">' +
-    '<div class="appbar-inner">' +
-      '<a class="appbar-logo" href="/"><img class="mk" src="' + MARK + '" alt="Scopify"></a>' +
-      '<nav class="stepper" aria-label="Progress">' + rail + '</nav>' +
-      '<div class="appbar-right">' + exit + '</div>' +
+  return '<div class="bar">' +
+    '<div class="logo"><img class="mk" src="' + MARK + '" alt=""><span>Scopify' + TM + '</span></div>' +
+    (S.dealId ? '<button class="exit" data-exit="1">Back to my outline</button>' : '') +
     '</div>' +
-    '<div class="progress-bar" aria-hidden="true"><span class="progress-bar-fill" style="width:' + Math.round((step - 1) / 6 * 100) + '%"></span></div>' +
-  '</header>';
+    '<div class="prog"><span style="width:' + Math.round(step / 5 * 100) + '%"></span></div>';
 }
 
 // Every step names where Back goes, so the pair reads as a route rather
 // than two anonymous arrows.
 // Step 1 is the start of the outline; "home" is reserved for myScopify.
-var BACK_LABEL = ['landing', 'welcome', 'home', 'goals', 'renovations', 'additions', 'upgrades'];
+var BACK_LABEL = ['landing', 'start', 'renovations', 'additions', 'upgrades'];
 
 function foot(backLabel, backStep, count, goLabel, goStep, ghost){
-  return '<footer class="actionbar">' +
-    '<div class="actionbar-inner">' +
+  return '<div class="foot">' +
     (backStep == null ? '<span></span>' :
-      '<button type="button" class="btn btn-ghost go back" data-step="' + backStep + '">\u2190 Back to ' +
+      '<button class="go back" data-step="' + backStep + '">\u2190 Back to ' +
         esc(BACK_LABEL[backStep]) + '</button>') +
-    '<span class="actionbar-meta">' + esc(count) + '</span>' +
-    '<button type="button" class="btn btn-primary go' + (ghost ? ' ghost' : '') + '" data-go="' + goStep + '">' + esc(goLabel) + ' \u2192</button>' +
-    '</div></footer>';
+
+    '<button class="go' + (ghost ? ' ghost' : '') + '" data-go="' + goStep + '">' + esc(goLabel) + ' \u2192</button>' +
+    '</div>';
 }
 
 // ── Section bands ─────────────────────────────────────────────
-var SECTIONS_BY_STEP = { 4: 'renovation', 5: 'addition', 6: 'house' };
+var SECTIONS_BY_STEP = { 2: 'renovation', 3: 'addition', 4: 'house' };
 var SECTION_WORD = { renovation: 'renovations', addition: 'additions', house: 'whole-house work' };
 var NEXT_LABEL = { renovation: 'Continue to additions', addition: 'Continue to upgrades', house: 'Continue to review' };
 
@@ -1815,13 +1868,12 @@ function sectionFoot(sec, step){
   var label = busy ? 'Pricing\u2026'
     : (empty ? (sec === 'house' ? 'No whole-house work' : 'No ' + SECTION_WORD[sec])
              : 'That\u2019s all my ' + SECTION_WORD[sec]);
-  return '<footer class="actionbar"><div class="actionbar-inner">' +
-    (S.bandError ? '<p class="ferr" role="alert" style="flex:1 1 100%">' + esc(S.bandError) + '</p>' : '') +
-    '<button type="button" class="btn btn-ghost go back" data-step="' + (step - 1) + '">\u2190 Back to ' + esc(BACK_LABEL[step - 1]) + '</button>' +
-    '<span class="actionbar-meta">' + esc(SECTION_WORD[sec]) + '</span>' +
-    '<button type="button" class="btn btn-primary go" data-reveal="' + sec + '"' + (busy ? ' disabled' : '') + '>' + esc(label) +
+  return '<div class="foot">' +
+    (S.bandError ? '<p class="ferr" role="alert">' + esc(S.bandError) + '</p>' : '') +
+    '<button class="go back" data-step="' + (step - 1) + '">\u2190 Back to ' + esc(BACK_LABEL[step - 1]) + '</button>' +
+    '<button class="go" data-reveal="' + sec + '"' + (busy ? ' disabled' : '') + '>' + esc(label) +
       (busy ? '' : ' \u2192') + '</button>' +
-  '</div></footer>';
+  '</div>';
 }
 
 function revealSection(sec){
@@ -1898,8 +1950,8 @@ function lockedSectionHtml(sec, step){
     return '<li class="' + cls.trim() + '"><span>' + LABEL[x] + '</span><b>' + v + '</b></li>';
   }).join('') +
     '<li class="total"><span>Your full estimate</span><b>On your outline</b></li>';
-  var h = chrome(step) + '<main class="main"><div class="main-inner">' +
-    '<h1 class="step-h1">Running project costs so far</h1>' +
+  var h = chrome(step) + '<div class="body">' +
+    '<h1 class="big">Running project costs so far</h1>' +
     '<p class="subtitle" style="margin-bottom:20px">Part ' + part + ' of 3 \u00B7 ' + title + ' only</p>' +
     '<div class="bandcard">' +
       '<div class="bv">' + esc(S.bands[sec]) + '</div>' +
@@ -1938,7 +1990,7 @@ function lockedSectionHtml(sec, step){
       }).join('') + '</ul></div>';
     }
   }
-  return h + '</div></main>' + foot('Back', step - 1, '', NEXT_LABEL[sec], step + 1);
+  return h + '</div>' + foot('Back', step - 1, '', NEXT_LABEL[sec], step + 1);
 }
 
 // ── Funnel events (GA4) ───────────────────────────────────────
@@ -2147,9 +2199,29 @@ function geoUrlSlug(state, hit){
   return (same[0].paths && same[0].paths[0] && same[0].paths[0].slug) || '';
 }
 
+function heroPayloadUseful(j){
+  return !!(j && j.success && ((j.heroes && j.heroes.length) || j.state || j.tally));
+}
+function sandboxLandingHost(){
+  var h = String(location.hostname || '').toLowerCase();
+  return !h || h === 'localhost' || h === '127.0.0.1' ||
+    h === 'scopify-starter.replit.app' || /\.replit\.dev$/.test(h);
+}
 function fetchHero(){
-  fetch(API_BASE + '/get-hero' + MARKET_Q)
-    .then(function(r){ return r.json(); })
+  // Preview hosts have no edge geo and must not call get-hero: that route
+  // reads the client's live roster. The public snapshot in landing-hero.json
+  // is what the shopfront shows instead. Production keeps the live payload.
+  var primary = sandboxLandingHost()
+    ? Promise.resolve(null)
+    : fetch(API_BASE + '/get-hero' + MARKET_Q).then(function(r){ return r.json(); }).catch(function(){ return null; });
+  primary.then(function(j){
+      if(!heroPayloadUseful(j) && sandboxLandingHost()){
+        return fetch('/landing-hero.json').then(function(r){ return r.ok ? r.json() : null; })
+          .catch(function(){ return null; })
+          .then(function(fix){ return heroPayloadUseful(fix) ? fix : j; });
+      }
+      return j;
+    })
     .then(function(j){
       if(!j || !j.success) return;
       S.heroes = j.heroes || [];
@@ -2240,7 +2312,11 @@ var SITUATIONS = {
   'stay-or-move':   { h: 'Love your town, outgrowing your house?', c: 'More room without moving',       i: '_HOME' },
   // Chicago and east only, matching the ad groups. Left out of the crawl
   // in the western markets; the headline still works if the URL asks.
-  'old-house':      { h: 'Love your old house, but it needs work?', c: 'An old house renewed', i: '_OLD', eastOnly: true }
+  'old-house':      { h: 'Love your old house, but it needs work?', c: 'An old house renewed', i: '_OLD', eastOnly: true },
+  // Hero-only situations (1 Dec 2026): the Cost calculator and Before the
+  // contractor ad groups. Not family goals, so never in the crawl.
+  'cost-estimator':  { h: 'What will your project really cost?', noCrawl: true },
+  'before-you-call': { h: 'Know your number before you call an architect or builder.', noCrawl: true }
 };
 var SIT_DEFAULT = { h: 'Is your house keeping up with your family?' };
 var SIT_KEY = SITUATIONS.hasOwnProperty(SIT_PARAM) ? SIT_PARAM : 'default';
@@ -2360,11 +2436,15 @@ function crawlHtml(head, items, secsPer){
 // Nothing until the feed lands; render() repaints when it does.
 function architectCrawlHtml(){
   var adj = MARKET_SET ? MARKET_SET.adjective : '';
-  var head = (adj ? adj + ' architects' : 'Architects') + ' who can take you there';
+  // "When you're ready": the architects come after her own work (2 Dec 2026).
+  var head = 'When you\u2019re ready: ' + (adj ? adj + ' architects' : 'architects') + ' who can take you there';
   return crawlHtml(head, S.heroes.map(function(a){
     return function(dup){
       return '<div class="hc-item hc-arch"' + (dup ? ' aria-hidden="true"' : '') + '>' +
-        '<img loading="lazy" src="' + esc(crawlSrc(a.heroUrl)) + '" alt="' + (dup ? '' : esc(heroAltHtml(a))) + '"' +
+        // Eager, not lazy (2 Dec 2026): the crawl moves the photos by CSS
+        // transform, which Chrome/Edge lazy-loading does not notice, so
+        // they stayed blank until a hover paused the track.
+        '<img loading="eager" decoding="async" src="' + esc(crawlSrc(a.heroUrl)) + '" alt="' + (dup ? '' : esc(heroAltHtml(a))) + '"' +
           ' data-raw="' + esc(a.heroUrl) + '"' +
           ' onerror="if(this.dataset.raw){this.src=this.dataset.raw;this.dataset.raw=\'\';}else{this.remove();}">' +
         '<span class="hc-firm">' + esc(a.firm || a.name) + '</span>' +
@@ -2378,7 +2458,7 @@ function architectCrawlHtml(){
 function situationCrawlHtml(){
   var west = MARKET && WEST_MARKETS.indexOf(MARKET.code) > -1;
   var keys = Object.keys(SITUATIONS).filter(function(k){
-    return !(SITUATIONS[k].eastOnly && (west || !MARKET));
+    return !SITUATIONS[k].noCrawl && !(SITUATIONS[k].eastOnly && (west || !MARKET));
   });
   return crawlHtml('Family goals', keys.map(function(k){
     var x = SITUATIONS[k];
@@ -2415,6 +2495,28 @@ function tallyStatHtml(){
       esc(MARKET_SET.adjective) + ' families using Scopify.</div></div>';
 }
 
+// The band's headline (11 Nov 2026, Mike). Shown only with the tally,
+// because the tally is the proof the sentence stands on. The market word
+// follows the URL, like the stat labels; a city reads as its metro area
+// ("DC metro area homeowners"), a state or region reads as itself.
+var BAND_AREA = {
+  'Washington DC': 'DC metro area',
+  'San Francisco': 'San Francisco Bay Area',
+  'Boston': 'Boston metro area', 'Philadelphia': 'Philadelphia metro area',
+  'Charlotte': 'Charlotte metro area', 'Asheville': 'Asheville area',
+  'Atlanta': 'Atlanta metro area', 'Chicago': 'Chicago metro area',
+  'Minneapolis': 'Minneapolis\u2013Saint Paul metro area',
+  'Saint Paul': 'Minneapolis\u2013Saint Paul metro area',
+  'Denver': 'Denver metro area', 'Los Angeles': 'Los Angeles metro area'
+};
+function bandHeadHtml(){
+  if(!MARKET_SET) return '';
+  var adj = MARKET_SET.adjective;
+  var area = BAND_AREA[adj] || adj;
+  return '<h2 class="lp-band-h">' + esc(area) + ' homeowners who used Scopify before calling ' +
+    'builders or vendors avoided spending time and money on projects they couldn\u2019t afford.</h2>';
+}
+
 // The design fee on a typical project in this market (2 Nov 2026): the
 // market's average outline (tally total ÷ homeowners) × the 7.5% default
 // fee, rounded to $10. Live with the tally; '' when there is none.
@@ -2428,7 +2530,17 @@ function feeStatHtml(){
       ' project, usually paid before anyone tells you what it will cost to build.</div></div>';
 }
 
+// Leaf tick for the notes under the hero button (2 Dec 2026).
+// A function, so it is hoisted: render() can run before this line.
+function ctaTick(){ return '<svg class="cta-tick" viewBox="0 0 20 20" aria-hidden="true">' +
+  '<circle cx="10" cy="10" r="9" fill="currentColor" opacity=".14"/>' +
+  '<path d="M6 10.4l2.6 2.6L14 7.6" fill="none" stroke="currentColor" stroke-width="2" ' +
+  'stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+
 function heroHtml(){
+  // No ?s=: the legacy page, with the situations crawling above the market
+  // strip. Organic and direct visitors get the same prompt as an architect
+  // search; nothing else on the legacy page changes.
   if(!HERO_MODE){
     var legacy = heroHtmlLegacy();
     var at = legacy.indexOf('<div class="mkt-strip">');
@@ -2438,44 +2550,68 @@ function heroHtml(){
 
   var arch = HERO_MODE === 'architects';
   var adj = MARKET_SET ? MARKET_SET.adjective : '';
-  var headline = MARKET_SET
-    ? 'We connect you with <span class="em">' + esc(adj) + '</span> architects.'
-    : 'Meet the architect behind <span class="em">your next home.</span>';
-  var eyebrow = MARKET_SET ? esc(MARKET_SET.eyebrow) : 'Licensed local architects';
-  var finalH = MARKET_SET
-    ? 'Meet <span class="em">' + esc(adj) + '</span> architects.'
-    : 'Meet the architect <span class="em">behind it.</span>';
+  var media, headline, crawl;
 
-  var reel = '';
-  if(arch && S.heroes.length){
+  if(arch){
     var dots = S.heroes.length > 1
       ? S.heroes.map(function(_, i){ return '<i class="' + (i === 0 ? 'on' : '') + '"></i>'; }).join('')
       : '';
-    reel = '<div class="reel"><div class="firm firm-hero" style="grid-row:span 2">' +
-      '<div class="band" id="hero-band">' + heroSlidesHtml() + '</div>' +
-      '<div class="band-foot"><span class="credit" id="hero-credit">' + heroCreditHtml(0) + '</span>' +
-      '<span class="dots" id="hero-dots">' + dots + '</span></div></div>' +
-      '<div class="reel-note">Architects in your market who match your goals.</div></div>';
-  } else if(arch){
-    reel = '<div class="reel"><p class="reel-note">Loading architects in your market&hellip;</p></div>';
+    // id="hero-band" so mountCarousel() rotates it, exactly as on the legacy page.
+    media = '<div class="band" id="hero-band">' + heroSlidesHtml() + '</div>' +
+      '<div class="band-foot">' +
+        '<span class="credit" id="hero-credit">' + heroCreditHtml(0) + '</span>' +
+        '<span class="dots" id="hero-dots">' + dots + '</span>' +
+      '</div>';
+    // Emily is upstream of every provider: the architect is never her first
+    // step. Her search said "architect"; the page says start here first (2 Dec 2026).
+    headline = 'Before you call ' + (adj ? (/^[AEIOU]/.test(adj) ? 'an ' : 'a ') + '<span class="mkt-word">' + esc(adj) + '</span>' : 'an') + ' architect or builder, start here.';
+    crawl = situationCrawlHtml();
   } else {
-    reel = '<div class="reel"><div class="firm"><div class="band" id="sit-band">' + sitImgHtml() + '</div></div></div>';
+    // NOT id="hero-band": one photograph, nothing for the timer to rotate.
+    media = '<div class="band" id="sit-band">' + sitImgHtml() + '</div>';
+    headline = esc((SITUATIONS[SIT_KEY] || SIT_DEFAULT).h);
+    crawl = architectCrawlHtml();
   }
 
-  return '<header class="appbar lp-v3-appbar"><div class="appbar-in lp-bar">' +
-      '<a class="appbar-logo" href="/"><img class="mk" src="' + MARK + '" alt="Scopify"></a>' +
-      '<nav class="navlinks">' +
-        '<a class="linkbtn hide-sm" href="#lp-how">How it works</a>' +
-        '<a class="linkbtn hide-sm" href="#lp-faq">Questions</a>' +
-        '<a class="linkbtn" href="/myscopify">Sign in</a>' +
-      '</nav></div></header>' +
-    '<section class="hero lp-v3-hero" id="top"><div class="lp hero-grid">' +
-      '<div><span class="eb">' + eyebrow + '</span>' +
-      '<h1>' + headline + '</h1>' +
-      '<p class="sub">Build a free project outline in about ten minutes. We price it to your house, then introduce you to architects whose work matches what you want the project to do.</p>' +
-      '<button type="button" class="btn btn-p btn-xl go" data-go="1">Start my outline →</button>' +
-      '<div class="reassure"><span>Free, about 10 minutes</span><span>No sales calls</span><span>You choose who sees it</span></div>' +
-      '</div>' + reel + '</div></section>' + landingHtml(eyebrow, finalH);
+  return '<div class="bar">' +
+      '<div class="logo"><img class="mk" src="' + MARK + '" alt=""><span>Scopify' + TM + '</span></div>' +
+      '<div style="margin-left:auto"><a class="exit" href="/myscopify">Already have an outline? Sign in</a></div>' +
+    '</div>' +
+    '<div class="hero">' +
+      '<div class="quals">' +
+        '<span>Renovation cost estimator</span>' +
+        '<span>Free</span>' +
+        '<span>About 10 minutes</span>' +
+        '<span>No drawings required</span>' +
+      '</div>' +
+      '<div class="grid">' +
+        '<div class="media">' + media + '</div>' +
+        '<div class="copy">' +
+          (MARKET_SET ? '<div class="mkt-eyebrow">' + esc(MARKET_SET.eyebrow) + '</div>' : '') +
+          '<h1>' + headline + '<span class="h1-b">' + esc(PROMISE) + '</span></h1>' +
+          '<div class="cta-row cta-ad">' +
+            '<button class="go" data-go="1">Tell us how you want to live</button>' +
+            // Safe space (2 Dec 2026): the button starts HER work, not a
+            // hand-off to the architects crawling below.
+            // Emily doesn't know about outlines/QPOs yet, so no "send" (2 Dec 2026).
+            '<ul class="cta-notes">' +
+              '<li>' + ctaTick() + '<span><b>You don\u2019t need to know exactly</b> what your project is to price it.</span></li>' +
+              '<li>' + ctaTick() + '<span><b>Right now it\u2019s just you and Scopify.</b> Then we\u2019ll connect you ' +
+                'with architects and their contractors only when you\u2019re ready to meet them.</span></li>' +
+            '</ul>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      crawl +
+      (typeof MARKET_LABELS !== 'undefined'
+        ? '<div class="mkt-strip">' +
+            '<span class="mkt-lead">' +
+              esc(typeof FOOTER_LEAD === 'string' ? FOOTER_LEAD : 'Scopify markets') +
+            '</span>' +
+            '<span class="mkt-list">' + MARKET_LABELS.map(esc).join(' · ') + '</span>' +
+          '</div>'
+        : '') +
+    '</div>' + landingHtml();
 }
 
 // ── Below the hero (19 Oct 2026) ──────────────────────────────
@@ -2500,7 +2636,7 @@ var PRODUCT_IMG = '/product-view.jpg';
 function lpImg(u, w){ return '/.netlify/images?url=' + encodeURIComponent(u) + '&w=' + w + '&fm=webp&q=80'; }
 var FOUNDER_IMG = '/founder-family.jpg';
 var FOUNDER_IMG_FB = '/founder.jpg';
-var LP_GO = '<button class="go" data-go="1">Tell us how you live →</button>';
+var LP_GO = '<button class="go" data-go="1">Tell us how you want to live</button>';
 
 var LP_STORIES = [
   { q: 'We hit pause on our project after Scopify helped us see the true costs and scope. ' +
@@ -2521,7 +2657,7 @@ var LP_FAQ = [
    'No measurements. No drawings.'],
   ['How accurate is it?',
    'A Qualified Project Outline is an estimate, so a contractor’s final contract will differ. In ' +
-   'practice it lands close enough to plan around. An architect who tested it on a project he’d ' +
+   'practice it lands close enough to budget around. An architect who tested it on a project he’d ' +
    'already put out to bid found it within $5,000 on more than $600,000.'],
   ['What does the number include?',
    'Everything it takes to build what you scoped: materials, finishes at the level you choose, all ' +
@@ -2564,68 +2700,200 @@ var LP_FAQ = [
    'bargaining. As one contractor puts it, nobody can walk into a lumber yard and buy a $12 board for $7.']
 ];
 
-function landingHtml(marketEyebrow, finalHeadline){
-  marketEyebrow = marketEyebrow || (MARKET_SET ? MARKET_SET.eyebrow : 'Licensed local architects');
-  finalHeadline = finalHeadline || (MARKET_SET
-    ? 'Meet <span class="em">' + esc(MARKET_SET.adjective) + '</span> architects.'
-    : 'Meet the architect <span class="em">behind it.</span>');
-  var LP_FAQ_V3 = [
-    ['What does it cost?', 'The outline is free. When you book a consultation we place a $199 hold on your card. It is released when you and the architect both attend, and only charged if you do not show up.'],
-    ['Where does the number come from?', 'Each line is priced from our construction cost model and your ZIP\u2019s neighborhood cost index. It is a planning range, not a bid.'],
-    ['Who are the architects?', 'Licensed firms in your market who are taking new projects. They choose the goals they design for, and Scopify places their portfolios.'],
-    ['Do I have to talk to anyone?', 'No. Your outline is yours. Nothing reaches an architect until you choose who to send it to.'],
-    ['What if I change my mind?', 'Reschedule once, up to 24 hours ahead, or choose \u201cNot right now\u201d to close the request and release the hold.'],
-    ['How do I come back to it?', 'Sign in to myScopify with your email and the last 4 digits of your mobile number. No password.']
-  ];
-  var go = '<button type="button" class="btn btn-p btn-xl go" data-go="1">Start my outline \u2192</button>';
-  var markets = (typeof MARKET_LABELS !== 'undefined')
-    ? '<div class="markets"><h4>Scopify markets</h4><ul>' +
-        MARKET_LABELS.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>'
-    : '';
-  return '<section id="lp-how"><div class="lp">' +
-    '<span class="eb">How it works</span>' +
-    '<h2 class="sec-h">From an idea to <span class="em">the right architect.</span></h2>' +
-    '<p class="sec-lede">No drawings, no sales calls. You describe the house and what it should do; Scopify does the pricing and the introductions.</p>' +
-    '<div class="steps">' +
-      '<div class="step"><span class="num">01</span><h3>Tell us about the house</h3><p>ZIP, layout, and the rooms you want to change.</p><div class="ft">About 5 minutes</div></div>' +
-      '<div class="step"><span class="num">02</span><h3>Pick your goals</h3><p>Choose up to six from fifteen goals that drive your matches.</p><div class="ft">They drive your matches</div></div>' +
-      '<div class="step"><span class="num">03</span><h3>See your number</h3><p>A construction range priced to your house and ZIP, line by line.</p><div class="ft">Free \u00B7 saved for 7 days</div></div>' +
-      '<div class="step"><span class="num">04</span><h3>Meet your top 3</h3><p>Send your outline to one or all three matching architects.</p><div class="ft">$199 hold, released when you both attend</div></div>' +
-    '</div></div></section>' +
-    '<section><div class="lp why">' +
-      '<div><span class="eb">Why start with the architect</span>' +
-        '<h2 class="sec-h">The first meeting should <span class="em">already be useful.</span></h2>' +
-        '<div class="why-list">' +
-          '<div class="why-item"><span class="ic" aria-hidden="true">◎</span><div><b>Matched on what you care about</b><span>We rank architects by how many of your goals they design for.</span></div></div>' +
-          '<div class="why-item"><span class="ic" aria-hidden="true">◎</span><div><b>They read your outline first</b><span>Your scope and budget arrive before the call.</span></div></div>' +
-          '<div class="why-item"><span class="ic" aria-hidden="true">◎</span><div><b>Every request gets an answer</b><span>Each architect has 36 business hours to accept or decline.</span></div></div>' +
-        '</div></div>' +
-      '<div class="outline-mock">' +
-        '<div class="om-top"><span class="t">Project outline</span><span class="pill" style="margin-left:auto">What your architect sees</span></div>' +
-        '<div class="grp-h">Renovations</div><div class="li"><span class="l">Kitchen</span><span class="f">1st floor</span></div>' +
-        '<div class="grp-h">Additions</div><div class="li"><span class="l">Family room</span><span class="f">1st floor</span></div>' +
-        '<div class="om-priced">Every line is priced to your house \u2014 you see the number in the calculator.</div>' +
-      '</div></div></section>' +
-    '<section><div class="lp"><div class="founder">' +
-      '<span class="eb on-dark">From the founder</span>' +
-      '<q>Tomorrow, every homeowner will start their project on Scopify.</q>' +
-      '<div class="by"><b>Michael Sweebe, RA, AIA</b> \u00B7 Founder &amp; CEO</div>' +
-    '</div></div></section>' +
-    '<section id="lp-faq"><div class="lp"><span class="eb">Questions</span><h2 class="sec-h">The honest answers.</h2>' +
-      '<div class="faq lp-faq-v3">' + LP_FAQ_V3.map(function(f){
-        return '<div class="card lp-card"><h3>' + esc(f[0]) + '</h3><p>' + esc(f[1]) + '</p></div>';
-      }).join('') + '</div></div></section>' +
-    '<section class="final lp-final"><div class="lp"><span class="eb">' + esc(marketEyebrow) + '</span>' +
-      '<h2>' + finalHeadline + '</h2>' +
-      '<p>Ten minutes. Free. A priced outline and three architects who care about the same things you do.</p>' + go +
-      '<div class="reassure" style="justify-content:center"><span>Free, about 10 minutes</span><span>No sales calls</span></div>' +
-    '</div></section>' +
-    '<footer class="lp-foot-v3"><div class="lp"><div class="foot">' +
-      '<div class="brand"><img class="mk" src="' + MARK + '" alt="Scopify" style="height:28px"><p>Scopify connects homeowners with local architects, starting from a priced project outline.</p></div>' +
-      markets +
-    '</div><div class="foot-b"><span>&copy; ' + (new Date().getFullYear()) + ' Scopify, LLC</span>' +
-      '<span style="display:flex;gap:18px"><a href="/privacy-policy">Privacy</a><a href="/terms-and-conditions">Terms</a>' +
-      '<a href="https://os.scopifyapp.com/">For architects</a></span></div></div></footer>';
+function landingHtml(){
+  var cards = function(list, cls){
+    return '<div class="lp-cards' + (cls ? ' ' + cls : '') + '">' + list.map(function(c){
+      return '<div class="lp-card">' + (c.n ? '<div class="lp-num">' + c.n + '</div>' : '') +
+        '<h3>' + c.h + '</h3><p>' + c.p + '</p></div>';
+    }).join('') + '</div>';
+  };
+
+  // 2 Nov 2026: with a market tally the band is three columns — ~10 min
+  // with $0 stacked under it, the typical design fee, the tally. Without
+  // one, ~10 min and $0 stand side by side. 41 → 15 and John C.'s quote
+  // were removed: both are architect proof, and this page is for homeowners.
+  // The $199 hold moved to a footnote under the band, keyed by the asterisk.
+  var tenMin = '<div class="lp-stat-v">~10 <em>min</em></div>' +
+    '<div class="lp-stat-l">From the first question to your finished outline.</div>';
+  var zero = '<div class="lp-stat-v">$0</div>' +
+    '<div class="lp-stat-l">Free to you to generate and send to an architect.*</div>';
+  var tallyCell = tallyStatHtml(), feeCell = feeStatHtml();
+  var withTally = !!(tallyCell && feeCell);
+  var band = '<section class="lp-band' + (withTally ? ' lp-band-3' : ' lp-band-2') + '"><div class="lp">' +
+    (withTally ? bandHeadHtml() : '') +
+    (withTally
+      // 3 Nov 2026: the tally leads (left), ~10 min + $0 close (right).
+      ? tallyCell + feeCell + '<div class="lp-stat-pair">' + tenMin + '<div class="lp-stat-stack">' + zero + '</div></div>'
+      : '<div>' + tenMin + '</div><div>' + zero + '</div>') +
+    '<p class="lp-band-note">* A $199 hold is placed only when you book a consultation, ' +
+      'released when you attend.</p>' +
+  '</div></section>';
+
+  // Proof band first (3 Nov 2026): full bleed, forest, straight after the
+  // hero's market list and before section 1.
+  var h = band + '<div class="lp">';
+
+  // Scroll cue. Fixed to the bottom of the viewport while the visitor is
+  // still at the top, so it shows whatever the screen height; fades out
+  // after the first scroll (lpMoreSync). Not a data-go button: it moves
+  // down the page, it does not start the calculator.
+  h += '<button type="button" class="lp-more" data-lpmore="1" aria-label="Scroll to read more">' +
+    'Keep reading <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">' +
+    '<path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+
+  // 1 · The problem
+  h += '<section class="lp-sec" id="lp-start">' +
+    '<div class="eyebrow"><i></i>Why the number comes first</div>' +
+    '<h2>Most families find out what it costs <em class="s">last</em>.</h2>' +
+    '<p class="lp-lede">The usual order is drawings, then bids, then the price.</p>' +
+    cards([
+      { h: 'You’re asked for a budget before anyone can give you one.',
+        p: 'Architects and builders ask what you want to spend. Nobody has priced your project yet.' },
+      { h: 'The drawings come before the price.',
+        p: 'Design fees are paid before a builder prices the plans. If the bids come back too high, ' +
+           'that money is gone.' },
+      { h: 'Online averages aren’t your house.',
+        p: 'Square-foot numbers don’t know your town, or what your family needs each room to do.' }
+    ]) +
+    // The creed, moved here from the hero (2 Nov 2026). Not a quotation,
+    // so no quotation marks.
+    '<p class="lp-pull">The future belongs to homeowners who take control of ' +
+      'their project pricing \u2014above anyone else.</p>' +
+  '</section>';
+
+  // 2 · How it works — the real calculator, step for step. No running
+  // total: the number appears on the outline, never during the steps.
+  h += '<section class="lp-sec">' +
+    '<div class="eyebrow"><i></i>How it works</div>' +
+    '<h2>From your family\u2019s needs to <em class="s">a real construction cost</em>.</h2>' +
+    // The app in use (20 Oct 2026): step 1 on a phone, beside the steps it
+    // illustrates. A stock photo with the real screen composited in, so
+    // there is no person named and no quote: it is not a testimonial.
+    // Missing file: the figure removes itself and the cards take the row.
+    '<div class="lp-how">' +
+    '<figure class="lp-how-img"><img src="' + esc(PRODUCT_IMG) + '" ' +
+      'srcset="' + esc(lpImg(PRODUCT_IMG, 640)) + ' 640w, ' + esc(lpImg(PRODUCT_IMG, 1000)) + ' 1000w, ' +
+        esc(lpImg(PRODUCT_IMG, 1600)) + ' 1600w" ' +
+      'sizes="(max-width: 900px) calc(100vw - 36px), 460px" width="1600" height="1200" loading="lazy" ' +
+      'alt="A homeowner holding a phone open to the first step of Scopify, with six project goals ' +
+        'selected, among them room for a growing family and ample natural light" ' +
+      'onerror="this.removeAttribute(\'srcset\');if(!this.dataset.tried){this.dataset.tried=1;' +
+        'this.src=this.getAttribute(\'src\');}else{this.closest(\'.lp-how\').classList.add(\'noimg\');' +
+        'this.parentNode.remove();}">' +
+      '<figcaption>Step 1, on a phone: choosing what the project should give you.</figcaption></figure>' +
+    cards([
+      { n: '1', h: 'State your goals',
+        p: 'Tell us what the project should give you: room to gather, more light, a home office ' +
+           'that\u2019s actually quiet.' },
+      { n: '2', h: 'Select your rooms',
+        p: 'Cooking, sleeping, working? Rooms you have and need to change, or rooms you need ' +
+           'to add.' },
+      { n: '3', h: 'Tell us each room\u2019s features',
+        p: 'An island or not? A storage closet in the bathroom? Twin beds or full beds for the ' +
+           'kids? Scopify sizes each room from what you put in it, so there\u2019s no tape measure ' +
+           'and no square-footage math.' },
+      { n: '4', h: 'See your number, get your outline',
+        p: 'A construction cost calibrated to your ZIP code, room by room. Then, when you\u2019re ' +
+           'ready, send your outline to up to three local architects at a time, matched to your goals.' }
+    ], 'two') +
+    '</div>' +
+    '<div class="lp-cta">' + LP_GO + '</div>' +
+  '</section>';
+
+  // 3 · What you walk away with
+  // id="lp-sample": the hero's "See a sample outline first" link lands here.
+  h += '<section class="lp-sec" id="lp-sample">' +
+    '<div class="lp-offer' + (QPO_SAMPLE ? '' : ' solo') + '"><div>' +
+      '<div class="eyebrow"><i></i>What you walk away with</div>' +
+      '<h2>Your Qualified Project Outline. <em class="s">Yours to keep.</em></h2>' +
+      '<ul class="lp-list">' +
+        '<li><span><b>Costs by room, in your terms.</b> A full bath or a half bath, not ' +
+          '“$25,000 of lumber.”</span></li>' +
+        '<li><span><b>A written scope</b> an architect can work from.</span></li>' +
+      '</ul></div>' +
+      (QPO_SAMPLE ? '<figure class="lp-sample"><img src="' + esc(QPO_SAMPLE) + '" ' +
+        'alt="A sample Qualified Project Outline: a bathroom and closet renovated on the second floor, ' +
+        'a mudroom, half bath, stoop and portico added on the first, each priced by room, with the ' +
+        'total construction cost" loading="lazy" ' +
+        'onerror="this.closest(\'.lp-offer\').classList.add(\'solo\');this.parentNode.remove()">' +
+        '<figcaption>A sample outline for a test project in ZIP 07043, priced room by room.</figcaption>' +
+        '</figure>' : '') +
+    '</div>' +
+  '</section>';
+
+  h += '</div>';
+
+  // 4 · Proof band moved up (3 Nov 2026): it now opens the page below the
+  // market list, as the preface to "Why the number comes first".
+
+
+  h += '<div class="lp">';
+
+  // 5 · Stories — no stars: there is no rating system behind them.
+  h += '<section class="lp-sec">' +
+    '<div class="eyebrow"><i></i>From homeowners</div>' +
+    '<h2><em class="s">Before</em> the big decisions.</h2>' +
+    '<div class="lp-cards">' + LP_STORIES.map(function(s){
+      return '<figure class="lp-card lp-quote"><blockquote>“' + esc(s.q) + '”</blockquote>' +
+        '<figcaption><b>' + esc(s.n) + '</b>Homeowner, New Jersey</figcaption></figure>';
+    }).join('') + '</div>' +
+  '</section>';
+
+  // 6 · Founder. Family photo first; the cropped portrait if it is
+  // missing; the column collapses if neither loads.
+  h += '<section class="lp-sec"><div class="lp-founder">' +
+    '<figure class="lp-founder-img"><img src="' + FOUNDER_IMG + '" data-fb="' + FOUNDER_IMG_FB + '" ' +
+      'alt="Michael Sweebe, founder of Scopify, with his wife Rachel, son Graham and dog Sandy in front of their house" ' +
+      'onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\';}' +
+      'else{this.closest(\'.lp-founder\').classList.add(\'noimg\');this.parentNode.remove();}">' +
+      '<figcaption>Mike, Rachel, Graham and Sandy</figcaption></figure>' +
+    '<div>' +
+      '<div class="eyebrow"><i></i>From the founder</div>' +
+      '<p class="lp-fq">“For thirty years I watched families pay for drawings of homes they ' +
+        'couldn’t afford to build. Scopify gives the budget the first word, not the last.”</p>' +
+      '<p class="lp-fb">I built Scopify for my own practice, so every family I meet would already know ' +
+        'what their project would cost before walking into my conference room. I built it for my own ' +
+        'family, too. We have home renovation dreams just like the families I serve. Now I’m sharing ' +
+        'Scopify with architects in other markets, so the families they meet start from the same place.</p>' +
+      '<p class="lp-sig"><b><a href="https://www.linkedin.com/in/msweebe" target="_blank" rel="noopener">' +
+        'Michael S. Sweebe, RA, AIA</a></b>Founder &amp; CEO, Scopify and ' +
+        'Founder &amp; CEO, Sweebe Architecture; Montclair, NJ</p>' +
+      // Outside proof (20 Oct 2026): interviews on independent shows. The
+      // show's own episode page, not a shortened social link, so it lasts.
+      // Mirrored as subjectOf on the founder in the <head> JSON-LD.
+      '<p class="lp-heard">As heard on ' +
+        '<a href="https://entrearchitect.com/podcast/entrearch/cost-clarity-in-renovation/" ' +
+        'target="_blank" rel="noopener">the EntreArchitect Podcast</a> and ' +
+        '<a href="https://www.youtube.com/watch?v=wawsSVJu9oY" target="_blank" rel="noopener">' +
+        'Architecture Business Club</a></p>' +
+    '</div>' +
+  '</div></section>';
+
+  // 7 · FAQ
+  h += '<section class="lp-sec">' +
+    '<div class="eyebrow"><i></i>Questions</div>' +
+    '<h2>The honest answers.</h2>' +
+    '<div class="lp-faq">' + LP_FAQ.map(function(f){
+      return '<div class="lp-card"><h3>' + esc(f[0]) + '</h3><p>' + esc(f[1]) + '</p></div>';
+    }).join('') + '</div>' +
+  '</section>';
+
+  h += '</div>';
+
+  // 8 · Close — the locked promise
+  h += '<section class="lp-close"><div class="lp">' +
+    '<h2>You know what your family needs. <em>Find out if you’re ready to build it.</em></h2>' +
+    LP_GO +
+    '<p class="lp-note">Free · About 10 minutes · No drawings required</p>' +
+    // The one door for the other side of the marketplace (20 Oct 2026):
+    // an architect who lands here has somewhere to go, and crawlers can
+    // see Scopify OS exists. Below the homeowner close, never above it.
+    '<p class="lp-arch">Are you an architect? ' +
+      '<a href="https://os.scopifyapp.com/">Go to Scopify OS \u2192</a></p>' +
+  '</div></section>';
+
+  return h;
 }
 
 // The page as it rendered before Oct 2026. heroHtml() below hands to this
@@ -2691,7 +2959,7 @@ function heroHtmlLegacy(){
         // carry white-space:nowrap to hold one line — which is exactly what
         // broke below 900px. Stacked, it has nothing to hold against.
         '<div class="cta-row">' +
-          '<button class="go" data-go="1">Tell us how you live \u2192</button>' +
+          '<button class="go" data-go="1">Tell us how you want to live</button>' +
 
         '</div>' +
       '</div>' +
@@ -2719,88 +2987,18 @@ function heroHtmlLegacy(){
     '</div>';
 }
 
-// Floor / foundation keys (see property-cards.js — mirrored here for round-trip checks).
-var FLOOR_CARD_INDEX = [
-  { key:'1story', stories:'1' }, { key:'1.5story', stories:'1.5' }, { key:'2story', stories:'2' },
-  { key:'2.5story', stories:'2.5' }, { key:'1split', stories:'1' }, { key:'1.5split', stories:'1.5' },
-  { key:'2split', stories:'2' }, { key:'2bilevel', stories:'2' }, { key:'1raised', stories:'1' }
-];
-var FOUNDATION_KEYS = ['slab','slabCrawl','crawlspace','partialCombo','fullBasement'];
-
-function countFieldHtml(field, label, sub, min, max){
-  var v = parseInt(S.form[field], 10) || 0;
-  return '<div class="counter-row">' +
-    '<div><div class="lbl">' + label + '</div>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div>' +
-    '<span class="counter">' +
-      '<button type="button" class="counter-btn" data-count="' + field + '" data-delta="-1" aria-label="Less">−</button>' +
-      '<span class="counter-val tabular">' + v + '</span>' +
-      '<button type="button" class="counter-btn" data-count="' + field + '" data-delta="1" aria-label="More">+</button>' +
-    '</span></div>';
-}
-
-function propertyCardsHtml(){
-  var PC = window.ScopifyPropertyCards;
-  if(PC) PC.mountCss();
-  var f = S.form, h = '';
-  var floors = PC ? PC.FLOOR_CARDS : [];
-  if(floors.length){
-    h += '<div class="fld"><label class="f">Floor configuration <span>Pick the closest match</span></label>' +
-      '<div class="card-grid">' + floors.map(function(c){
-        var sel = f.homeType === c.key;
-        return '<button type="button" class="ftcard' + (sel ? ' selected' : '') + '" data-floorcard="' + esc(c.key) + '" data-stories="' + esc(c.stories) + '" aria-pressed="' + sel + '">' +
-          c.art + '<span class="ft-label">' + c.label + '</span>' + (c.sub ? '<span class="ft-sub">' + c.sub + '</span>' : '') + '</button>';
-      }).join('') + '</div></div>';
-  }
-  var founds = PC ? PC.FOUNDATION_CARDS : [];
-  if(founds.length){
-    h += '<div class="fld"><label class="f">Foundation type <span>Closest match</span></label>' +
-      '<div class="card-grid">' + founds.map(function(c){
-        var sel = f.foundationType === c.key;
-        return '<button type="button" class="ftcard' + (sel ? ' selected' : '') + '" data-foundcard="' + esc(c.key) + '" aria-pressed="' + sel + '">' +
-          c.art + '<span class="ft-label">' + esc(c.label) + '</span></button>';
-      }).join('') + '</div></div>';
-  }
-  var ctypes = PC ? PC.CONSTRUCTION_TYPES : [];
-  if(ctypes.length){
-    h += '<div class="fld"><label class="f">Exterior <span>Siding type</span></label>' +
-      '<div class="chips">' + ctypes.map(function(c){
-        var on = f.constructionType === c.v;
-        return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-construction="' + esc(c.v) + '" aria-pressed="' + on + '">' + esc(c.t) + '</button>';
-      }).join('') + '</div></div>';
-  }
-  return h;
-}
-
-function welcomeHtml(){
-  var wl = WL ? ('<span class="eyebrow">' + esc(WL.firm) + ' \u00B7 Cost estimator</span>') :
-    '<span class="eyebrow">Project outline</span>';
-  return '<div class="welcome">' +
-    '<div class="welcome-photo">' +
-      '<span class="badge"><span class="dot"></span>Free \u00B7 ~10 minutes</span>' +
-      '<img src="' + esc(PRODUCT_IMG) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' +
-    '</div>' +
-    '<div class="welcome-content">' + wl +
-      '<h1 class="welcome-h1">No drawings<span class="em">?</span><br>No problem<span class="em">.</span></h1>' +
-      '<p class="welcome-h2">Build a clear, room-by-room project outline in about ten minutes \u2014 before you talk to an architect or contractor.</p>' +
-      '<ul class="welcome-bullets">' +
-        '<li><span class="ic" aria-hidden="true">●</span>Priced to your ZIP code</li>' +
-        '<li><span class="ic" aria-hidden="true">●</span>No sales calls or commitment</li>' +
-        '<li><span class="ic" aria-hidden="true">●</span>A Qualified Project Outline you keep</li>' +
-      '</ul>' +
-      '<button type="button" class="btn btn-primary btn-xl go" data-go="2">Start my outline \u2192</button>' +
-      '<div class="welcome-meta"><span>About 10 minutes</span><span class="sep"></span><span>Pre-screened architects</span></div>' +
-    '</div></div>';
-}
-
-function homeHtml(){
+// ── Step 1 · your home ────────────────────────────────────────
+function step1Html(){
   var f = S.form;
-  var h = chrome(2) + '<main class="main"><div class="main-inner">' +
-    '<span class="eyebrow">Step 1 of 6 \u00B7 Your home</span>' +
-    '<h1 class="step-h1">Tell us about your <span class="em">home</span>.</h1>' +
-    '<p class="step-lede">The basics that drive cost: ZIP code, layout, and structure. Pick what looks closest.</p>';
+  var h = chrome(1) + '<div class="body">' +
+    '<div class="eyebrow"><i></i>Step 1 of 5 \u00B7 Your home and goals</div>' +
+    '<h1>What would make this house <em class="s">work</em> for your family?</h1>' +
+    '<p class="lede">Tell us who you are and where the house is — then pick what you want it to give you. This is the first thing the architects you choose will read; the details are for the consultation.</p>';
 
   if(S.prefilled){
-    h += '<div class="banner info"><strong>Picking up where you left off.</strong> Everything you entered before is still here.</div>';
+    h += '<div class="banner info"><strong>Picking up where you left off.</strong>' +
+      'Everything you entered before is still here. Change anything you like \u2014 nothing is sent ' +
+      'to an architect until you generate the outline again.</div>';
   }
 
   h += '<div class="fld">' +
@@ -2810,30 +3008,20 @@ function homeHtml(){
         '<input type="text" id="lastName" class="' + badIf('lastName') + '" placeholder="Last name" autocomplete="family-name" value="' + esc(f.lastName) + '">' +
       '</div>' + errFor('firstName') + errFor('lastName') +
     '</div>' +
+
     '<div class="fld">' +
       '<label class="f">Property ZIP code</label>' +
       '<input type="text" id="zipCode" inputmode="numeric" maxlength="5" class="' + badIf('zipCode') + '" placeholder="12345" style="max-width:220px" value="' + esc(f.zipCode) + '"' + ((WL_HOSTNAME || (bandsOn() && anyBand())) ? ' readonly' : '') + '>' +
+      (WL_HOSTNAME ? '<p class="hint">Set on the first page' + (WL ? ' \u2014 ' + esc(WL.firm) + ' serves this ZIP' : '') + '.</p>' :
+        (bandsOn() && anyBand() ? '<p class="hint">Set by the ranges you\u2019ve already seen.</p>' : '')) +
       errFor('zipCode') +
       '<p class="hint">Every price is calibrated to local labor and material costs.</p>' +
     '</div>' +
-    '<div class="fld"><label class="f">Rooms today</label><div class="card" style="padding:8px 18px">' +
-      countFieldHtml('bedrooms', 'Bedrooms', 'How many today \u2014 not what you\u2019re planning.', 0, 12) +
-      countFieldHtml('fullBathrooms', 'Full bathrooms', 'Tub or shower, sink, and toilet.', 0, 10) +
-      countFieldHtml('halfBathrooms', 'Half bathrooms', 'Sink and toilet only.', 0, 10) +
-    '</div></div>' +
-    propertyCardsHtml() +
-    '</div></main>' +
-    foot('Back', 1, 'Step 1 of 6', 'Continue to goals', 3);
-  return h;
-}
 
-function goalsHtml(){
-  var f = S.form;
-  return chrome(3) + '<main class="main"><div class="main-inner">' +
-    '<span class="eyebrow">Step 2 of 6 \u00B7 Your goals</span>' +
-    '<h1 class="step-h1">What should this project <span class="em">do</span> for you?</h1>' +
-    '<p class="step-lede">Pick up to ' + GOAL_TAG_MAX + '. We use them to match you with architects who care about the same things.</p>' +
     '<div class="fld" id="goalTagsFld">' +
+      '<label class="f">What should this project give you? ' +
+        '<span id="goalCount">' + f.goalTags.length + ' of ' + GOAL_TAG_MAX + '</span></label>' +
+      '<p class="hint">Pick up to ' + GOAL_TAG_MAX + '. Architects read these first. The details are for the consultation.</p>' +
       '<div class="chips ' + badIf('goalTags') + '">' +
         GOAL_TAGS.map(function(t){
           var on = f.goalTags.indexOf(t.v) !== -1;
@@ -2841,14 +3029,12 @@ function goalsHtml(){
           return '<button type="button" class="chip' + (on ? ' on' : '') + (full ? ' full' : '') + '" data-tag="' + t.v + '" aria-pressed="' + on + '">' + esc(t.l) + '</button>';
         }).join('') +
       '</div>' +
-      '<p class="hint"><span id="goalCount">' + f.goalTags.length + '</span> of ' + GOAL_TAG_MAX + ' picked</p>' +
       errFor('goalTags') +
-    '</div></main>' +
-    foot('Back', 2, 'Step 2 of 6', 'Continue to renovations', 4);
-}
+    '</div>' +
 
-function step1Html(){ return welcomeHtml(); }
-function step2Html(){ return homeHtml(); }
+  '</div>' + foot('Back', null, 'Step 1 of 5', 'Continue to renovations', 2);
+  return h;
+}
 
 // ── Goal chips (rendered on Step 1) ──────────────────
 // Goal tags. Values MUST match HubSpot deal.qpo_goal_tags byte for byte
@@ -3039,7 +3225,7 @@ function spaceCardHtml(sp, label){
   S.collapsed = S.collapsed || {};
   var idx = spacesIn(sp.mode).indexOf(sp) + 1;
   var collapsed = !!S.collapsed[sp.uid];
-  var h = '<div class="sc space-card' +
+  var h = '<div class="sc' +
     (sp.mode === 'renovation' && sp.relocation === 'into-addition' ? ' relocated' : '') +
     (collapsed ? ' collapsed' : '') +
     '" id="sc-' + esc(sp.uid) + '">' +
@@ -3432,15 +3618,14 @@ function frontYardHtml(sp){
 
 function scopeStepHtml(mode){
   var isReno = mode === 'renovation';
-  var step = isReno ? 4 : 5;
+  var step = isReno ? 2 : 3;
   var list = labelledSpaces(mode);
   var sub = isReno ? 'Changing rooms you already have' : 'Building floor area you don\u2019t have';
   if(bandsOn() && S.bands[mode] != null) return lockedSectionHtml(mode, step);
-  var h = chrome(step) + '<main class="main"><div class="main-inner">';
+  var h = chrome(step) + '<div class="body">';
 
   if(!list.length){
-    h += '<span class="eyebrow">Step ' + (isReno ? '4' : '5') + ' of 6 · ' + (isReno ? 'Renovations' : 'Additions') + '</span>' +
-      '<h1 class="step-h1">' + (isReno ? 'Renovations' : 'Additions') + '</h1><p class="subtitle">' + sub + '</p>' +
+    h += '<h1 class="big">' + (isReno ? 'Renovations' : 'Additions') + '</h1><p class="subtitle">' + sub + '</p>' +
       '<p class="lede tight">' + (isReno
         ? 'A renovation is work in a space that already exists in your home. Nothing here makes ' +
           'the house bigger. If you need floor area that isn\u2019t there today, that\u2019s an ' +
@@ -3452,15 +3637,14 @@ function scopeStepHtml(mode){
       instructionHtml(isReno);
     if(S.scopeDropped && isReno) h += v1Banner();
     h += trunkPickerHtml(mode) +
-      '</div></main>' + (bandsOn() ? sectionFoot(mode, step) : foot('Back', step - 1,
+      '</div>' + (bandsOn() ? sectionFoot(mode, step) : foot('Back', step - 1,
         isReno ? 'Nothing added yet' : 'Nothing added yet',
         isReno ? 'Skip \u2014 no renovations' : 'Skip \u2014 no additions', step + 1));
     return h;
   }
 
   var first = list[0];
-  h += '<span class="eyebrow">Step ' + (isReno ? '4' : '5') + ' of 6 · ' + (isReno ? 'Renovations' : 'Additions') + '</span>' +
-    '<h1 class="step-h1">' + (isReno ? 'Renovations' : 'Additions') + '</h1><p class="subtitle">' + sub + '</p>' +
+  h += '<h1 class="big">' + (isReno ? 'Renovations' : 'Additions') + '</h1><p class="subtitle">' + sub + '</p>' +
     '<p class="lede tight">These are the things each room usually holds. Add what you want, take out what you ' +
       'don\u2019t \u2014 that\u2019s how the room gets its size.' +
       (isReno
@@ -3477,7 +3661,7 @@ function scopeStepHtml(mode){
     (isReno ? 'renovate' : 'build') + '</button>';
 
   var n = list.length;
-  h += '</div></main>' + (bandsOn() ? sectionFoot(mode, step) : foot('Back', step - 1,
+  h += '</div>' + (bandsOn() ? sectionFoot(mode, step) : foot('Back', step - 1,
     n + (n === 1 ? ' room' : ' rooms') + ' to ' + (isReno ? 'renovate' : 'build'),
     isReno ? 'Continue to additions' : 'Continue to upgrades', step + 1));
   return h;
@@ -3492,13 +3676,12 @@ function v1Banner(){
 
 // ── Step 5 · upgrades ─────────────────────────────────────────
 function step5Html(){
-  if(bandsOn() && S.bands.house != null) return lockedSectionHtml('house', 6);
+  if(bandsOn() && S.bands.house != null) return lockedSectionHtml('house', 4);
   var picked = {};
   S.upgrades.forEach(function(u){ if(!u.spaceUid) picked[u.id] = u; });
 
-  var h = chrome(6) + '<main class="main"><div class="main-inner">' +
-    '<span class="eyebrow">Step 5 of 6 · Whole-house work</span>' +
-    '<h1 class="step-h1">Whole-house work</h1><p class="subtitle">Work that isn\u2019t tied to one room</p>' +
+  var h = chrome(4) + '<div class="body">' +
+    '<h1 class="big">Whole-house work</h1><p class="subtitle">Work that isn\u2019t tied to one room</p>' +
     '<p class="lede tight">Roofing, siding, heating and cooling, electrical, plumbing, insulation, flooring. ' +
       'Windows, doors and openings for a specific room belong on that room\u2019s card. ' +
       'Tell us roughly where each item happens \u2014 the architect needs to know which floor to look at.</p>' +
@@ -3559,17 +3742,17 @@ function step5Html(){
   });
 
   var n = S.upgrades.filter(function(u){ return u.qty > 0; }).length;
-  return h + '</div></main>' + (bandsOn() ? sectionFoot('house', 6) : foot('Back', 5,
+  return h + '</div>' + (bandsOn() ? sectionFoot('house', 4) : foot('Back', 3,
     n ? n + (n === 1 ? ' upgrade added' : ' upgrades added') : 'Nothing added yet',
-    'Continue to review', 6));
+    'Continue to review', 5));
 }
 
 // ── Step 6 · review ───────────────────────────────────────────
 // A scope review, not a cost summary. There is no number on this page.
 function step6Html(){
-  var h = chrome(7) + '<main class="main"><div class="main-inner">' +
-    '<span class="eyebrow">Step 6 of 6 · Review</span>' +
-    '<h1 class="step-h1">This is what you\u2019ve asked for.</h1>' +
+  var h = chrome(5) + '<div class="body">' +
+    '<div class="eyebrow"><i></i>Step 5 of 5 \u00B7 Review</div>' +
+    '<h1>This is what you\u2019ve asked for.</h1>' +
     (bandsOn()
       ? '<p class="lede">Read it once. Your outline is built entirely from what\u2019s below, and you can ' +
           'fine-tune any of it there before you send it to an architect.</p>'
@@ -3686,12 +3869,12 @@ function step6Html(){
   }
 
   var can = canSubmit();
-  h += '</div></main><footer class="actionbar"><div class="actionbar-inner">' +
-    '<button type="button" class="btn btn-ghost go back" data-step="6">\u2190 Back to upgrades</button>' +
-    '<span class="actionbar-meta">' + (S.submitting ? 'Building your outline\u2026' : 'Step 6 of 6') + '</span>' +
-    '<button type="button" class="btn btn-primary go" data-submit="1"' + (can && !S.submitting ? '' : ' disabled') + '>' +
+  h += '</div><div class="foot">' +
+    '<button class="go back" data-step="4">\u2190 Back to upgrades</button>' +
+    '<span class="count">' + (S.submitting ? 'Building your outline\u2026' : 'Step 5 of 5') + '</span>' +
+    '<button class="go" data-submit="1"' + (can && !S.submitting ? '' : ' disabled') + '>' +
       (S.submitting ? 'Working\u2026' : 'Show me the number \u2192') + '</button>' +
-  '</div></footer>';
+  '</div>';
   return h;
 }
 
@@ -3715,23 +3898,18 @@ function render(){
   else if(S.submitting) h = generatingHtml();
   else if(S.step === 0) h = WL_HOSTNAME ? wlEntryHtml() : heroHtml();
   else if(S.step === 1) h = step1Html();
-  else if(S.step === 2) h = homeHtml();
-  else if(S.step === 3) h = goalsHtml();
-  else if(S.step === 4) h = scopeStepHtml('renovation');
-  else if(S.step === 5) h = scopeStepHtml('addition');
-  else if(S.step === 6) h = step5Html();
+  else if(S.step === 2) h = scopeStepHtml('renovation');
+  else if(S.step === 3) h = scopeStepHtml('addition');
+  else if(S.step === 4) h = step5Html();
   else h = step6Html();
 
   // While the outline is generating the interstitial is the whole screen —
   // no modal over it. On an error the submit path clears S.creds anyway.
-  if(!S.locked && !S.submitting && S.step >= 2 && S.step <= 7){
-    track('calc_step_view', { step: S.step, step_name: STEPS[S.step - 2] }, true);
+  if(!S.locked && !S.submitting && S.step >= 1){
+    track('calc_step_view', { step: S.step, step_name: STEPS[S.step - 1] }, true);
   }
   if(S.creds && !S.submitting) h += credsHtml();
   if(S.ask && !S.submitting) h += askHtml();
-  if(!S.locked && !S.submitting && S.step >= 1 && S.step <= 7){
-    h = '<div class="app' + (S.step === 1 ? ' app-welcome' : '') + '">' + h + '</div>';
-  }
   var app = byId('app');
   app.innerHTML = h;
   app.hidden = false;
@@ -3925,25 +4103,6 @@ document.addEventListener('click', function(e){
   if(a('data-wl-start')){ wlStart(); return; }
 
   // Goal tags toggle. Cap enforced here, floor enforced at validation.
-  if(a('data-floorcard')){
-    S.form.homeType = a('data-floorcard');
-    S.form.numStories = a('data-stories');
-    render(); return;
-  }
-  if(a('data-foundcard')){
-    S.form.foundationType = a('data-foundcard');
-    render(); return;
-  }
-  if(a('data-construction')){
-    S.form.constructionType = a('data-construction');
-    render(); return;
-  }
-  if(a('data-count')){
-    var field = a('data-count'), d = parseInt(a('data-delta'), 10) || 0;
-    var cur = parseInt(S.form[field], 10) || 0;
-    S.form[field] = String(Math.max(0, cur + d));
-    render(); return;
-  }
   if(a('data-tag')){
     var v = a('data-tag'), tags = S.form.goalTags, i = tags.indexOf(v);
     if(i !== -1) tags.splice(i, 1);
@@ -3979,9 +4138,9 @@ document.addEventListener('click', function(e){
   if(a('data-expand')){ addExpansion(a('data-expand')); return; }
   if(a('data-moveadd')){ moveToAdditions(a('data-moveadd')); return; }
   if(a('data-moveback')){ moveBackToRenovations(a('data-moveback')); return; }
-  if(a('data-goadd')){ S.step = 5; render(); focusCard(a('data-goadd')); return; }
+  if(a('data-goadd')){ S.step = 3; render(); focusCard(a('data-goadd')); return; }
   if(a('data-totop')){ var tw = document.querySelector('.trunkwrap'); if(tw) tw.scrollIntoView({ block: 'start', behavior: 'smooth' }); else window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-  if(a('data-goupg')){ S.step = 6; render(); setTimeout(function(){ var el = document.querySelector('[data-upf="' + a('data-goupg') + '"]'); if(el){ el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus(); } }, 40); return; }
+  if(a('data-goupg')){ S.step = 4; render(); setTimeout(function(){ var el = document.querySelector('[data-upf="' + a('data-goupg') + '"]'); if(el){ el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus(); } }, 40); return; }
 
   if(a('data-picker')){ S.picker = a('data-picker'); render(); return; }
   if(a('data-relocpill') !== null){ setSpace(a('data-sp'), 'relocation', a('data-relocpill')); return; }
@@ -4032,7 +4191,7 @@ document.addEventListener('click', function(e){
   if(a('data-reveal')){ revealSection(a('data-reveal')); return; }
   if(a('data-unlock')){
     S.bands = { renovation: null, addition: null, house: null };
-    goTo(4, false); return;
+    goTo(2, false); return;
   }
   if(a('data-submit')){ submit(); return; }
   if(a('data-exit')){ saveAndExit(); return; }
@@ -4045,53 +4204,38 @@ document.addEventListener('click', function(e){
 });
 
 // ── Navigation and validation ─────────────────────────────────
-function captureHome(){
+function captureStep1(){
   ['firstName','lastName','zipCode','projectGoals']
     .forEach(function(id){ var el = byId(id); if(el) S.form[id] = el.value; });
 }
 
-function captureStep1(){ captureHome(); }
-
-function validateHome(){
-  captureHome();
+// Email and cell are NOT here. v1 collects them in a modal at Generate
+// and skips it entirely on a Change Scope return; step 6 does the same.
+function validateStep1(){
+  captureStep1();
   var f = S.form, e = {};
   if(f.firstName.trim().length < 2) e.firstName = 'We need a first name for the outline.';
   if(f.lastName.trim().length < 2) e.lastName = 'And a last name.';
   if(!isValidUsZip(f.zipCode.trim()))
     e.zipCode = 'We need a valid U.S. ZIP code \u2014 we can only price homes in the 50 states and DC.';
-  S.errors = e;
-  return !Object.keys(e).length;
-}
-
-function validateGoals(){
-  var f = S.form, e = {};
   if(!f.goalTags || f.goalTags.length < 1) e.goalTags = 'Pick at least one \u2014 architects read these first.';
   S.errors = e;
   return !Object.keys(e).length;
 }
 
-function validateStep1(){
-  return validateHome() && validateGoals();
-}
-
 function goTo(step, forward){
   if(S.step === 0 && step === 1) track('calc_start', {}, true);
   if(forward){
-    if(S.step === 5 && additionsBlocker()){ flagAdditions(); return; }
-    if(S.step === 2 && !validateHome()){
+    if(S.step === 3 && additionsBlocker()){ flagAdditions(); return; }
+    if(S.step === 1 && !validateStep1()){
       render();
       var bad = document.querySelector('.bad, .err');
       if(bad) bad.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return;
     }
-    if(S.step === 3 && !validateGoals()){
-      render();
-      var badG = document.querySelector('.bad, .err');
-      if(badG) badG.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      return;
-    }
   } else {
-  if(S.step === 2) captureHome();
+    // Never lose typing on the way back.
+    if(S.step === 1) captureStep1();
   }
   S.errors = {};
   S.picker = null;
@@ -4270,7 +4414,7 @@ var WL_BRANDS = {
   }
 };
 var WL_DEFAULT_BRAND = {
-  primary: '#094427', accent: '#E6EFE9', accentInk: '#17241D', rule: '#C9B07A',
+  primary: '#1B3B2C', accent: '#E6EFE9', accentInk: '#17241D', rule: '#C9B07A',
   head: 'Georgia, serif', body: 'Arial, sans-serif', btn: 'Arial, sans-serif',
   fonts: '', logo: '', hero: ''
 };
@@ -4488,45 +4632,7 @@ function wlStart(){
   S.form.email = email;
   // HubSpot's canonical format, as submitCreds writes it.
   S.form.cellPhone = '+1 (' + digits.slice(0,3) + ') ' + digits.slice(3,6) + '-' + digits.slice(6);
-  goTo(2, true);
-}
-
-function applyV3Fixture(params){
-  if(params.get('v3fixture') !== '1') return false;
-  S.form.firstName = 'Jordan';
-  S.form.lastName = 'Example';
-  S.form.zipCode = '07042';
-  S.form.goalTags = ['open-concept-living', 'working-kitchen'];
-  S.form.email = 'fixture@example.com';
-  S.form.cellPhone = '5555550199';
-  S.form.homeType = '2story';
-  S.form.numStories = '2';
-  S.form.foundationType = 'fullBasement';
-  S.form.bedrooms = '3';
-  S.form.fullBathrooms = '2';
-  S.form.halfBathrooms = '1';
-  var step = parseInt(params.get('calcStep') || '1', 10);
-  if(isNaN(step)) step = 1;
-  if(step < 0) step = 0;
-  if(step > 7) step = 7;
-  S.step = step;
-  if(params.get('submitting') === '1'){
-    S.submitting = true;
-    S.step = 7;
-  }
-  if(step >= 4 && !spacesIn('renovation').length){
-  var kitchenActs = Object.keys(SD.activities || {}).filter(function(k){
-      return SD.activities[k] && SD.activities[k].rooms && SD.activities[k].rooms.kitchen;
-    });
-    var act = kitchenActs[0] || Object.keys(SD.activities || {})[0];
-    if(act) addSpace(act, 'kitchen', 'renovation', null);
-  }
-  if(step >= 6 && !S.upgrades.filter(function(u){ return u.qty > 0; }).length){
-    var list = SD.houseUpgrades ? SD.houseUpgrades() : (SD.upgrades || []);
-    if(list[0]) S.upgrades.push({ id: list[0].id, qty: 1, floor: 'exterior', spaceUid: null });
-  }
-  render();
-  return true;
+  goTo(1, true);
 }
 
 function boot(){
@@ -4537,7 +4643,6 @@ function boot(){
     return;
   }
   var params = new URLSearchParams(window.location.search);
-  if(applyV3Fixture(params)) return;
   var dealId = params.get('dealId') || '';
 
   // White Label: the architect's own entry page replaces the hero, and
@@ -4690,39 +4795,53 @@ function genSteps(){
 
 function generatingHtml(){
   var st = genSteps();
-  return '<div class="gen gen-screen" role="status" aria-live="polite"><div class="gen-inner">' +
-    '<h1 class="gen-h" id="gen-head">Creating your <span class="gen-dot">outline</span></h1>' +
-    '<p class="gen-sub" id="gen-sub" style="color:var(--secondary);margin:0 0 24px">' + esc(st[0][1]) + '</p>' +
-    '<ul class="gen-list" id="gen-list">' + st.map(function(row, i){
-      return '<li class="' + (i === 0 ? 'now' : '') + '" data-genli="' + i + '"><span class="gl-ic" aria-hidden="true"></span>' + esc(row[0]) + '</li>';
-    }).join('') + '</ul>' +
-    '<div class="gen-bar" style="margin-top:28px"><span class="gen-bar-fill" id="gen-bar" style="width:18%"></span></div>' +
-    '<p class="gen-note" style="margin-top:18px;font-size:13px;color:var(--muted)">This usually takes about ten seconds. Please keep this page open.</p>' +
-    '<div class="gen-dots" id="gen-dots" style="display:none"><b class="on"></b><b></b><b></b><b></b></div>' +
-  '</div></div>';
+  return '<div class="gen" role="status" aria-live="polite">' +
+    // Traced from the avatar (493x505 px): stroke 22, hook radius 13. One
+    // continuous path so the draw is one gesture: wall, roof, wall, the S.
+    '<svg class="gen-mark" id="gen-mark" viewBox="100 100 290 310" aria-hidden="true">' +
+      '<defs>' +
+        '<linearGradient id="genBrass" x1="0" y1="0" x2="0.03" y2="1">' +
+          '<stop offset="0" stop-color="#F6E7C4"/><stop offset=".46" stop-color="#E4CC96"/>' +
+          '<stop offset=".78" stop-color="#DCC08A"/><stop offset="1" stop-color="#C9A868"/></linearGradient>' +
+        '<linearGradient id="genForest" x1="0" y1="0" x2="0.35" y2="1">' +
+          '<stop offset="0" stop-color="#5A8C69"/><stop offset=".45" stop-color="#2C5A40"/>' +
+          '<stop offset="1" stop-color="#15301F"/></linearGradient>' +
+      '</defs>' +
+      '<path class="g-fill" d="M128 388V240L256 128l93 79v181H128z"/>' +
+      '<path class="g-stroke" id="gen-stroke" d="M128 388V240L250 133q6-5 12 0l81 69q6 5 6 12v6q0 12-12 12h-61a13 13 0 0 0 0 26h61q12 0 12 12v94q0 12-12 12H222q-12 0-12-12v-48q0-12 12-12h62q12 0 12-12v-10"/>' +
+      '<circle class="g-pip" cx="256" cy="112" r="5" style="--dx:10px;--dy:-260px"/>' +
+      '<circle class="g-pip" cx="366" cy="300" r="5" style="--dx:300px;--dy:120px"/>' +
+      '<circle class="g-pip" cx="112" cy="392" r="5" style="--dx:-300px;--dy:160px"/>' +
+    '</svg>' +
+    '<div class="gen-kicker">Creating your outline</div>' +
+    '<h1 class="gen-head" id="gen-head">' + esc(st[0][0]) + '</h1>' +
+    '<p class="gen-sub" id="gen-sub">' + esc(st[0][1]) + '</p>' +
+    '<div class="gen-bar"><i id="gen-bar"></i></div>' +
+    '<div class="gen-dots" id="gen-dots"><b class="on"></b><b></b><b></b><b></b></div>' +
+    '<p class="gen-note">This usually takes about ten seconds. Please keep this page open.</p>' +
+  '</div>';
 }
 
 function genShow(n){
-  var st = genSteps(), sub = byId('gen-sub'), bar = byId('gen-bar'), list = byId('gen-list');
-  if(!sub) return;
+  var st = genSteps(), head = byId('gen-head'), sub = byId('gen-sub'), bar = byId('gen-bar'), dots = byId('gen-dots');
+  if(!head) return;
   GEN.step = n;
-  sub.textContent = st[n][1];
-  if(list){
-    var items = list.querySelectorAll('li');
-    for (var k = 0; k < items.length; k++){
-      items[k].classList.remove('now', 'done');
-      if(k < n) items[k].classList.add('done');
-      else if(k === n) items[k].classList.add('now');
-    }
-  }
-  if(bar) bar.style.width = (n === st.length - 1 ? 92 : 18 + n * 20) + '%';
-  var dots = byId('gen-dots');
-  if(dots) for (var d = 0; d < dots.children.length; d++) dots.children[d].classList.toggle('on', d <= n);
+  head.classList.add('gen-swap'); sub.classList.add('gen-swap');
+  setTimeout(function(){
+    if(!byId('gen-head')) return;
+    head.textContent = st[n][0]; sub.textContent = st[n][1];
+    head.classList.remove('gen-swap'); sub.classList.remove('gen-swap');
+  }, 350);
+  for (var k = 0; k < dots.children.length; k++) dots.children[k].classList.toggle('on', k <= n);
+  bar.style.width = (n === st.length - 1 ? 88 : 22 + n * 22) + '%';
 }
 
 function genStart(){
   genStop();
-  if(!byId('gen-head')) return;
+  var mark = byId('gen-mark'), path = byId('gen-stroke');
+  if(!mark || !path) return;
+  // Measure the stroke so the dash animation is exact for this path.
+  try { mark.style.setProperty('--len', path.getTotalLength()); } catch(e){ mark.style.setProperty('--len', 1400); }
   requestAnimationFrame(function(){ genShow(0); });
   for (var n = 1; n < 4; n++) GEN.timers.push(setTimeout(genShow.bind(null, n), n * GEN_STEP_MS));
 }
@@ -4735,8 +4854,9 @@ function genStop(){
 // the bar, launch the pips. Plays inside the beat before the redirect.
 function genSettle(){
   genStop();
-  var bar = byId('gen-bar');
-  if(!byId('gen-head')) return;
+  var mark = byId('gen-mark'), bar = byId('gen-bar');
+  if(!mark) return;
+  mark.classList.add('settled');
   genShow(3);
   if(bar){ bar.style.transition = 'width .6s ease'; bar.style.width = '100%'; }
 }
@@ -4776,6 +4896,10 @@ function doSubmit(){
         var go = function(){ if(!gone){ gone = true; window.location.href = dest; } };
         genSettle();
         track('calc_generated', {});
+        // Meta Lead: a new outline only, never a Change Scope re-generate
+        // (that is the same outline, already counted). No parameters — no
+        // deal id, nothing the homeowner typed. fbq is a no-op when gated.
+        if (!S.dealId) { try { fbq('track', 'Lead'); } catch (e) {} }
         if (window.ScopifyConsent && window.ScopifyConsent.allowed) {
           gtag('event', 'conversion', {
             send_to: 'AW-18174552550/UGozCNTjvZIdEObTptpD',

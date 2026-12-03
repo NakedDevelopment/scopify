@@ -1,0 +1,56 @@
+{
+  "success": true,
+  "state": "VA",
+  "heroes": [
+    {
+      "name": "Chris Lyon",
+      "firm": "Lyon Architecture",
+      "city": "Alexandria",
+      "state": "VA",
+      "heroUrl": "/landing-heroes/01.jpg"
+    },
+    {
+      "name": "Bill Putnam",
+      "firm": "Putnam Architects",
+      "city": "Washington",
+      "state": "DC",
+      "heroUrl": "/landing-heroes/02.jpg"
+    },
+    {
+      "name": "Anila Angjeli",
+      "firm": "Aline Architecture",
+      "city": "Alexandria",
+      "state": "VA",
+      "heroUrl": "/landing-heroes/03.jpg"
+    },
+    {
+      "name": "Tony Alonso",
+      "firm": "AV Architects + Builders",
+      "city": "Great Falls",
+      "state": "VA",
+      "heroUrl": "/landing-heroes/04.jpg"
+    },
+    {
+      "name": "Chris Hubbard",
+      "firm": "WHA Architecture and Planning",
+      "city": "Arlington",
+      "state": "VA",
+      "heroUrl": "/landing-heroes/05.jpg"
+    },
+    {
+      "name": "Lucia Freeman",
+      "firm": "Aggregate Architecture + Design",
+      "city": "Washington",
+      "state": "DC",
+      "heroUrl": "/landing-heroes/06.jpg"
+    },
+    {
+      "name": "Martin Yantis",
+      "firm": "Sutton Yantis Associates Architects",
+      "city": "Tysons",
+      "state": "VA",
+      "heroUrl": "/landing-heroes/07.jpg"
+    }
+  ],
+  "tally": null
+}
