@@ -386,7 +386,7 @@
 
     /* ── Login screen ──────────────────────────────────── */
     .login-screen { max-width: 400px; margin: 0 auto; padding: 60px 0 40px; }
-    .login-screen h1 { font-size: 26px; font-weight: 700; letter-spacing:-.02em; color: var(--forest); text-align: center; margin-bottom: 6px; }
+    .login-screen .login-title { font-size: 26px; font-weight: 700; letter-spacing:-.02em; color: var(--forest); text-align: center; margin-bottom: 6px; }
     .login-screen .login-sub { font-size: 14px; color: var(--ink-soft); text-align: center; margin-bottom: 28px; }
     .login-screen label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
     .login-screen input { width: 100%; padding: 14px 16px; border: 2px solid var(--forest); border-radius: 8px; font-size: 16px; background: #fff; color: var(--ink); margin-bottom: 16px; outline: none; transition: border-color 0.15s; }
@@ -496,7 +496,7 @@
   <div class="container">
   <!-- Login screen (shown when no dealId in URL) -->
   <div id="login-screen" class="login-screen" style="display:none;">
-    <h1>Welcome Back</h1>
+    <p class="login-title">Welcome Back</p>
     <div class="login-sub">Sign in to view your Qualified Project Outline</div>
     <div class="login-error" id="login-error"></div>
     <label for="login-email">Email Address</label>
