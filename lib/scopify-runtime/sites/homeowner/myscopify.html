@@ -362,8 +362,9 @@
       }
       hide($('gate'));
       hide($('loading'));
-      if (state.firstName) {
-        $('pageTitle').textContent = capWords(state.firstName) + '\u2019s Scopify';
+      var pageTitle = $('pageTitle');
+      if (state.firstName && pageTitle) {
+        pageTitle.textContent = capWords(state.firstName) + '\u2019s Scopify';
       }
       render();
     })
