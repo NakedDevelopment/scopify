@@ -47,6 +47,17 @@ Migration of the supplied Scopify homeowner site, architect portal and backend, 
 - Customer functions remain unconditionally gated until each route has a record-level authorization policy. Changing `SCOPIFY_EXTERNAL_ACTIONS` alone must never unlock the imported functions.
 - Keep scheduled jobs disabled until the existing Netlify scheduler has been stopped and a single production runner has been deliberately selected.
 
+## Sandbox CRM
+
+The Replit HubSpot connector is the live portal `242039746`. The runtime never calls that connector.
+
+- `HUBSPOT_SANDBOX_TOKEN` — private app on a free HubSpot **developer test** portal. When this is set, CRM calls go to `api.hubapi.com` with that bearer only.
+- `HUBSPOT_SANDBOX_PORTAL_ID` — expected portal id. A mismatch, or portal `242039746`, is refused before any write.
+- `SCOPIFY_CRM_MODE=sandbox-fake` — in-process CRM used when the token is absent. The token wins when both are set.
+- With neither, writes return HTTP 403 and searches return an empty list. `HUBSPOT_ACCESS_TOKEN` and `HUBSPOT_TOKEN` are ignored.
+- `node scripts/seed-hubspot-sandbox.mjs` creates the custom properties and three ZZQA architects in ZIP `07042`. It is safe to run again. Private-app scopes: `crm.objects.contacts.read`, `crm.objects.contacts.write`, `crm.objects.deals.read`, `crm.objects.deals.write`, `crm.schemas.contacts.read`, `crm.schemas.contacts.write`, `crm.schemas.deals.read`, `crm.schemas.deals.write`.
+- Keep `SCOPIFY_EXTERNAL_ACTIONS=disabled`, `DISABLE_CRON=1`, and `STRIPE_MODE=test`.
+
 ## Product
 
 The original product includes renovation estimates, qualified project outlines, architect matching, consultations, contracts, cost audits, image uploads and billing.
