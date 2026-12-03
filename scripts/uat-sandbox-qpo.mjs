@@ -27,16 +27,13 @@ async function shot(name) {
 
 try {
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: /Start my outline/ }).first().click();
-  await page.getByRole('button', { name: /Start my outline/ }).first().click();
+  await page.getByRole('button', { name: /Tell us how you want to live/ }).first().click();
   await page.fill('#firstName', 'ZZQA');
   await page.fill('#lastName', 'TestHomeowner');
   await page.fill('#zipCode', '07042');
-  await shot('01-calculator-home.png');
-  await page.getByRole('button', { name: /Continue to goals/ }).click();
   await page.locator('[data-tag="open-concept-living"]').click();
   await page.locator('[data-tag="working-kitchen"]').click();
-  await shot('02-calculator-goals.png');
+  await shot('01-calculator-home.png');
   await page.getByRole('button', { name: /Continue to renovations/ }).click();
   await page.getByRole('tab', { name: 'Cooking', exact: true }).click();
   await page.locator('[data-add="kitchen"][data-mode="renovation"]').click();
