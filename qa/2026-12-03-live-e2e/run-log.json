@@ -1,0 +1,454 @@
+{
+  "target": "https://scopify-starter.replit.app",
+  "publishedFrom": "3e7d807",
+  "ranAt": "2026-12-03T16:22:35.754Z",
+  "identity": {
+    "name": "ZZQA TestHomeowner",
+    "email": "zzqa+e2e-1796314875707@example.com",
+    "phone": "2015550199",
+    "last4": "0199",
+    "unknownEmail": "zzqa+e2e-unknown-1796314875707@example.com"
+  },
+  "steps": [
+    {
+      "id": "1",
+      "title": "Landing loads and 'Tell us how you want to live' opens the calculator. No *.scopifyapp.com navigation.",
+      "status": "pass",
+      "detail": {
+        "url": "https://scopify-starter.replit.app/",
+        "screenshots": [
+          "01-landing.png",
+          "02-calculator-opened.png"
+        ],
+        "forbiddenNavigations": []
+      },
+      "at": "2026-12-03T16:21:17.520Z"
+    },
+    {
+      "id": "2",
+      "title": "Goals, kitchen renovation in ZIP 07042, renovations band, an addition, and a whole-house step.",
+      "status": "pass",
+      "detail": {
+        "screenshots": [
+          "03-goals-zip-07042.png",
+          "04-kitchen-renovation.png",
+          "05-renovations-band.png",
+          "06-additions-step.png",
+          "07-addition-room.png",
+          "08-additions-band.png",
+          "09-whole-house-step.png",
+          "10-whole-house-item.png",
+          "11-whole-house-band.png",
+          "12-review.png"
+        ],
+        "renovationsBand": {
+          "status": 200,
+          "body": {
+            "success": true,
+            "band": "$50K – $75K"
+          }
+        },
+        "additionsBand": {
+          "status": 200,
+          "body": {
+            "success": true,
+            "band": "$125K – $150K"
+          }
+        },
+        "wholeHouseBand": {
+          "status": 200,
+          "body": {
+            "success": true,
+            "band": "$0 – $25K"
+          }
+        }
+      },
+      "at": "2026-12-03T16:21:21.648Z"
+    },
+    {
+      "id": "3",
+      "title": "Show me the number → generate-report returns an outline with a price range.",
+      "status": "fail",
+      "detail": {
+        "error": "TimeoutError: page.waitForURL: Timeout 60000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n============================================================",
+        "url": "https://scopify-starter.replit.app/",
+        "screenshots": [
+          "13-credentials.png",
+          "14-step3-failure.png"
+        ],
+        "network": "POST 503 https://scopify-starter.replit.app/backend/.netlify/functions/generate-report\nrequest: {\"email\":\"zzqa+e2e-1796314875707@example.com\",\"formData\":{\"schemaVersion\":2,\"fullName\":\"ZZQA TestHomeowner\",\"zipCode\":\"07042\",\"cellPhone\":\"+1 (201) 555-0199\",\"numStories\":\"\",\"homeType\":\"\",\"foundationType\":\"\",\"bedrooms\":\"\",\"fullBathrooms\":\"\",\"halfBathrooms\":\"\",\"constructionType\":\"\",\"projectGoals\":\"\",\"goalTags\":[\"working-kitchen\"],\"cornerLot\":false,\"spaces\":[{\"uid\":\"s1\",\"activity\":\"COOKING\",\"roomId\":\"kitchen\",\"mode\":\"renovation\",\"floor\":\"1st\",\"finish\":\"Good\",\"intensity\":\"Full Gut / From Scratch\",\"relocation\":null,\"frontYard\":false,\"servesInstanceId\":null,\"selections\":[{\"tier\":\"main\",\"id\":\"cooktop-range-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"oven-in-cabinet-wall\",\"qty\":1},{\"tier\":\"main\",\"id\":\"refrigerator-w-wo-freezer-counter-depth-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"sink-kitchen-36-inches-wide-flanked-by-24-inch-countertop-eac\",\"qty\":1},{\"tier\":\"support\",\"id\":\"counter-top-24-inch-widths-of-with-base-cabs-below-wall-cabs\",\"qty\":5}]},{\"uid\":\"s2\",\"activity\":\"COOKING\",\"roomId\":\"kitchen\",\"mode\":\"addition\",\"floor\":\"1st\",\"finish\":\"Good\",\"intensity\":null,\"relocation\":null,\"frontYard\":false,\"servesInstanceId\":null,\"selections\":[{\"tier\":\"main\",\"id\":\"cooktop-range-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"oven-in-cabinet-wall\",\"qty\":1},{\"tier\":\"main\",\"id\":\"refrigerator-w-wo-freezer-counter-depth-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"sink-kitchen-36-inches-wide-flanked-by-24-inch-countertop-eac\",\"qty\":1},{\"tier\":\"support\",\"id\":\"counter-top-24-inch-widths-of-with-base-cabs-below-wall-cabs\",\"qty\":5}]}],\"upgrades\":[{\"id\":\"ceilings-refinishing-7x10-foot-area-70-sf\",\"qty\":1,\"floor\":\"1st\",\"spaceUid\":\"\"}]}}\nresponse: {\"success\":false,\"error\":\"HOST_UNAVAILABLE\",\"message\":\"This page is not taking new outlines right now. Please try again shortly.\"}",
+        "console": [
+          {
+            "at": "2026-12-03T16:21:16.711Z",
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 ()",
+            "url": "https://scopify-starter.replit.app/"
+          },
+          {
+            "at": "2026-12-03T16:21:17.678Z",
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 ()",
+            "url": "https://scopify-starter.replit.app/"
+          },
+          {
+            "at": "2026-12-03T16:21:18.141Z",
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 ()",
+            "url": "https://scopify-starter.replit.app/"
+          },
+          {
+            "at": "2026-12-03T16:21:18.334Z",
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 ()",
+            "url": "https://scopify-starter.replit.app/"
+          },
+          {
+            "at": "2026-12-03T16:21:18.569Z",
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 ()",
+            "url": "https://scopify-starter.replit.app/"
+          },
+          {
+            "at": "2026-12-03T16:21:18.917Z",
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 ()",
+            "url": "https://scopify-starter.replit.app/"
+          },
+          {
+            "at": "2026-12-03T16:21:20.054Z",
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 ()",
+            "url": "https://scopify-starter.replit.app/"
+          },
+          {
+            "at": "2026-12-03T16:21:20.238Z",
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 ()",
+            "url": "https://scopify-starter.replit.app/"
+          },
+          {
+            "at": "2026-12-03T16:21:20.445Z",
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 ()",
+            "url": "https://scopify-starter.replit.app/"
+          },
+          {
+            "at": "2026-12-03T16:21:20.817Z",
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 ()",
+            "url": "https://scopify-starter.replit.app/"
+          },
+          {
+            "at": "2026-12-03T16:21:21.177Z",
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 ()",
+            "url": "https://scopify-starter.replit.app/"
+          },
+          {
+            "at": "2026-12-03T16:21:21.408Z",
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 ()",
+            "url": "https://scopify-starter.replit.app/"
+          },
+          {
+            "at": "2026-12-03T16:21:21.707Z",
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 ()",
+            "url": "https://scopify-starter.replit.app/"
+          },
+          {
+            "at": "2026-12-03T16:21:22.274Z",
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 503 ()",
+            "url": "https://scopify-starter.replit.app/"
+          },
+          {
+            "at": "2026-12-03T16:21:22.549Z",
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 ()",
+            "url": "https://scopify-starter.replit.app/"
+          }
+        ]
+      },
+      "at": "2026-12-03T16:22:22.435Z"
+    },
+    {
+      "id": "4",
+      "title": "Matching shows ZZQA architects, send, sandbox accept, 'An architect has accepted your QPO'.",
+      "status": "fail",
+      "detail": "Skipped because generate-report did not produce an outline.",
+      "at": "2026-12-03T16:22:22.435Z"
+    },
+    {
+      "id": "5a",
+      "title": "myScopify login with the new email and last 4 shows the outline.",
+      "status": "fail",
+      "detail": {
+        "error": "Error: myScopify did not show the outline for zzqa+e2e-1796314875707@example.com. HTTP 404 body {\"success\":false,\"code\":\"ACCOUNT_NOT_FOUND\",\"error\":\"No account found with that email. Please use the email you entered when generating your Project Outline.\"}",
+        "email": "zzqa+e2e-1796314875707@example.com",
+        "url": "https://scopify-starter.replit.app/myscopify",
+        "screenshots": [
+          "15-myscopify-gate.png",
+          "16-myscopify-after-login.png",
+          "17-step5-login-failure.png"
+        ],
+        "network": "POST 404 https://scopify-starter.replit.app/backend/.netlify/functions/homeowner-login\nrequest: {\"email\":\"zzqa+e2e-1796314875707@example.com\",\"phoneLast4\":\"0199\"}\nresponse: {\"success\":false,\"code\":\"ACCOUNT_NOT_FOUND\",\"error\":\"No account found with that email. Please use the email you entered when generating your Project Outline.\"}",
+        "console": [
+          {
+            "at": "2026-12-03T16:22:30.441Z",
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 ()",
+            "url": "https://scopify-starter.replit.app/myscopify"
+          }
+        ]
+      },
+      "at": "2026-12-03T16:22:32.327Z"
+    },
+    {
+      "id": "5b",
+      "title": "An unknown email gives ACCOUNT_NOT_FOUND.",
+      "status": "pass",
+      "detail": {
+        "email": "zzqa+e2e-unknown-1796314875707@example.com",
+        "screenshots": [
+          "18-myscopify-unknown-email.png"
+        ],
+        "status": 404,
+        "response": "{\"success\":false,\"code\":\"ACCOUNT_NOT_FOUND\",\"error\":\"No account found with that email. Please use the email you entered when generating your Project Outline.\"}"
+      },
+      "at": "2026-12-03T16:22:34.341Z"
+    },
+    {
+      "id": "6",
+      "title": "Sandbox booking test card → 'Hold status: authorized — $199.00' → consultation room.",
+      "status": "pass",
+      "detail": {
+        "screenshots": [
+          "19-sandbox-booking.png",
+          "20-hold-authorized.png",
+          "21-consultation-room.png"
+        ],
+        "hold": "Hold status: authorized — $199.00 on Visa •••• 4242",
+        "roomUrl": "https://scopify-starter.replit.app/consultation-room.html?room=qpo-f0c86816f51b235a98b62b69",
+        "response": "{\"success\":true,\"sandbox\":true,\"hubspot\":\"not-used\",\"externalActions\":\"disabled\",\"dealId\":\"zzqa-test-deal\",\"homeowner\":{\"name\":\"ZZQA TestHomeowner\",\"email\":\"zzqa+homeowner@example.com\"},\"architect\":{\"name\":\"Sandbox Architect\",\"firm\":\"Sandbox Studio\"},\"slot\":{\"startAt\":\"2026-12-06T16:00:00.000Z\",\"endAt\":\"2026-12-06T17:00:00.000Z\",\"dateLabel\":\"Sun, 06 Dec 2026\",\"timeLabel\":\"scheduled consultation\"},\"hold\":{\"status\":\"authorized\",\"amountCents\":19900,\"amountLabel\":\"$199.00\",\"last4\":\"4242\",\"brand\":\"visa\",\"captureMethod\":\"manual\",\"paymentIntentId\":\"pi_fake_48a2273b8e0ac9b4\",\"mode\":\"fake\"},\"room\":{\"name\":\"qpo-f0c86816f51b235a98b62b69\",\"url\":\"/consultation-room.html?room=qpo-f0c86816f51b235a98b62b69\",\"dailyUrl\":null,\"mode\":\"fake\"},\"services\":{\"payments\":\"fake\",\"paymentsCode\":\"STRIPE_SANDBOX_FAKE\",\"paymentsDetail\":\"Sandbox-fake Stripe hold (STRIPE_SECRET_KEY is not set).\",\"video\":\"fake\",\"videoDetail\":\"Sandbox-fake consultation room (DAILY_API_KEY is not set).\"}}"
+      },
+      "at": "2026-12-03T16:22:35.225Z"
+    },
+    {
+      "id": "7",
+      "title": "Backend status page shows CRM, payments, and video modes.",
+      "status": "pass",
+      "detail": {
+        "screenshots": [
+          "22-backend-status.png"
+        ],
+        "healthStatus": 200,
+        "health": {
+          "ok": true,
+          "status": "ok",
+          "service": "scopify-backend",
+          "mode": "migration-safe",
+          "authentication": "managed",
+          "legacyAuthentication": "password-retired",
+          "homeownerPhoneAuth": "enabled",
+          "customerActions": "disabled",
+          "functions": 46,
+          "failedFunctions": [],
+          "scheduledJobs": "disabled",
+          "storageConfigured": true,
+          "payments": "fake",
+          "paymentsDetail": "Sandbox-fake Stripe hold (STRIPE_SECRET_KEY is not set).",
+          "video": "fake",
+          "videoDetail": "Sandbox-fake consultation room (DAILY_API_KEY is not set).",
+          "crm": {
+            "mode": "closed",
+            "portalId": null,
+            "label": "closed (no HUBSPOT_SANDBOX_TOKEN; writes refused)",
+            "livePortal": false
+          }
+        },
+        "pageText": "SCOPIFY\nBackend\n\nThe original functions are running in migration-safe mode. Customer actions remain disabled until the test services are ready.\n\nHomeowner\nArchitect\nSandbox booking\nUploads\nHealth\nFunctions loaded\n46\nLoad failures\n0\nScheduled jobs\nDisabled\nPayments\nfake\nVideo\nfake\nApp Storage\nConfigured\nCRM\nclosed (no HUBSPOT_SANDBOX_TOKEN; writes refused)\nSandbox-fake Stripe hold (STRIPE_SECRET_KEY is not set). Sandbox-fake consultation room (DAILY_API_KEY is not set).\n\nNo customer emails or scheduled jobs are triggered by opening these previews. Sandbox booking can place a Stripe test hold, or a labeled fake hold, and does not write to HubSpot."
+      },
+      "at": "2026-12-03T16:22:35.733Z"
+    }
+  ],
+  "forbidden": [],
+  "network": [
+    {
+      "at": "2026-12-03T16:21:18.372Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/section-band",
+      "status": 200,
+      "requestBody": "{\"zipCode\":\"07042\",\"section\":\"renovation\",\"spaces\":[{\"uid\":\"s1\",\"activity\":\"COOKING\",\"roomId\":\"kitchen\",\"mode\":\"renovation\",\"floor\":\"1st\",\"finish\":\"Good\",\"intensity\":\"Full Gut / From Scratch\",\"relocation\":null,\"frontYard\":false,\"servesInstanceId\":null,\"selections\":[{\"tier\":\"main\",\"id\":\"cooktop-range-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"oven-in-cabinet-wall\",\"qty\":1},{\"tier\":\"main\",\"id\":\"refrigerator-w-wo-freezer-counter-depth-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"sink-kitchen-36-inches-wide-flanked-by-24-inch-countertop-eac\",\"qty\":1},{\"tier\":\"support\",\"id\":\"counter-top-24-inch-widths-of-with-base-cabs-below-wall-cabs\",\"qty\":5}]}],\"upgrades\":[]}",
+      "responseBody": "{\"success\":true,\"band\":\"$50K – $75K\"}"
+    },
+    {
+      "at": "2026-12-03T16:21:20.282Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/section-band",
+      "status": 200,
+      "requestBody": "{\"zipCode\":\"07042\",\"section\":\"addition\",\"spaces\":[{\"uid\":\"s1\",\"activity\":\"COOKING\",\"roomId\":\"kitchen\",\"mode\":\"renovation\",\"floor\":\"1st\",\"finish\":\"Good\",\"intensity\":\"Full Gut / From Scratch\",\"relocation\":null,\"frontYard\":false,\"servesInstanceId\":null,\"selections\":[{\"tier\":\"main\",\"id\":\"cooktop-range-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"oven-in-cabinet-wall\",\"qty\":1},{\"tier\":\"main\",\"id\":\"refrigerator-w-wo-freezer-counter-depth-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"sink-kitchen-36-inches-wide-flanked-by-24-inch-countertop-eac\",\"qty\":1},{\"tier\":\"support\",\"id\":\"counter-top-24-inch-widths-of-with-base-cabs-below-wall-cabs\",\"qty\":5}]},{\"uid\":\"s2\",\"activity\":\"COOKING\",\"roomId\":\"kitchen\",\"mode\":\"addition\",\"floor\":\"1st\",\"finish\":\"Good\",\"intensity\":null,\"relocation\":null,\"frontYard\":false,\"servesInstanceId\":null,\"selections\":[{\"tier\":\"main\",\"id\":\"cooktop-range-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"oven-in-cabinet-wall\",\"qty\":1},{\"tier\":\"main\",\"id\":\"refrigerator-w-wo-freezer-counter-depth-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"sink-kitchen-36-inches-wide-flanked-by-24-inch-countertop-eac\",\"qty\":1},{\"tier\":\"support\",\"id\":\"counter-top-24-inch-widths-of-with-base-cabs-below-wall-cabs\",\"qty\":5}]}],\"upgrades\":[]}",
+      "responseBody": "{\"success\":true,\"band\":\"$125K – $150K\"}"
+    },
+    {
+      "at": "2026-12-03T16:21:21.344Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/section-band",
+      "status": 200,
+      "requestBody": "{\"zipCode\":\"07042\",\"section\":\"house\",\"spaces\":[{\"uid\":\"s1\",\"activity\":\"COOKING\",\"roomId\":\"kitchen\",\"mode\":\"renovation\",\"floor\":\"1st\",\"finish\":\"Good\",\"intensity\":\"Full Gut / From Scratch\",\"relocation\":null,\"frontYard\":false,\"servesInstanceId\":null,\"selections\":[{\"tier\":\"main\",\"id\":\"cooktop-range-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"oven-in-cabinet-wall\",\"qty\":1},{\"tier\":\"main\",\"id\":\"refrigerator-w-wo-freezer-counter-depth-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"sink-kitchen-36-inches-wide-flanked-by-24-inch-countertop-eac\",\"qty\":1},{\"tier\":\"support\",\"id\":\"counter-top-24-inch-widths-of-with-base-cabs-below-wall-cabs\",\"qty\":5}]},{\"uid\":\"s2\",\"activity\":\"COOKING\",\"roomId\":\"kitchen\",\"mode\":\"addition\",\"floor\":\"1st\",\"finish\":\"Good\",\"intensity\":null,\"relocation\":null,\"frontYard\":false,\"servesInstanceId\":null,\"selections\":[{\"tier\":\"main\",\"id\":\"cooktop-range-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"oven-in-cabinet-wall\",\"qty\":1},{\"tier\":\"main\",\"id\":\"refrigerator-w-wo-freezer-counter-depth-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"sink-kitchen-36-inches-wide-flanked-by-24-inch-countertop-eac\",\"qty\":1},{\"tier\":\"support\",\"id\":\"counter-top-24-inch-widths-of-with-base-cabs-below-wall-cabs\",\"qty\":5}]}],\"upgrades\":[{\"id\":\"ceilings-refinishing-7x10-foot-area-70-sf\",\"qty\":1,\"floor\":\"1st\",\"spaceUid\":\"\"}]}",
+      "responseBody": "{\"success\":true,\"band\":\"$0 – $25K\"}"
+    },
+    {
+      "at": "2026-12-03T16:21:22.273Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/generate-report",
+      "status": 503,
+      "requestBody": "{\"email\":\"zzqa+e2e-1796314875707@example.com\",\"formData\":{\"schemaVersion\":2,\"fullName\":\"ZZQA TestHomeowner\",\"zipCode\":\"07042\",\"cellPhone\":\"+1 (201) 555-0199\",\"numStories\":\"\",\"homeType\":\"\",\"foundationType\":\"\",\"bedrooms\":\"\",\"fullBathrooms\":\"\",\"halfBathrooms\":\"\",\"constructionType\":\"\",\"projectGoals\":\"\",\"goalTags\":[\"working-kitchen\"],\"cornerLot\":false,\"spaces\":[{\"uid\":\"s1\",\"activity\":\"COOKING\",\"roomId\":\"kitchen\",\"mode\":\"renovation\",\"floor\":\"1st\",\"finish\":\"Good\",\"intensity\":\"Full Gut / From Scratch\",\"relocation\":null,\"frontYard\":false,\"servesInstanceId\":null,\"selections\":[{\"tier\":\"main\",\"id\":\"cooktop-range-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"oven-in-cabinet-wall\",\"qty\":1},{\"tier\":\"main\",\"id\":\"refrigerator-w-wo-freezer-counter-depth-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"sink-kitchen-36-inches-wide-flanked-by-24-inch-countertop-eac\",\"qty\":1},{\"tier\":\"support\",\"id\":\"counter-top-24-inch-widths-of-with-base-cabs-below-wall-cabs\",\"qty\":5}]},{\"uid\":\"s2\",\"activity\":\"COOKING\",\"roomId\":\"kitchen\",\"mode\":\"addition\",\"floor\":\"1st\",\"finish\":\"Good\",\"intensity\":null,\"relocation\":null,\"frontYard\":false,\"servesInstanceId\":null,\"selections\":[{\"tier\":\"main\",\"id\":\"cooktop-range-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"oven-in-cabinet-wall\",\"qty\":1},{\"tier\":\"main\",\"id\":\"refrigerator-w-wo-freezer-counter-depth-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"sink-kitchen-36-inches-wide-flanked-by-24-inch-countertop-eac\",\"qty\":1},{\"tier\":\"support\",\"id\":\"counter-top-24-inch-widths-of-with-base-cabs-below-wall-cabs\",\"qty\":5}]}],\"upgrades\":[{\"id\":\"ceilings-refinishing-7x10-foot-area-70-sf\",\"qty\":1,\"floor\":\"1st\",\"spaceUid\":\"\"}]}}",
+      "responseBody": "{\"success\":false,\"error\":\"HOST_UNAVAILABLE\",\"message\":\"This page is not taking new outlines right now. Please try again shortly.\"}"
+    },
+    {
+      "at": "2026-12-03T16:22:30.440Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/homeowner-login",
+      "status": 404,
+      "requestBody": "{\"email\":\"zzqa+e2e-1796314875707@example.com\",\"phoneLast4\":\"0199\"}",
+      "responseBody": "{\"success\":false,\"code\":\"ACCOUNT_NOT_FOUND\",\"error\":\"No account found with that email. Please use the email you entered when generating your Project Outline.\"}"
+    },
+    {
+      "at": "2026-12-03T16:22:33.156Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/homeowner-login",
+      "status": 404,
+      "requestBody": "{\"email\":\"zzqa+e2e-unknown-1796314875707@example.com\",\"phoneLast4\":\"0199\"}",
+      "responseBody": "{\"success\":false,\"code\":\"ACCOUNT_NOT_FOUND\",\"error\":\"No account found with that email. Please use the email you entered when generating your Project Outline.\"}"
+    },
+    {
+      "at": "2026-12-03T16:22:34.583Z",
+      "method": "GET",
+      "url": "https://scopify-starter.replit.app/sandbox-booking.html",
+      "status": 200,
+      "requestBody": "",
+      "responseBody": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"robots\" content=\"noindex, nofollow\">\n<title>Book your consultation — Scopify sandbox</title>\n<style>\n  :root { --green:#1a3d28; --leaf:#2b5b3c; --paper:#f7f4ee; --card:#fff; --line:#d9d1c3; --amber:#8a5a12; }\n  * { box-sizing: border-box; }\n  body { margin:0; background:var(--paper); color:var(--green); font:16px/1.5 \"Iowan Old Style\", Palatino, Georgia, serif; }\n  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }\n  .badge { display:inline-block; letter-spacing:.14em; font:600 12px/1 ui-sans-serif, system-ui, sans-serif; text-transform:uppercase; color:var(--amber); }\n  h1 { font-size: 40px; line-height: 1.1; margin: 8px 0 12px; }\n  h2 { font-size: 22px; margin: 0 0 8px; }\n  section, form { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-top: 16px; }\n  label { display:block; font:600 13px/1.3 ui-sans-serif, system-ui, sans-serif; margin: 12px 0 4px; }\n  input { width:100%; padding: 12px 14px; border:1px solid var(--line); border-radius: 10px; font:16px ui-sans-serif, system-ui, sans-serif; }\n  .row { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }\n  button, .go { display:inline-block; margin-top: 16px; background:var(--leaf); color:#fff; border:0; border-radius: 999px; padding: 12px 18px; font:600 15px ui-sans-serif, system-ui, sans-serif; text-decoration:none; cursor:pointer; }\n  #form-error { color:#8d1d1d; min-height: 1.2em; }\n  #hold-status { font-size: 22px; font-weight: 700; }\n  .meta { color:#5c6b60; font:14px/1.4 ui-sans-serif, system-ui, sans-serif; }\n  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } h1 { font-size: 32px; } }\n</style>\n</head>\n<body>\n<main>\n  <p class=\"badge\" id=\"mode-badge\">Sandbox</p>\n  <h1>Hold your consultation</h1>\n  <p id=\"who\">Signed in as <strong>ZZQA TestHomeowner</strong> (zzqa+homeowner@example.com). This sandbox does not read or write HubSpot.</p>\n  <p class=\"meta\" id=\"service-mode\">Checking payments and video…</p>\n\n  <section>\n    <h2>Matched architect</h2>\n    <p id=\"architect\">Sandbox Architect · Sandbox Studio</p>\n    <p id=\"slot\" class=\"meta\">Loading the offered time…</p>\n    <p class=\"meta\">A $199 authorization hold is placed when you book. It is not a capture. Attend, and the hold is released. The test card is 4242 4242 4242 4242.</p>\n  </section>\n\n  <form id=\"book\">\n    <h2>Card for the $199 hold</h2>\n    <label for=\"email\">Email</label>\n    <input id=\"email\" name=\"email\" type=\"email\" autocomplete=\"username\" value=\"zzqa+homeowner@example.com\" required>\n    <label for=\"phone\">Phone, last four</label>\n    <input id=\"phone\" name=\"phoneLast4\" inputmode=\"numeric\" autocomplete=\"off\" maxlength=\"4\" value=\"0000\" required>\n    <label for=\"card\">Card number</label>\n    <input id=\"card\" name=\"cardNumber\" inputmode=\"numeric\" autocomplete=\"cc-number\" placeholder=\"4242 4242 4242 4242\" required>\n    <div class=\"row\">\n      <div>\n        <label for=\"exp-month\">Expiry month</label>\n        <input id=\"exp-month\" name=\"expMonth\" inputmode=\"numeric\" autocomplete=\"cc-exp-month\" value=\"12\" required>\n      </div>\n      <div>\n        <label for=\"exp-year\">Expiry year</label>\n        <input id=\"exp-year\" name=\"expYear\" inputmode=\"numeric\" autocomplete=\"cc-exp-year\" value=\"2030\" required>\n      </div>\n      <div>\n        <label for=\"cvc\">CVC</label>\n        <input id=\"cvc\" name=\"cvc\" inputmode=\"numeric\" autocomplete=\"cc-csc\" value=\"123\" required>\n      </div>\n    </div>\n    <p id=\"form-error\" role=\"alert\"></p>\n    <button type=\"submit\" id=\"place-hold\">Place $199 hold</button>\n  </form>\n\n  <section id=\"result\" hidden>\n    <h2>Hold status</h2>\n    <p id=\"hold-status\" data-status=\"none\"></p>\n    <p class=\"meta\" id=\"hold-detail\"></p>\n    <a class=\"go\" id=\"room-link\" href=\"/consultation-room.html\">Open consultation room</a>\n  </section>\n</main>\n<script>\n(function () {\n  var dealId = 'zzqa-test-deal';\n  var form = document.getElementById('book');\n  var result = document.getElementById('result');\n  var error = document.getElementById('form-error');\n\n  function showBooking(data) {\n    document.getElementById('architect').textContent = data.architect.name + ' · ' + data.architect.firm;\n    var slot = data.slot || {};\n    document.getElementById('slot').textContent = (slot.dateLabel || '') + (slot.timeLabel ? ' · ' + slot.timeLabel : '');\n    var payments = data.services && data.services.payments;\n    var video = data.services && data.services.video;\n    document.getElementById('service-mode').textContent = 'Payments: ' + payments + '. Video: ' + video + '.';\n    document.getElementById('mode-badge').textContent = payments === 'test' ? 'Stripe test' : (payments === 'fake' ? 'Sandbox-fake' : 'Payments unavailable');\n    if (!data.hold || data.hold.status === 'none') return;\n    form.hidden = true;\n    result.hidden = false;\n    var hold = document.getElementById('hold-status');\n    hold.dataset.status = data.hold.status;\n    hold.textContent = 'Hold status: ' + data.hold.status + ' — ' + (data.hold.amountLabel || '$199.00') + ' on Visa •••• ' + (data.hold.last4 || '4242');\n    document.getElementById('hold-detail').textContent = 'Manual capture (' + (data.hold.captureMethod || 'manual') + '). Payments mode: ' + (data.hold.mode || payments) + '. Reference ' + (data.hold.paymentIntentId || '') + '.';\n    if (data.room && data.room.url) document.getElementById('room-link').href = data.room.url;\n  }\n\n  fetch('/api/sandbox-booking/' + dealId).then(function (res) { return res.json(); }).then(showBooking).catch(function () {\n    document.getElementById('service-mode').textContent = 'The booking service did not respond.';\n  });\n\n  form.addEventListener('submit', function (event) {\n    event.preventDefault();\n    error.textContent = '';\n    var button = document.getElementById('place-hold');\n    button.disabled = true;\n    fetch('/api/sandbox-booking/book', {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify({\n        dealId: dealId,\n        email: form.email.value,\n        phoneLast4: form.phoneLast4.value,\n        cardNumber: form.cardNumber.value,\n        expMonth: Number(form.expMonth.value),\n        expYear: Number(form.expYear.value),\n        cvc: form.cvc.value\n      })\n    }).then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })\n      .then(function (out) {\n        if (!out.ok || !out.body.success) {\n          error.textContent = (out.body && out.body.error) || 'The hold was not placed.';\n          button.disabled = false;\n          return;\n        }\n        showBooking(out.body);\n      })\n      .catch(function () {\n        error.textContent = 'The hold could not be placed.';\n        button.disabled = false;\n      });\n  });\n})();\n</script>\n<a href=\"/backend/\" style=\"position:fixed;bottom:12px;left:12px;z-index:2147483646;padding:8px 12px;background:#fff8e8;color:#5e4821;border:1px solid #d4a76a;border-radius:8px;font:12px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px #0001\" aria-label=\"Preview mode: customer actions disabled. Open migration status.\">Preview · Customer actions disabled</a><script src=\"https://i.replit.com/script.js\" async=\"\" data-website-id=\"fae6c2b7-f7a9-4cf1-bd04-d69039fe4526\"></script></body>\n</html>\n"
+    },
+    {
+      "at": "2026-12-03T16:22:34.756Z",
+      "method": "GET",
+      "url": "https://scopify-starter.replit.app/api/sandbox-booking/zzqa-test-deal",
+      "status": 200,
+      "requestBody": "",
+      "responseBody": "{\"success\":true,\"sandbox\":true,\"hubspot\":\"not-used\",\"externalActions\":\"disabled\",\"dealId\":\"zzqa-test-deal\",\"homeowner\":{\"name\":\"ZZQA TestHomeowner\",\"email\":\"zzqa+homeowner@example.com\"},\"architect\":{\"name\":\"Sandbox Architect\",\"firm\":\"Sandbox Studio\"},\"slot\":{\"startAt\":\"2026-12-06T16:00:00.000Z\",\"endAt\":\"2026-12-06T17:00:00.000Z\",\"dateLabel\":\"Sun, 06 Dec 2026\",\"timeLabel\":\"scheduled consultation\"},\"hold\":{\"status\":\"none\",\"amountCents\":19900,\"amountLabel\":\"$199.00\",\"captureMethod\":\"manual\"},\"room\":null,\"services\":{\"payments\":\"fake\",\"paymentsCode\":\"STRIPE_SANDBOX_FAKE\",\"paymentsDetail\":\"Sandbox-fake Stripe hold (STRIPE_SECRET_KEY is not set).\",\"video\":\"fake\",\"videoDetail\":\"Sandbox-fake consultation room (DAILY_API_KEY is not set).\"}}"
+    },
+    {
+      "at": "2026-12-03T16:22:34.888Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/api/sandbox-booking/book",
+      "status": 200,
+      "requestBody": "{\"dealId\":\"zzqa-test-deal\",\"email\":\"zzqa+homeowner@example.com\",\"phoneLast4\":\"0000\",\"cardNumber\":\"4242 4242 4242 4242\",\"expMonth\":12,\"expYear\":2030,\"cvc\":\"123\"}",
+      "responseBody": "{\"success\":true,\"sandbox\":true,\"hubspot\":\"not-used\",\"externalActions\":\"disabled\",\"dealId\":\"zzqa-test-deal\",\"homeowner\":{\"name\":\"ZZQA TestHomeowner\",\"email\":\"zzqa+homeowner@example.com\"},\"architect\":{\"name\":\"Sandbox Architect\",\"firm\":\"Sandbox Studio\"},\"slot\":{\"startAt\":\"2026-12-06T16:00:00.000Z\",\"endAt\":\"2026-12-06T17:00:00.000Z\",\"dateLabel\":\"Sun, 06 Dec 2026\",\"timeLabel\":\"scheduled consultation\"},\"hold\":{\"status\":\"authorized\",\"amountCents\":19900,\"amountLabel\":\"$199.00\",\"last4\":\"4242\",\"brand\":\"visa\",\"captureMethod\":\"manual\",\"paymentIntentId\":\"pi_fake_48a2273b8e0ac9b4\",\"mode\":\"fake\"},\"room\":{\"name\":\"qpo-f0c86816f51b235a98b62b69\",\"url\":\"/consultation-room.html?room=qpo-f0c86816f51b235a98b62b69\",\"dailyUrl\":null,\"mode\":\"fake\"},\"services\":{\"payments\":\"fake\",\"paymentsCode\":\"STRIPE_SANDBOX_FAKE\",\"paymentsDetail\":\"Sandbox-fake Stripe hold (STRIPE_SECRET_KEY is not set).\",\"video\":\"fake\",\"videoDetail\":\"Sandbox-fake consultation room (DAILY_API_KEY is not set).\"}}"
+    }
+  ],
+  "consoleLogs": [
+    {
+      "at": "2026-12-03T16:21:16.711Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "https://scopify-starter.replit.app/"
+    },
+    {
+      "at": "2026-12-03T16:21:17.678Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "https://scopify-starter.replit.app/"
+    },
+    {
+      "at": "2026-12-03T16:21:18.141Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "https://scopify-starter.replit.app/"
+    },
+    {
+      "at": "2026-12-03T16:21:18.334Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "https://scopify-starter.replit.app/"
+    },
+    {
+      "at": "2026-12-03T16:21:18.569Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "https://scopify-starter.replit.app/"
+    },
+    {
+      "at": "2026-12-03T16:21:18.917Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "https://scopify-starter.replit.app/"
+    },
+    {
+      "at": "2026-12-03T16:21:20.054Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "https://scopify-starter.replit.app/"
+    },
+    {
+      "at": "2026-12-03T16:21:20.238Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "https://scopify-starter.replit.app/"
+    },
+    {
+      "at": "2026-12-03T16:21:20.445Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "https://scopify-starter.replit.app/"
+    },
+    {
+      "at": "2026-12-03T16:21:20.817Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "https://scopify-starter.replit.app/"
+    },
+    {
+      "at": "2026-12-03T16:21:21.177Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "https://scopify-starter.replit.app/"
+    },
+    {
+      "at": "2026-12-03T16:21:21.408Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "https://scopify-starter.replit.app/"
+    },
+    {
+      "at": "2026-12-03T16:21:21.707Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "https://scopify-starter.replit.app/"
+    },
+    {
+      "at": "2026-12-03T16:21:22.274Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 ()",
+      "url": "https://scopify-starter.replit.app/"
+    },
+    {
+      "at": "2026-12-03T16:21:22.549Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "https://scopify-starter.replit.app/"
+    },
+    {
+      "at": "2026-12-03T16:22:30.441Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "https://scopify-starter.replit.app/myscopify"
+    },
+    {
+      "at": "2026-12-03T16:22:33.157Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "https://scopify-starter.replit.app/myscopify"
+    }
+  ]
+}
