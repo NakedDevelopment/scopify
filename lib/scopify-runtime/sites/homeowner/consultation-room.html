@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Consultation room — Scopify</title>
+<style>
+  :root { --ink:#f4f1ea; --green:#143326; --panel:#1e4634; --amber:#e6c27a; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--green); color:var(--ink); font:16px/1.5 ui-sans-serif, system-ui, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 28px 20px 48px; }
+  .badge { letter-spacing:.14em; text-transform:uppercase; font-size:12px; font-weight:700; color:var(--amber); }
+  h1 { font-size: 36px; margin: 8px 0; }
+  .stage { margin-top: 20px; min-height: 420px; border-radius: 16px; background: var(--panel); display:flex; align-items:center; justify-content:center; text-align:center; padding: 32px; }
+  .stage p { max-width: 460px; }
+  iframe { width:100%; height: 70vh; min-height: 460px; border:0; border-radius: 16px; background:#000; margin-top: 20px; }
+  a { color: var(--amber); }
+</style>
+</head>
+<body>
+<main>
+  <p class="badge" id="room-mode">Consultation room</p>
+  <h1>Consultation room</h1>
+  <p id="who">ZZQA TestHomeowner</p>
+  <p id="hold-status" data-status="none">Hold status: checking…</p>
+  <p id="when"></p>
+  <div class="stage" id="stage">
+    <p id="placeholder">This placeholder is the sandbox consultation room. No Daily account is connected, and nothing is being recorded.</p>
+  </div>
+</main>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var room = params.get('room');
+  fetch('/api/sandbox-booking/zzqa-test-deal').then(function (res) { return res.json(); }).then(function (data) {
+    if (!data.success || !data.room) {
+      document.getElementById('placeholder').textContent = 'Book the consultation before opening the room.';
+      document.getElementById('hold-status').textContent = 'Hold status: none';
+      return;
+    }
+    if (room && data.room.name !== room) {
+      document.getElementById('placeholder').textContent = 'This link is not the room for the booked consultation.';
+      return;
+    }
+    var fake = data.room.mode !== 'test';
+    document.getElementById('room-mode').textContent = fake ? 'Sandbox-fake consultation room' : 'Daily consultation room';
+    document.getElementById('who').textContent = data.homeowner.name + ' · ' + data.architect.name;
+    var hold = document.getElementById('hold-status');
+    hold.dataset.status = data.hold.status;
+    hold.textContent = 'Hold status: ' + data.hold.status + ' — ' + (data.hold.amountLabel || '$199.00');
+    document.getElementById('when').textContent = (data.slot && data.slot.dateLabel ? data.slot.dateLabel + ' · ' + data.slot.timeLabel : '');
+    if (!fake && data.room.dailyUrl) {
+      document.getElementById('stage').hidden = true;
+      var frame = document.createElement('iframe');
+      frame.title = 'Daily consultation';
+      frame.src = data.room.dailyUrl;
+      document.querySelector('main').appendChild(frame);
+    }
+  }).catch(function () {
+    document.getElementById('placeholder').textContent = 'The consultation room could not be loaded.';
+  });
+})();
+</script>
+</body>
+</html>

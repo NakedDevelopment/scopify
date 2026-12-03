@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Book your consultation — Scopify sandbox</title>
+<style>
+  :root { --green:#1a3d28; --leaf:#2b5b3c; --paper:#f7f4ee; --card:#fff; --line:#d9d1c3; --amber:#8a5a12; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--green); font:16px/1.5 "Iowan Old Style", Palatino, Georgia, serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+  .badge { display:inline-block; letter-spacing:.14em; font:600 12px/1 ui-sans-serif, system-ui, sans-serif; text-transform:uppercase; color:var(--amber); }
+  h1 { font-size: 40px; line-height: 1.1; margin: 8px 0 12px; }
+  h2 { font-size: 22px; margin: 0 0 8px; }
+  section, form { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-top: 16px; }
+  label { display:block; font:600 13px/1.3 ui-sans-serif, system-ui, sans-serif; margin: 12px 0 4px; }
+  input { width:100%; padding: 12px 14px; border:1px solid var(--line); border-radius: 10px; font:16px ui-sans-serif, system-ui, sans-serif; }
+  .row { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  button, .go { display:inline-block; margin-top: 16px; background:var(--leaf); color:#fff; border:0; border-radius: 999px; padding: 12px 18px; font:600 15px ui-sans-serif, system-ui, sans-serif; text-decoration:none; cursor:pointer; }
+  #form-error { color:#8d1d1d; min-height: 1.2em; }
+  #hold-status { font-size: 22px; font-weight: 700; }
+  .meta { color:#5c6b60; font:14px/1.4 ui-sans-serif, system-ui, sans-serif; }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } h1 { font-size: 32px; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="badge" id="mode-badge">Sandbox</p>
+  <h1>Hold your consultation</h1>
+  <p id="who">Signed in as <strong>ZZQA TestHomeowner</strong> (zzqa+homeowner@example.com). This sandbox does not read or write HubSpot.</p>
+  <p class="meta" id="service-mode">Checking payments and video…</p>
+
+  <section>
+    <h2>Matched architect</h2>
+    <p id="architect">Sandbox Architect · Sandbox Studio</p>
+    <p id="slot" class="meta">Loading the offered time…</p>
+    <p class="meta">A $199 authorization hold is placed when you book. It is not a capture. Attend, and the hold is released. The test card is 4242 4242 4242 4242.</p>
+  </section>
+
+  <form id="book">
+    <h2>Card for the $199 hold</h2>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="username" value="zzqa+homeowner@example.com" required>
+    <label for="phone">Phone, last four</label>
+    <input id="phone" name="phoneLast4" inputmode="numeric" autocomplete="off" maxlength="4" value="0000" required>
+    <label for="card">Card number</label>
+    <input id="card" name="cardNumber" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" required>
+    <div class="row">
+      <div>
+        <label for="exp-month">Expiry month</label>
+        <input id="exp-month" name="expMonth" inputmode="numeric" autocomplete="cc-exp-month" value="12" required>
+      </div>
+      <div>
+        <label for="exp-year">Expiry year</label>
+        <input id="exp-year" name="expYear" inputmode="numeric" autocomplete="cc-exp-year" value="2030" required>
+      </div>
+      <div>
+        <label for="cvc">CVC</label>
+        <input id="cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc" value="123" required>
+      </div>
+    </div>
+    <p id="form-error" role="alert"></p>
+    <button type="submit" id="place-hold">Place $199 hold</button>
+  </form>
+
+  <section id="result" hidden>
+    <h2>Hold status</h2>
+    <p id="hold-status" data-status="none"></p>
+    <p class="meta" id="hold-detail"></p>
+    <a class="go" id="room-link" href="/consultation-room.html">Open consultation room</a>
+  </section>
+</main>
+<script>
+(function () {
+  var dealId = 'zzqa-test-deal';
+  var form = document.getElementById('book');
+  var result = document.getElementById('result');
+  var error = document.getElementById('form-error');
+
+  function showBooking(data) {
+    document.getElementById('architect').textContent = data.architect.name + ' · ' + data.architect.firm;
+    var slot = data.slot || {};
+    document.getElementById('slot').textContent = (slot.dateLabel || '') + (slot.timeLabel ? ' · ' + slot.timeLabel : '');
+    var payments = data.services && data.services.payments;
+    var video = data.services && data.services.video;
+    document.getElementById('service-mode').textContent = 'Payments: ' + payments + '. Video: ' + video + '.';
+    document.getElementById('mode-badge').textContent = payments === 'test' ? 'Stripe test' : (payments === 'fake' ? 'Sandbox-fake' : 'Payments unavailable');
+    if (!data.hold || data.hold.status === 'none') return;
+    form.hidden = true;
+    result.hidden = false;
+    var hold = document.getElementById('hold-status');
+    hold.dataset.status = data.hold.status;
+    hold.textContent = 'Hold status: ' + data.hold.status + ' — ' + (data.hold.amountLabel || '$199.00') + ' on Visa •••• ' + (data.hold.last4 || '4242');
+    document.getElementById('hold-detail').textContent = 'Manual capture (' + (data.hold.captureMethod || 'manual') + '). Payments mode: ' + (data.hold.mode || payments) + '. Reference ' + (data.hold.paymentIntentId || '') + '.';
+    if (data.room && data.room.url) document.getElementById('room-link').href = data.room.url;
+  }
+
+  fetch('/api/sandbox-booking/' + dealId).then(function (res) { return res.json(); }).then(showBooking).catch(function () {
+    document.getElementById('service-mode').textContent = 'The booking service did not respond.';
+  });
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    error.textContent = '';
+    var button = document.getElementById('place-hold');
+    button.disabled = true;
+    fetch('/api/sandbox-booking/book', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dealId: dealId,
+        email: form.email.value,
+        phoneLast4: form.phoneLast4.value,
+        cardNumber: form.cardNumber.value,
+        expMonth: Number(form.expMonth.value),
+        expYear: Number(form.expYear.value),
+        cvc: form.cvc.value
+      })
+    }).then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
+      .then(function (out) {
+        if (!out.ok || !out.body.success) {
+          error.textContent = (out.body && out.body.error) || 'The hold was not placed.';
+          button.disabled = false;
+          return;
+        }
+        showBooking(out.body);
+      })
+      .catch(function () {
+        error.textContent = 'The hold could not be placed.';
+        button.disabled = false;
+      });
+  });
+})();
+</script>
+</body>
+</html>
