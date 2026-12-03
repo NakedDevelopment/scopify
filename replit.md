@@ -62,8 +62,8 @@ The original product includes renovation estimates, qualified project outlines, 
 - Secure identity routes are `/architect/sign-in`, `/architect/sign-up`, `/architect/user-portal` and `/architect/account`; `GET /api/auth/session` returns a server-verified identity with no CRM access.
 - The old architect login/signup/password-change handlers return HTTP 410 and no longer read or store HubSpot passwords. The old homeowner phone-last-four login route is also retired at the adapter boundary.
 - Existing live HubSpot passwords and records were not read, imported, changed or deleted as part of the sign-in replacement. Production user linking and rollout are still pending.
-- Stripe connection was dismissed by the user. Payment functions fail explicitly without credentials; no placeholder keys were created.
-- Daily video credentials, webhook configuration, billing/light epochs, original file transfer and production domain cutover remain pending.
+- Sandbox booking (`/sandbox-booking.html`, ZZQA test deal only) places the $199 manual-capture hold through `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` when both are test keys (`sk_test_` / `pk_test_`) and `STRIPE_MODE=test`. A live key or any other mode refuses the booking. With both keys unset, that path records a labeled sandbox-fake hold on card 4242 and does not call Stripe. It does not read or write HubSpot.
+- Consultation rooms use `DAILY_API_KEY`. With that key unset, the sandbox opens a placeholder room at `/consultation-room.html`. Daily webhooks, billing/light epochs, original file transfer and production domain cutover remain pending.
 - **Do not enable customer workflows yet:** managed sign-in is implemented, but the imported CRM functions still require record-level ownership checks before reactivation. Unsigned requests receive HTTP 401; authenticated requests remain blocked by the migration gate. New accounts show Pending access, not the legacy dashboard.
 - Existing photos and cost audits were not present in the archive and have not been transferred from Netlify.
 
