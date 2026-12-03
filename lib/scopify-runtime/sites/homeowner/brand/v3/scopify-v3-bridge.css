@@ -482,11 +482,12 @@ body.v3-room-page .btn {
 .sec-h .em { font-family: var(--serif); font-style: italic; font-weight: 600; color: var(--forest); }
 .sec-lede { font-size: 18px; color: var(--secondary); max-width: 640px; margin: 0 0 44px; }
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.step { background: #fff; border: 1px solid var(--teal-border); border-radius: var(--r-card); padding: 24px 22px; box-shadow: var(--sh-card); }
-.step .num { font-family: var(--serif); font-size: 36px; font-weight: 600; color: var(--teal); line-height: 1; }
-.step h3 { margin: 10px 0 0; font-size: 17px; }
-.step p { margin: 6px 0 0; font-size: 14px; color: var(--secondary); }
-.step .ft { font-size: 12px; color: var(--muted); padding-top: 12px; border-top: 1px solid var(--teal-border); margin-top: 12px; }
+/* Keep landing cards separate from the calculator's horizontal .step controls. */
+.steps > .how-step { display: flex; flex-direction: column; min-width: 0; background: #fff; border: 1px solid var(--teal-border); border-radius: var(--r-card); padding: 24px 22px; box-shadow: var(--sh-card); }
+.how-step .num { font-family: var(--serif); font-size: 36px; font-weight: 600; color: var(--teal); line-height: 1; }
+.how-step h3 { margin: 10px 0 0; font-size: 17px; }
+.how-step p { margin: 6px 0 12px; font-size: 14px; line-height: 1.5; color: var(--secondary); }
+.how-step .ft { display: block; min-height: 49px; font-size: 12px; line-height: 1.5; color: var(--muted); padding: 12px 0 0; border-top: 1px solid var(--teal-border); margin-top: auto; }
 .why { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; padding: 96px 0; }
 .why-item { display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid var(--teal-border); border-radius: var(--r-card); padding: 18px 20px; margin-bottom: 14px; box-shadow: var(--sh-card); }
 .why-item b { display: block; font-size: 15.5px; }
