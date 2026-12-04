@@ -432,7 +432,7 @@
         'yours. You can send it to different architects whenever you\u2019re ready. ' +
         'There\u2019s no charge and no obligation.</p>' +
         '<button type="button" class="btn" ' +
-          'onclick="location.href=\'/qpo?dealId=' + esc(src) + '&amp;returning=1\'">' +
+          'onclick="location.href=\'' + esc((state.deals[0].links && state.deals[0].links.qpo) || '/myscopify') + '\'">' +
           'Send your outline to other architects</button>' +
         '</div>';
     } else {
@@ -510,9 +510,10 @@
       (d.zip ? '<div class="sub">ZIP ' + esc(d.zip) + '</div>' : '') +
       (cost ? '<div class="meta">Estimated construction cost &middot; ' + esc(cost) + '</div>' : '') +
       '<div class="rowfoot">' +
-        '<button type="button" class="btn" data-qpo="' + esc(d.dealId) + '" ' +
-          'onclick="location.href=\'/qpo?dealId=' + esc(d.dealId) + '\'">' +
-          'View Project Outline</button>' +
+        '<a class="btn" data-qpo="' + esc(d.dealId) + '" href="' + esc((d.links && d.links.qpo) || '/myscopify') + '">' +
+          'View Project Outline</a>' +
+        '<a class="btn" data-report="1" href="' + esc((d.links && d.links.report) || '/myscopify') + '" style="margin-left:8px">' +
+          'Open report</a>' +
       '</div>' +
       '<div class="designers" id="designers-' + esc(d.dealId) + '"></div>' +
       '</div>';
@@ -526,9 +527,12 @@
   function hydrateDesigners() {
     state.deals.forEach(function (d) {
       if (!d.zip || !d.dealId) return;
+      var token = '';
+      try { token = new URL(d.links.qpo, location.origin).searchParams.get('t') || ''; } catch (e) {}
       var q = 'zip=' + encodeURIComponent(d.zip) +
               '&email=' + encodeURIComponent(state.email) +
-              '&dealId=' + encodeURIComponent(d.dealId);
+              '&dealId=' + encodeURIComponent(d.dealId) +
+              (token ? '&t=' + encodeURIComponent(token) : '');
       fetch(API + '/match-architects?' + q)
         .then(function (r) { return r.json(); })
         .then(function (j) {

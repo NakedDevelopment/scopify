@@ -715,6 +715,13 @@
 <script src="/light-modal.js?v=2026-11-03"></script>
 <script>
   const API_BASE = 'https://pre-alpha-scopify-backend.netlify.app/.netlify/functions';
+  const scopifyFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    if (typeof input === 'string' && window.scopifyLinkToken && !/[?&]t=/.test(input)) {
+      input += (input.indexOf('?') === -1 ? '?' : '&') + 't=' + encodeURIComponent(window.scopifyLinkToken);
+    }
+    return scopifyFetch(input, init);
+  };
 
   let currentDealId = null;
   // A dealId that arrived in the URL before sign-in (an email link, or the
@@ -782,6 +789,23 @@
       return;
     }
     pendingDealId = params.get('dealId');
+    window.scopifyLinkToken = params.get('t') || '';
+    if (pendingDealId && !window.scopifyLinkToken) {
+      const loading = document.getElementById('loading');
+      if (loading) {
+        loading.style.display = 'block';
+        loading.textContent = 'This link is no longer valid. Sign in at myScopify and open your project from there.';
+      }
+      return;
+    }
+    if (window.scopifyLinkToken) {
+      document.getElementById('loading').style.display = 'block';
+      await loadQPO('');
+      if (window.scopifyLinkToken) {
+        history.replaceState(null, '', '?t=' + encodeURIComponent(window.scopifyLinkToken));
+      }
+      return;
+    }
 
     // Sept 2026: this page used to load any ?dealId= with no credential at
     // all, and only asked for one when the URL was bare. Now it reads the
@@ -858,7 +882,7 @@
       pendingDealId = null;
       hide('login-screen'); hide('deal-picker');
       document.getElementById('loading').style.display = 'block';
-      history.replaceState(null, '', `?dealId=${currentDealId}`);
+      adoptLink(deals.find(d => d.dealId === currentDealId) || deals[0]);
       ScopifySession.startIdleWatch({ held: idleHeld });
       await loadQPO(currentDealId);
       return;
@@ -874,7 +898,7 @@
       currentDealId = deals[0].dealId;
       hide('login-screen');
       document.getElementById('loading').style.display = 'block';
-      history.replaceState(null, '', `?dealId=${currentDealId}`);
+      adoptLink(deals[0]);
       ScopifySession.startIdleWatch({ held: idleHeld });
       await loadQPO(currentDealId);
       return;
@@ -959,15 +983,38 @@
     currentDealId = dealId;
     document.getElementById('deal-picker').style.display = 'none';
     document.getElementById('loading').style.display = 'block';
-    history.replaceState(null, '', `?dealId=${currentDealId}`);
+    adoptLink(null);
     await loadQPO(dealId);
   }
 
   // ── Load QPO ────────────────────────────────────────
+  function adoptLink(deal) {
+    const href = deal && deal.links && deal.links.qpo;
+    if (href) {
+      const token = new URL(href, location.origin).searchParams.get('t');
+      if (token) window.scopifyLinkToken = token;
+    }
+    if (window.scopifyLinkToken) {
+      history.replaceState(null, '', '?t=' + encodeURIComponent(window.scopifyLinkToken));
+    }
+  }
+
+  function withToken(url) {
+    if (!window.scopifyLinkToken || /[?&]t=/.test(url)) return url;
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + 't=' + encodeURIComponent(window.scopifyLinkToken);
+  }
+
   async function loadQPO(dealId) {
     try {
-      const res = await fetch(`${API_BASE}/get-qpo?dealId=${dealId}`);
+      const query = new URLSearchParams();
+      if (dealId) query.set('dealId', dealId);
+      if (window.scopifyLinkToken) query.set('t', window.scopifyLinkToken);
+      const res = await fetch(`${API_BASE}/get-qpo?${query}`);
       const data = await res.json();
+      if (data && data.dealId) {
+        currentDealId = data.dealId;
+        dealId = data.dealId;
+      }
 
       if (!data.success) {
         showError(data.error === 'QPO not found'

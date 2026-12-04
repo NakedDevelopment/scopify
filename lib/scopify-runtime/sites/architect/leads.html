@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Scopify leads</title>
+<style>
+  :root { --forest:#094427; --text:#23292e; --muted:#687f8f; --line:#dbefeb; --sans:-apple-system,"SF Pro Text",Inter,system-ui,sans-serif; --serif:"EB Garamond",Georgia,serif; }
+  body { margin:0; font-family:var(--sans); color:var(--text); background:linear-gradient(135deg,#f0faf8,#fef6f0 50%,#f8f4ff); }
+  main { width:min(720px, calc(100% - 32px)); margin:32px auto 64px; }
+  h1 { font-family:var(--serif); color:var(--forest); font-weight:600; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:15px; padding:16px 18px; margin:12px 0; }
+  .muted { color:var(--muted); }
+  a { color:var(--forest); }
+</style>
+</head>
+<body>
+<main>
+  <p class="muted">Scopify OS</p>
+  <h1 id="title">Your matched leads</h1>
+  <p id="status" class="muted">Loading…</p>
+  <div id="list"></div>
+</main>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var token = params.get('t') || '';
+  var status = document.getElementById('status');
+  var list = document.getElementById('list');
+  if (!token || /dealId=|@/.test(location.search)) {
+    status.textContent = 'This link is not valid.';
+    return;
+  }
+  fetch('.netlify/functions/get-qpos?t=' + encodeURIComponent(token))
+    .then(function (res) { return res.json().then(function (body) { return { code: res.status, body: body }; }); })
+    .then(function (result) {
+      var rows = result.body && result.body.qpos;
+      if (result.code !== 200 || !Array.isArray(rows)) {
+        status.textContent = 'This link is not valid.';
+        return;
+      }
+      status.textContent = rows.length ? 'Leads matched to this practice.' : 'No leads matched to this practice.';
+      list.innerHTML = rows.map(function (row) {
+        var name = row.homeownerName || 'Homeowner';
+        var zip = row.zip || '';
+        return '<article class="card"><h2>' + name + '</h2><p class="muted">' + (zip ? ('ZIP ' + zip) : 'Matched lead') + '</p></article>';
+      }).join('');
+    })
+    .catch(function () { status.textContent = 'This link is not valid.'; });
+})();
+</script>
+</body>
+</html>

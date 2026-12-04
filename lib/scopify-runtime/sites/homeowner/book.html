@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book your Scopify consultation</title>
+<link rel="stylesheet" href="/brand/v3/scopify-v3-tokens.css">
+<style>
+  body { margin:0; font-family:var(--sans); color:var(--text); background:var(--page-gradient); }
+  main { width:min(720px, calc(100% - 32px)); margin:32px auto 64px; }
+  h1 { font-family:var(--serif); color:var(--forest); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:15px; padding:16px 18px; margin-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Consultation booking</h1>
+  <p id="status">Loading…</p>
+  <div id="list"></div>
+</main>
+<script>
+(function () {
+  var token = new URLSearchParams(location.search).get('t') || '';
+  var status = document.getElementById('status');
+  if (!token) { status.textContent = 'This link is not valid.'; return; }
+  fetch('/.netlify/functions/get-consultation-status?t=' + encodeURIComponent(token))
+    .then(function (res) { return res.json().then(function (body) { return { code: res.status, body: body }; }); })
+    .then(function (result) {
+      if (result.code !== 200 || !result.body || result.body.success === false && result.body.code) {
+        status.textContent = 'This link is not valid.';
+        return;
+      }
+      var rows = result.body.consultations || [];
+      status.textContent = rows.length ? 'Booking status for your project.' : 'No consultation is booked yet. Your outline is still yours.';
+      document.getElementById('list').innerHTML = rows.map(function (row) {
+        return '<article class="card"><strong>' + (row.architectName || row.architectFirm || 'Architect') + '</strong><p>' + (row.status || '') + '</p></article>';
+      }).join('');
+    })
+    .catch(function () { status.textContent = 'This link is not valid.'; });
+})();
+</script>
+</body>
+</html>

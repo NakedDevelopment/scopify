@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Scopify report</title>
+<link rel="stylesheet" href="/brand/v3/scopify-v3-tokens.css">
+<style>
+  body { margin:0; font-family:var(--sans); color:var(--text); background:var(--page-gradient); }
+  main { width:min(720px, calc(100% - 32px)); margin:32px auto 64px; }
+  h1 { font-family:var(--serif); color:var(--forest); font-weight:600; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:15px; padding:20px; }
+  dt { color:var(--muted); font-size:13px; }
+  dd { margin:0 0 12px; }
+</style>
+</head>
+<body>
+<main>
+  <p style="color:var(--teal);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700">Project report</p>
+  <h1 id="title">Your report</h1>
+  <p id="status"></p>
+  <div class="card"><dl id="facts"></dl></div>
+</main>
+<script>
+(function () {
+  var token = new URLSearchParams(location.search).get('t') || '';
+  var status = document.getElementById('status');
+  var facts = document.getElementById('facts');
+  if (!token) { status.textContent = 'This link is not valid.'; return; }
+  fetch('/.netlify/functions/get-qpo?t=' + encodeURIComponent(token))
+    .then(function (res) { return res.json().then(function (body) { return { code: res.status, body: body }; }); })
+    .then(function (result) {
+      if (result.code !== 200 || !result.body || !result.body.success) {
+        status.textContent = 'This link is not valid.';
+        return;
+      }
+      var p = result.body.properties || {};
+      document.getElementById('title').textContent = p.qpo_homeowner_address || 'Your project';
+      status.textContent = p.qpo_scope_summary || 'Qualified Project Outline';
+      var rows = [
+        ['Homeowner', p.qpo_homeowner_name || ''],
+        ['ZIP', p.qpo_homeowner_zip || ''],
+        ['City', p.homeowner_city || ''],
+        ['Low end', p.qpo_low_end_cost || ''],
+        ['Total', p.qpo_total_cost || '']
+      ];
+      facts.innerHTML = rows.map(function (row) {
+        return '<dt>' + row[0] + '</dt><dd>' + String(row[1]) + '</dd>';
+      }).join('');
+    })
+    .catch(function () { status.textContent = 'This link is not valid.'; });
+})();
+</script>
+</body>
+</html>

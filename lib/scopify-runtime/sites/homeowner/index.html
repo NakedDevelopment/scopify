@@ -3997,7 +3997,7 @@ function lockedHtml(){
     '<h1>This outline is with an architect now.</h1>' +
     '<p class="lede">An architect has accepted your project, so scope changes happen with them during ' +
       'your consultation rather than here. Nothing you did is lost.</p>' +
-    '<p><a class="go" href="/qpo.html?dealId=' + encodeURIComponent(S.dealId) + '" ' +
+    '<p><a class="go" href="' + (S.qpoUrl || '/myscopify') + '" ' +
       'style="display:inline-block;text-decoration:none">Back to my outline \u2192</a></p>' +
     '</div>';
 }
@@ -4254,7 +4254,7 @@ function saveAndExit(){
     okLabel: 'Leave',
     onOk: function(){
       S.leaving = true;
-      window.location.href = S.dealId ? '/qpo.html?dealId=' + encodeURIComponent(S.dealId) : '/qpo.html';
+      window.location.href = S.qpoUrl || '/myscopify';
     }
   };
   render();
@@ -4683,7 +4683,7 @@ function boot(){
       // creates a SECOND deal on the same email and ZIP.
       byId('boot').innerHTML = '<h1 style="font-size:26px">We couldn\u2019t reopen that outline.</h1>' +
         '<p class="lede" style="margin:12px auto 22px">' + esc(err.message) + '</p>' +
-        '<p><a class="go" href="/qpo.html?dealId=' + encodeURIComponent(dealId) + '" ' +
+        '<p><a class="go" href="/myscopify" ' +
         'style="display:inline-block;text-decoration:none">Back to my outline</a></p>';
     });
 }
@@ -4878,7 +4878,8 @@ function doSubmit(){
     .then(function(res){
       if(res.ok && res.j.success && res.j.dealId){
         S.leaving = true;
-        var dest = '/qpo.html?dealId=' + encodeURIComponent(res.j.dealId);
+        var dest = res.j.qpoUrl || '/myscopify';
+        S.qpoUrl = dest;
         // The credential they just typed IS the sign-in. Stamp the shared
         // session now — post-generation only, and only the credential — so
         // qpo.html opens without asking for what was entered ten seconds ago.

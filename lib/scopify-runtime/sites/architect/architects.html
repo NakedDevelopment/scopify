@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scopify for architects</title>
+<meta name="description" content="Scopify sends architects homeowners who already have a written scope and a local construction cost range.">
+<style>
+  :root {
+    --forest: #094427;
+    --teal: #129788;
+    --text: #23292e;
+    --secondary: #3b4751;
+    --muted: #687f8f;
+    --line: #dbefeb;
+    --wash: #effafc;
+    --page: linear-gradient(135deg, #f0faf8 0%, #fef6f0 50%, #f8f4ff 100%);
+    --sans: -apple-system, "SF Pro Display", "SF Pro Text", Inter, system-ui, "Helvetica Neue", Arial, sans-serif;
+    --serif: "EB Garamond", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100dvh;
+    font-family: var(--sans);
+    color: var(--text);
+    background: var(--page);
+  }
+  a { color: inherit; }
+  header, main, footer { width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; }
+  .brand svg { display: block; }
+  .word { font-family: var(--serif); font-size: 28px; color: var(--forest); }
+  .os { margin-left: 8px; font-size: 13px; letter-spacing: 0.14em; color: var(--teal); }
+  nav { display: flex; gap: 10px; align-items: center; }
+  .btn, .ghost {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 18px; border-radius: 57px;
+    text-decoration: none; font-weight: 650; font-size: 15px;
+  }
+  .btn { background: var(--forest); color: #fff; }
+  .ghost { background: #fff; color: var(--forest); border: 1px solid var(--line); }
+  .hero { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 36px; align-items: center; padding: 28px 0 64px; }
+  .eyebrow { margin: 0 0 12px; color: var(--teal); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  h1 { margin: 0; font-family: var(--serif); font-size: clamp(40px, 6vw, 64px); line-height: 1.02; font-weight: 600; color: var(--forest); }
+  .lede { font-size: 18px; line-height: 1.55; color: var(--secondary); max-width: 38rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .card { background: rgba(255,255,255,0.86); border: 1px solid var(--line); border-radius: 18px; padding: 28px; box-shadow: 0 5px 11px rgba(0,0,0,0.06); }
+  .card h2 { margin: 0 0 8px; font-family: var(--serif); font-size: 28px; color: var(--forest); }
+  .card p, .points p { color: var(--secondary); line-height: 1.5; }
+  .points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding-bottom: 72px; }
+  .points article { background: #fff; border: 1px solid var(--line); border-radius: 15px; padding: 20px; }
+  .points h3 { margin: 0 0 8px; font-size: 16px; }
+  footer { padding: 0 0 40px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 800px) {
+    header { align-items: flex-start; flex-direction: column; }
+    .hero, .points { grid-template-columns: 1fr; }
+    nav { width: 100%; }
+    nav a { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/architects" aria-label="Scopify for architects">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#094427"/>
+      <path d="M8 22 V10 h4.2 c3.4 0 5.4 1.7 5.4 4.3 0 2.6-2 4.3-5.4 4.3H11.2V22H8zm3.2-6.2h1c1.6 0 2.5-.7 2.5-1.9s-.9-1.8-2.5-1.8h-1v3.7zM19 22l4.6-12H27l-4.7 12H19z" fill="#fff"/>
+    </svg>
+    <span class="word">Scopify</span><span class="os">OS</span>
+  </a>
+  <nav>
+    <a class="ghost" href="/architect/sign-in">Sign in</a>
+    <a class="btn" href="/architect/sign-up">Create account</a>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <p class="eyebrow">For architects</p>
+      <h1>Meet homeowners who already know the number.</h1>
+      <p class="lede">Homeowners use Scopify to describe a renovation and request a consultation. You receive a Qualified Project Outline with a local cost range, then decide whether the project fits your practice.</p>
+      <div class="actions">
+        <a class="btn" id="cta-signup" href="/architect/sign-up">Create your practice account</a>
+        <a class="ghost" id="cta-signin" href="/architect/sign-in">Sign in to Scopify OS</a>
+      </div>
+    </div>
+    <aside class="card">
+      <h2>What you open in Scopify OS</h2>
+      <p>Managed sign-in for your practice. Leads matched to you, not to every architect on the platform. Consultations, contracts, and cost audits stay on the projects you accept.</p>
+    </aside>
+  </section>
+  <section class="points">
+    <article>
+      <h3>A scope before the first call</h3>
+      <p>The outline is room by room: what the household wants, and a construction range for their ZIP.</p>
+    </article>
+    <article>
+      <h3>Only your matches</h3>
+      <p>A lead link opens the projects matched to your practice. Another architect’s link does not.</p>
+    </article>
+    <article>
+      <h3>Sign in when you are ready</h3>
+      <p>Create an account, verify your email, and come back to the same Scopify OS door.</p>
+    </article>
+  </section>
+</main>
+<footer>Scopify for architects. Homeowners start at the main Scopify page.</footer>
+</body>
+</html>
