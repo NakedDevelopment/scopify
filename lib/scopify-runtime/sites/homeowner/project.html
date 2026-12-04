@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Scopify project</title>
+<link rel="stylesheet" href="/brand/v3/scopify-v3-tokens.css">
+<style>
+  body { margin:0; font-family:var(--sans); color:var(--text); background:var(--page-gradient); }
+  main { width:min(720px, calc(100% - 32px)); margin:32px auto 64px; }
+  h1 { font-family:var(--serif); color:var(--forest); }
+  a.btn { display:inline-flex; margin:8px 8px 0 0; background:var(--forest); color:#fff; text-decoration:none; border-radius:57px; padding:12px 18px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Your project</h1>
+  <p id="status"></p>
+  <div id="actions"></div>
+</main>
+<script>
+(function () {
+  var token = new URLSearchParams(location.search).get('t') || '';
+  var status = document.getElementById('status');
+  if (!token) { status.textContent = 'This link is not valid.'; return; }
+  fetch('/.netlify/functions/get-qpo?t=' + encodeURIComponent(token))
+    .then(function (res) { return res.json().then(function (body) { return { code: res.status, body: body }; }); })
+    .then(function (result) {
+      if (result.code !== 200 || !result.body || !result.body.success) {
+        status.textContent = 'This link is not valid.';
+        return;
+      }
+      var p = result.body.properties || {};
+      document.getElementById('title').textContent = p.qpo_homeowner_address || 'Your project';
+      status.textContent = (p.qpo_homeowner_name || 'Homeowner') + (p.qpo_homeowner_zip ? ' · ZIP ' + p.qpo_homeowner_zip : '');
+    })
+    .catch(function () { status.textContent = 'This link is not valid.'; });
+})();
+</script>
+</body>
+</html>
