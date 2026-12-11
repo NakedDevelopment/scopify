@@ -32,6 +32,8 @@ Migration of the supplied Scopify homeowner site, architect portal and backend, 
 - `lib/scopify-runtime/sites/` — supplied homeowner, architect and backend sources/assets
 - `lib/scopify-runtime/index.cjs` — three app factories
 - `lib/scopify-runtime/shim.cjs` — function adapter, static-file protection and migration safety gate
+- `lib/scopify-runtime/route-policy.cjs` — per-route class table. `SCOPIFY_CUSTOMER_ROUTES` defaults to `closed`
+- `lib/scopify-runtime/host-router.cjs` — in-process map for `app.`, `os.`, `img.`, `beta.`, and the preview hosts. No DNS and no outbound calls
 - `lib/scopify-runtime/urls.cjs` — request-local host/prefix rewriting
 - `lib/scopify-runtime/connectors.cjs`, `hubspot.cjs` — connected-service adapters
 - `lib/scopify-runtime/auth.cjs`, `clerkProxyMiddleware.mts` — managed authentication, session identity and canonical production proxy
@@ -44,7 +46,7 @@ Migration of the supplied Scopify homeowner site, architect portal and backend, 
 - Services share a compatibility runtime but retain independent entrypoints.
 - The user confirmed that the connected HubSpot account is **live**, not a test portal. Do not use it for migration tests. Use local stubs or a separate test portal, and keep customer actions disabled until authentication is secured and production access is explicitly approved.
 - Managed signup grants identity only, never practice/admin access. CRM association must be approved server-side; do not infer ownership from browser storage, submitted IDs or email matching against live HubSpot.
-- Customer functions remain unconditionally gated until each route has a record-level authorization policy. Changing `SCOPIFY_EXTERNAL_ACTIONS` alone must never unlock the imported functions.
+- Customer functions stay closed until each route has a record-level authorization policy. `SCOPIFY_CUSTOMER_ROUTES` defaults to `closed` (unset means the same). In that mode the migration gate is unchanged, including `503 MIGRATION_SAFE_MODE` for a signed-in caller. `sandbox` opens only routes classed `homeowner-token` or `architect-token`, and only for a valid signed link, and only when the CRM target is `sandbox-fake` or portal `248238808`. Portal `242039746`, an unknown portal, or any other CRM target leaves those routes at 503. `live` is not implemented and throws "not enabled in this build". Changing `SCOPIFY_EXTERNAL_ACTIONS` alone must never unlock the imported functions.
 - Keep scheduled jobs disabled until the existing Netlify scheduler has been stopped and a single production runner has been deliberately selected.
 
 ## Sandbox CRM
@@ -56,7 +58,7 @@ The Replit HubSpot connector is the live portal `242039746`. The runtime never c
 - `SCOPIFY_CRM_MODE=sandbox-fake` — in-process CRM used when the token is absent. The token wins when both are set.
 - With neither, production hosts stay closed: writes return HTTP 403 and searches return an empty list. Preview hosts (`scopify-starter.replit.app`, `*.replit.dev`, `localhost`, `127.0.0.1`) default to `sandbox-fake` so the homeowner flow runs in memory and never calls `api.hubapi.com`. `HUBSPOT_ACCESS_TOKEN` and `HUBSPOT_TOKEN` are ignored. Portal `242039746` is still refused.
 - `node scripts/seed-hubspot-sandbox.mjs` creates the custom properties and three ZZQA architects in ZIP `07042`. It is safe to run again. Private-app scopes: `crm.objects.contacts.read`, `crm.objects.contacts.write`, `crm.objects.deals.read`, `crm.objects.deals.write`, `crm.schemas.contacts.read`, `crm.schemas.contacts.write`, `crm.schemas.deals.read`, `crm.schemas.deals.write`.
-- Keep `SCOPIFY_EXTERNAL_ACTIONS=disabled`, `DISABLE_CRON=1`, and `STRIPE_MODE=test`.
+- Keep `SCOPIFY_EXTERNAL_ACTIONS=disabled`, `DISABLE_CRON=1`, `STRIPE_MODE=test`, and `SCOPIFY_CUSTOMER_ROUTES=closed`. `sandbox` is the only other value this build implements, and it still refuses the live portal. `live` is not enabled.
 
 ## Product
 
@@ -68,14 +70,14 @@ The original product includes renovation estimates, qualified project outlines, 
 - Backend loads 44 original functions; architect portal loads 11.
 - `/` is Homeowner, `/architect/` is Architect, `/backend/` is Backend status/uploads.
 - All 21 market landing routes are preserved.
-- `DISABLE_CRON=1`, `STRIPE_MODE=test`, and `SCOPIFY_EXTERNAL_ACTIONS=disabled` are intentional safety settings.
+- `DISABLE_CRON=1`, `STRIPE_MODE=test`, `SCOPIFY_EXTERNAL_ACTIONS=disabled`, and `SCOPIFY_CUSTOMER_ROUTES=closed` are intentional safety settings.
 - HubSpot/Gmail adapters are wired but have not been exercised against a real test account. Adapter serialization was checked using local stub responses only.
 - Secure identity routes are `/architect/sign-in`, `/architect/sign-up`, `/architect/user-portal` and `/architect/account`; `GET /api/auth/session` returns a server-verified identity with no CRM access.
 - The old architect login/signup/password-change handlers return HTTP 410 and no longer read or store HubSpot passwords. The old homeowner phone-last-four login route is also retired at the adapter boundary.
 - Existing live HubSpot passwords and records were not read, imported, changed or deleted as part of the sign-in replacement. Production user linking and rollout are still pending.
 - Sandbox booking (`/sandbox-booking.html`, ZZQA test deal only) places the $199 manual-capture hold through `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` when both are test keys (`sk_test_` / `pk_test_`) and `STRIPE_MODE=test`. A live key or any other mode refuses the booking. With both keys unset, that path records a labeled sandbox-fake hold on card 4242 and does not call Stripe. It does not read or write HubSpot.
 - Consultation rooms use `DAILY_API_KEY`. With that key unset, the sandbox opens a placeholder room at `/consultation-room.html`. Daily webhooks, billing/light epochs, original file transfer and production domain cutover remain pending.
-- **Do not enable customer workflows yet:** managed sign-in is implemented, but the imported CRM functions still require record-level ownership checks before reactivation. Unsigned requests receive HTTP 401; authenticated requests remain blocked by the migration gate. New accounts show Pending access, not the legacy dashboard.
+- **Do not enable customer workflows yet:** `SCOPIFY_CUSTOMER_ROUTES` stays `closed` unless someone is deliberately exercising the sandbox. With `closed`, unsigned requests still receive HTTP 401 and authenticated requests still receive `503 MIGRATION_SAFE_MODE`. With `sandbox` plus `SCOPIFY_CRM_MODE=sandbox-fake` (or portal `248238808`), a signed homeowner or architect link can open only the routes classed for that token. Every other customer route stays on the legacy gate. `SCOPIFY_CUSTOMER_ROUTES=live` is not enabled in this build. New accounts show Pending access until `publicMetadata.scopify` is approved, has a role, a numeric `contactId`, and a matching verified email. `scripts/link-architect-sandbox.mjs` prints that metadata for a ZZQA architect and does not call Clerk unless `--apply` is passed with a dev key. It refuses `sk_live_`. A production Clerk instance is not part of this build. Homeowner sign-in stays email plus last 4.
 - Existing photos and cost audits were not present in the archive and have not been transferred from Netlify.
 
 ## Gotchas
