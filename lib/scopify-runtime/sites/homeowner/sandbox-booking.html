@@ -68,7 +68,11 @@
     <h2>Hold status</h2>
     <p id="hold-status" data-status="none"></p>
     <p class="meta" id="hold-detail"></p>
+    <p id="release-message"></p>
+    <p id="deal-state" data-qpo-status="open"></p>
+    <p id="architect-side"></p>
     <a class="go" id="room-link" href="/consultation-room.html">Open consultation room</a>
+    <button type="button" id="decline" hidden>Decline consultation</button>
   </section>
 </main>
 <script>
@@ -87,16 +91,31 @@
     document.getElementById('service-mode').textContent = 'Payments: ' + payments + '. Video: ' + video + '.';
     document.getElementById('mode-badge').textContent = payments === 'test' ? 'Stripe test' : (payments === 'fake' ? 'Sandbox-fake' : 'Payments unavailable');
     if (!data.hold || data.hold.status === 'none') return;
-    form.hidden = true;
+    form.hidden = data.hold.status === 'authorized' || data.hold.status === 'captured';
+    document.getElementById('place-hold').disabled = form.hidden;
     result.hidden = false;
     var hold = document.getElementById('hold-status');
     hold.dataset.status = data.hold.status;
     hold.textContent = 'Hold status: ' + data.hold.status + ' — ' + (data.hold.amountLabel || '$199.00') + ' on Visa •••• ' + (data.hold.last4 || '4242');
     document.getElementById('hold-detail').textContent = 'Manual capture (' + (data.hold.captureMethod || 'manual') + '). Payments mode: ' + (data.hold.mode || payments) + '. Reference ' + (data.hold.paymentIntentId || '') + '.';
     if (data.room && data.room.url) document.getElementById('room-link').href = data.room.url;
+    document.getElementById('release-message').textContent = data.homeownerMessage || '';
+    var dealState = document.getElementById('deal-state');
+    var qpoStatus = data.deal && data.deal.qpoStatus ? data.deal.qpoStatus : 'open';
+    dealState.dataset.qpoStatus = qpoStatus;
+    dealState.textContent = qpoStatus === 'open' ? '' : ('Deal state: ' + qpoStatus);
+    document.getElementById('architect-side').textContent = data.architectMessage || '';
+    var decline = document.getElementById('decline');
+    var canDecline = data.hold && data.hold.status === 'authorized';
+    decline.hidden = !canDecline;
+    decline.style.display = canDecline ? 'inline-block' : 'none';
   }
 
-  fetch('/api/sandbox-booking/' + dealId).then(function (res) { return res.json(); }).then(showBooking).catch(function () {
+  function refresh() {
+    return fetch('/api/sandbox-booking/status').then(function (res) { return res.json(); }).then(showBooking);
+  }
+
+  refresh().catch(function () {
     document.getElementById('service-mode').textContent = 'The booking service did not respond.';
   });
 
@@ -131,6 +150,30 @@
         button.disabled = false;
       });
   });
+
+  document.getElementById('decline').addEventListener('click', function () {
+    var button = document.getElementById('decline');
+    button.disabled = true;
+    fetch('/api/sandbox-booking/decline', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
+      .then(function (out) {
+        button.disabled = false;
+        if (!out.ok || !out.body.success) {
+          error.textContent = (out.body && out.body.error) || 'The hold was not released.';
+          return;
+        }
+        showBooking(out.body);
+      })
+      .catch(function () {
+        button.disabled = false;
+        error.textContent = 'The hold could not be released.';
+      });
+  });
+
+  setInterval(function () {
+    if (result.hidden) return;
+    refresh().catch(function () {});
+  }, 1500);
 })();
 </script>
 </body>
