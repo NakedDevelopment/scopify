@@ -2,7 +2,7 @@
 
 Base: `http://127.0.0.1:5191`
 
-Local HEAD a7dbc83. Health sha a7dbc83.
+Health sha a7dbc83. That is git HEAD at server boot (a7dbc83). A sign-off commit made after the servers start is not part of this sha.
 
 Flags for this run: `SCOPIFY_EXTERNAL_ACTIONS=disabled`, `DISABLE_CRON=1`, `STRIPE_MODE=test`, `SCOPIFY_CRM_MODE=sandbox-fake`, `SCOPIFY_CUSTOMER_ROUTES=closed`, `SCOPIFY_MAILER=outbox`, `SCOPIFY_DB_MIRROR=off`.
 

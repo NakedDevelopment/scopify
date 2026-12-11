@@ -191,7 +191,7 @@ try {
   const localSha = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout.trim();
   const remoteNote = requestedBase
     ? `Published health sha ${healthSha || 'unavailable'}. Local HEAD ${localSha}. ${healthSha && healthSha !== localSha ? 'Published build is not this main commit, so this run is not a pass for main.' : ''}`
-    : `Local HEAD ${localSha}. Health sha ${healthSha || 'unavailable'}.`;
+    : `Health sha ${healthSha || 'unavailable'}. That is git HEAD at server boot (${localSha}). A sign-off commit made after the servers start is not part of this sha.`;
 
   async function run(id, title, fn) {
     const shots = [];
