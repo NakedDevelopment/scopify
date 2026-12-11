@@ -1,6 +1,6 @@
 # HubSpot field parity
 
-Generated: 2026-12-11T02:59:34.205Z
+Generated: 2026-12-11T03:08:54.310Z
 
 Compared with the sandbox catalog fixture in `lib/scopify-runtime/sandbox-catalog.cjs`, plus the standard HubSpot properties this code reads and writes.
 
