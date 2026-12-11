@@ -7,6 +7,7 @@ import { useGetAuthSession, getGetAuthSessionQueryKey } from "@workspace/api-cli
 import { ArrowRight, ArrowLeft, LogOut, RefreshCw, ShieldCheck, UserCog } from "lucide-react";
 import { queryClient } from "./lib/queryClient";
 import { ScopifyOsApp } from "./os/ScopifyOsApp";
+import { architectAuthOptionsReady } from "./architect-auth-options.mjs";
 
 // REQUIRED — copy verbatim. Resolves the key from window.location.hostname so the
 // same build serves multiple Clerk custom domains. Do not inline the env var, leave
@@ -33,6 +34,14 @@ function stripBase(path: string): string {
 
 if (!clerkPubKey) {
   throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY in .env file");
+}
+
+// Both options stay on Clerk's card: Continue with Google and email.
+// Do not detect whether an address is a Google account. The "Development mode"
+// label is Clerk's dev-instance badge and goes away only with a production
+// Clerk instance (blocked; not switched on here).
+if (!architectAuthOptionsReady()) {
+  throw new Error("Architect sign-in must keep Continue with Google and the email option");
 }
 
 // Legacy browser-stored "sessions" are never trusted; purge them once on load.
@@ -239,7 +248,8 @@ function AuthFrame({ children }: { children: ReactNode }) {
 function SignInPage() {
   return (
     <AuthFrame>
-      {/* path must be the full browser path — Clerk reads window.location.pathname directly */}
+      {/* path must be the full browser path — Clerk reads window.location.pathname directly.
+          Clerk shows Continue with Google and the email field. Both stay. */}
       <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} fallbackRedirectUrl={`${basePath}/user-portal`} />
     </AuthFrame>
   );

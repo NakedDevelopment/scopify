@@ -688,19 +688,29 @@
   .banner.bad{background:var(--red-bg);color:var(--red)}
   .banner strong{display:block;margin-bottom:3px}
 
-  /* Corner lot (14 Oct 2026). Asked once at the top of Additions; each
-     addition card then asks whether it reaches into a front yard. */
-  .corner{background:var(--wash);border-radius:10px;padding:14px 16px;margin:0 0 26px;color:var(--forest)}
-  .corner h3{margin:0 0 6px;font-size:16px;letter-spacing:-.01em;text-wrap:balance}
+  /* Corner lot (14 Oct 2026). A required card at the top of Additions;
+     each addition card then asks whether it reaches into a front yard. */
+  .corner{background:var(--wash);border:1.5px solid var(--line);border-radius:10px;
+    padding:12px 16px 16px;margin:0 0 26px;color:var(--forest);width:100%;
+    min-inline-size:0;scroll-margin-top:16px}
+  .corner legend{font-size:16px;font-weight:700;letter-spacing:-.01em;padding:0 4px;text-wrap:balance}
   .corner p{margin:0 0 12px;font-size:13.5px;line-height:1.55;text-wrap:pretty}
+  .corner .corner-req{margin:2px 0 8px;font-size:11px;font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--ink-soft)}
   /* Yes / No, both required (28 Oct 2026): a single checkbox let a corner
      lot pass as "not a corner" just by being missed. */
   .yn{display:flex;gap:8px;margin-top:4px}
   .yn .segpill{flex:0 0 auto;min-width:84px}
+  .corner-choices{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+  .corner-err{flex:1 1 220px;margin:0;font-size:13.5px;font-weight:600;line-height:1.45;color:var(--red)}
   .corner.need,.fy.need{outline:2px solid var(--red);outline-offset:2px}
+  .yn label.segpill{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .yn label.segpill input{margin:0;width:16px;height:16px;accent-color:var(--forest);flex:0 0 auto}
+  .yn label.segpill:focus-within{outline:2px solid var(--forest);outline-offset:2px}
   .fy .fy-q{font-size:14px;font-weight:600;margin:0 0 8px}
-  .corner label,.fy label{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:600;cursor:pointer}
-  .corner input,.fy input{margin-top:2px;flex:0 0 auto;accent-color:var(--forest);width:16px;height:16px}
+  .fy label{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:600;cursor:pointer}
+  .fy input{margin-top:2px;flex:0 0 auto;accent-color:var(--forest);width:16px;height:16px}
+  .foot .ferr a{color:var(--red);font-weight:700}
   .fy{border:1.5px dashed #B8975B;border-radius:10px;padding:11px 14px;margin:10px 0 14px;color:var(--forest)}
   .fy.on{border-style:solid;background:var(--amber-bg)}
   .fy-note{margin:8px 0 0 26px;font-size:13px;line-height:1.5;color:var(--amber);text-wrap:pretty}
@@ -1837,6 +1847,7 @@ var BACK_LABEL = ['landing', 'start', 'renovations', 'additions', 'upgrades'];
 
 function foot(backLabel, backStep, count, goLabel, goStep, ghost){
   return '<div class="foot">' +
+    footMessages(null) +
     (backStep == null ? '<span></span>' :
       '<button class="go back" data-step="' + backStep + '">\u2190 Back to ' +
         esc(BACK_LABEL[backStep]) + '</button>') +
@@ -1869,7 +1880,7 @@ function sectionFoot(sec, step){
     : (empty ? (sec === 'house' ? 'No whole-house work' : 'No ' + SECTION_WORD[sec])
              : 'That\u2019s all my ' + SECTION_WORD[sec]);
   return '<div class="foot">' +
-    (S.bandError ? '<p class="ferr" role="alert">' + esc(S.bandError) + '</p>' : '') +
+    footMessages(sec) +
     '<button class="go back" data-step="' + (step - 1) + '">\u2190 Back to ' + esc(BACK_LABEL[step - 1]) + '</button>' +
     '<button class="go" data-reveal="' + sec + '"' + (busy ? ' disabled' : '') + '>' + esc(label) +
       (busy ? '' : ' \u2192') + '</button>' +
@@ -1890,8 +1901,7 @@ function revealSection(sec){
     }
   }
   if(sec === 'addition'){
-    var blk = additionsBlocker();
-    if(blk){ S.bandError = blk; flagAdditions(); return; }
+    if(additionsBlocker()){ flagAdditions(); return; }
   }
   if(sec === 'house'){
     var unplaced = houseUps().filter(function(u){ return UPGRADE_FLOORS.indexOf(u.floor) === -1; });
@@ -3581,25 +3591,84 @@ function additionsBlocker(){
     return 'Answer whether each addition extends into a front yard first.';
   return '';
 }
-function flagAdditions(msg){
+function cornerLotMissing(){
+  return spacesIn('addition').length > 0 && S.form.cornerLot == null;
+}
+// The corner-lot failure is a link in the sticky footer. Other blockers
+// (front yard, and anything else that sets bandError) stay plain text.
+function footMessages(sec){
+  var onAdditions = sec === 'addition' || (sec == null && S.step === 3);
+  if(onAdditions && cornerLotMissing() && S.needCorner){
+    return '<p class="ferr" id="corner-lot-bottom">' +
+      '<a href="#cornerq" data-focus-corner="1">Answer the corner-lot question above</a></p>';
+  }
+  if(S.bandError) return '<p class="ferr" role="alert">' + esc(S.bandError) + '</p>';
+  return '';
+}
+function focusCornerQuestion(){
+  var card = document.getElementById('cornerq');
+  if(card && card.scrollIntoView) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  var first = document.getElementById('corner-lot-yes');
+  if(first){
+    try { first.focus({ preventScroll: true }); }
+    catch (err) { first.focus(); }
+  }
+}
+function flagAdditions(){
+  var corner = cornerLotMissing();
   S.needCorner = true;
+  S.bandError = corner ? '' : additionsBlocker();
   render();
   setTimeout(function(){
-    var el = document.querySelector('.corner.need, .fy.need');
+    if(corner){ focusCornerQuestion(); return; }
+    var el = document.querySelector('.fy.need');
     if(el){ var top = el.getBoundingClientRect().top + window.scrollY - 20;
       window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); }
   }, 30);
 }
+function applyCornerAnswer(yes){
+  if(S.form.cornerLot !== yes){
+    S.form.cornerLot = yes;
+    S.spaces.forEach(function(x){ if(x.mode === 'addition') x.frontYard = yes ? null : false; });
+  }
+  if(!additionsBlocker()){
+    S.bandError = '';
+    S.needCorner = false;
+  } else if(S.needCorner && S.form.cornerLot != null){
+    S.bandError = additionsBlocker();
+  }
+  render();
+  var again = document.getElementById(yes ? 'corner-lot-yes' : 'corner-lot-no');
+  if(again) again.focus();
+}
 
 function cornerLotHtml(){
   var need = S.needCorner && S.form.cornerLot == null;
-  return '<div class="corner' + (need ? ' need' : '') + '" id="cornerq">' +
-    '<h3>Is the house on a corner lot?</h3>' +
-    '<p>A corner lot usually has two front yards, each facing one street. And what you may think is a "side yard" is actually a front yard.' +
+  var described = 'corner-lot-help' + (need ? ' corner-lot-error' : '');
+  function radio(id, value, label, on){
+    return '<label class="segpill' + (on ? ' on' : '') + '">' +
+      '<input type="radio" name="cornerLot" id="' + id + '" value="' + value + '"' +
+        (on ? ' checked' : '') + ' data-cornerans="1">' +
+      '<span>' + label + '</span></label>';
+  }
+  return '<fieldset class="corner' + (need ? ' need' : '') + '" id="cornerq" role="radiogroup"' +
+    ' aria-labelledby="corner-lot-legend" aria-required="true" aria-invalid="' + (need ? 'true' : 'false') + '"' +
+    ' aria-describedby="' + described + '">' +
+    '<legend id="corner-lot-legend">Is the house on a corner lot?</legend>' +
+    '<p class="corner-req">Required</p>' +
+    '<p id="corner-lot-help">A corner lot usually has two front yards, each facing one street. And what you may think is a "side yard" is actually a front yard.' +
       ' Most towns require front yards remain free of house construction, so additions you want to build in a front yard may require special permission from the town. ' +
       'Take note: such "applications for variance relief" can be time-consuming, expensive, and often denied. An architect can advise you.</p>' +
-    ynHtml('data-cornerans="1"', S.form.cornerLot) +
-  '</div>';
+    '<div class="corner-choices">' +
+      '<div class="yn">' +
+        radio('corner-lot-yes', 'yes', 'Yes', S.form.cornerLot === true) +
+        radio('corner-lot-no', 'no', 'No', S.form.cornerLot === false) +
+      '</div>' +
+      (need
+        ? '<p class="corner-err" id="corner-lot-error" role="alert" aria-live="assertive">Answer whether the house is on a corner lot first.</p>'
+        : '') +
+    '</div>' +
+  '</fieldset>';
 }
 
 function frontYardHtml(sp){
@@ -3626,6 +3695,7 @@ function scopeStepHtml(mode){
 
   if(!list.length){
     h += '<h1 class="big">' + (isReno ? 'Renovations' : 'Additions') + '</h1><p class="subtitle">' + sub + '</p>' +
+      (isReno ? '' : cornerLotHtml()) +
       '<p class="lede tight">' + (isReno
         ? 'A renovation is work in a space that already exists in your home. Nothing here makes ' +
           'the house bigger. If you need floor area that isn\u2019t there today, that\u2019s an ' +
@@ -3633,7 +3703,6 @@ function scopeStepHtml(mode){
         : 'An addition is floor area the house doesn\u2019t have today \u2014 a bump-out, a second ' +
           'storey, a dormer, an unfinished basement or attic being brought into use. If the room ' +
           'already exists and you\u2019re only changing it, it belongs under Renovations.') + '</p>' +
-      (isReno ? '' : cornerLotHtml()) +
       instructionHtml(isReno);
     if(S.scopeDropped && isReno) h += v1Banner();
     h += trunkPickerHtml(mode) +
@@ -3645,13 +3714,13 @@ function scopeStepHtml(mode){
 
   var first = list[0];
   h += '<h1 class="big">' + (isReno ? 'Renovations' : 'Additions') + '</h1><p class="subtitle">' + sub + '</p>' +
+    (isReno ? '' : cornerLotHtml()) +
     '<p class="lede tight">These are the things each room usually holds. Add what you want, take out what you ' +
       'don\u2019t \u2014 that\u2019s how the room gets its size.' +
       (isReno
         ? ' Everything on this step is work on rooms the house already has.'
         : ' Everything on this step is floor area the house doesn\u2019t have today.') + '</p>';
   if(S.scopeDropped && isReno) h += v1Banner();
-  if(!isReno) h += cornerLotHtml();
 
   // Picker stays at the top; cards stack below it. Nothing to scroll to.
   h += instructionHtml(isReno) + trunkPickerHtml(mode);
@@ -4046,8 +4115,10 @@ document.addEventListener('input', function(e){
 
 document.addEventListener('change', function(e){
   var t = e.target;
-
-
+  if(t && t.getAttribute && t.getAttribute('data-cornerans')){
+    applyCornerAnswer(t.value === 'yes');
+    return;
+  }
 
   var spUid = t.getAttribute && t.getAttribute('data-sp');
   var field = t.getAttribute && t.getAttribute('data-f');
@@ -4086,6 +4157,12 @@ document.addEventListener('change', function(e){
 });
 
 document.addEventListener('click', function(e){
+  var jump = e.target && e.target.closest && e.target.closest('[data-focus-corner]');
+  if(jump){
+    e.preventDefault();
+    focusCornerQuestion();
+    return;
+  }
   var t = e.target.closest ? e.target.closest('button,[data-go],[data-step]') : null;
   if(!t) return;
 
@@ -4173,14 +4250,10 @@ document.addEventListener('click', function(e){
 
   // Corner lot, Yes / No. "No" sets every addition's front-yard answer to
   // no, so a stale yes can't ship; "Yes" clears them so each is asked.
+  // The card uses radios (change event). This remains for a button fallback.
   if(a('data-cornerans')){
-    var yes = a('data-yn') === 'yes';
-    if(S.form.cornerLot !== yes){
-      S.form.cornerLot = yes;
-      S.spaces.forEach(function(x){ if(x.mode === 'addition') x.frontYard = yes ? null : false; });
-    }
-    if(S.bandError && !additionsBlocker()) S.bandError = '';
-    render(); return;
+    applyCornerAnswer(a('data-yn') === 'yes');
+    return;
   }
   if(a('data-fyans')){
     var fsp = findSpace(a('data-fyans'));
@@ -4201,6 +4274,18 @@ document.addEventListener('click', function(e){
   // already satisfied.
   if(a('data-go') != null){ goTo(parseInt(a('data-go'), 10), true); return; }
   if(a('data-step') != null){ goTo(parseInt(a('data-step'), 10), false); return; }
+});
+
+// From the corner-lot radios, Enter is Continue once the question is answered.
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'Enter' || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if(S.step !== 3) return;
+  var t = e.target;
+  if(!t || !t.closest || !t.closest('#cornerq')) return;
+  if(S.form.cornerLot == null || additionsBlocker()) return;
+  e.preventDefault();
+  if(bandsOn()) revealSection('addition');
+  else goTo(4, true);
 });
 
 // ── Navigation and validation ─────────────────────────────────
