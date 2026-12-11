@@ -33,7 +33,7 @@
 (function () {
   var params = new URLSearchParams(location.search);
   var room = params.get('room');
-  fetch('/api/sandbox-booking/zzqa-test-deal').then(function (res) { return res.json(); }).then(function (data) {
+  fetch('/api/sandbox-booking/status').then(function (res) { return res.json(); }).then(function (data) {
     if (!data.success || !data.room) {
       document.getElementById('placeholder').textContent = 'Book the consultation before opening the room.';
       document.getElementById('hold-status').textContent = 'Hold status: none';
@@ -48,7 +48,11 @@
     document.getElementById('who').textContent = data.homeowner.name + ' · ' + data.architect.name;
     var hold = document.getElementById('hold-status');
     hold.dataset.status = data.hold.status;
-    hold.textContent = 'Hold status: ' + data.hold.status + ' — ' + (data.hold.amountLabel || '$199.00');
+    hold.textContent = 'Hold status: ' + data.hold.status + ' — ' + (data.hold.amountLabel || '$199.00') + ' on Visa •••• ' + (data.hold.last4 || '4242');
+    var note = document.createElement('p');
+    note.id = 'architect-side';
+    note.textContent = data.architectMessage || '';
+    hold.insertAdjacentElement('afterend', note);
     document.getElementById('when').textContent = (data.slot && data.slot.dateLabel ? data.slot.dateLabel + ' · ' + data.slot.timeLabel : '');
     if (!fake && data.room.dailyUrl) {
       document.getElementById('stage').hidden = true;
