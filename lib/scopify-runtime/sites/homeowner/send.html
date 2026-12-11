@@ -721,8 +721,11 @@
       return;
     }
     pendingDealId = params.get('dealId');
-    if (!pendingDealId) { location.replace('/myscopify'); return; }
-    document.getElementById('back-link').href = '/qpo.html?dealId=' + encodeURIComponent(pendingDealId);
+    window.scopifyLinkToken = params.get('t') || '';
+    if (!pendingDealId && window.scopifyLinkToken) {
+      /* deal id arrives from get-qpo once the signed link opens */
+    } else if (!pendingDealId) { location.replace('/myscopify'); return; }
+    document.getElementById('back-link').href = withToken('/qpo.html?dealId=' + encodeURIComponent(pendingDealId || ''));
 
     const s = ScopifySession.read();
     if (!s) { bounce(); return; }
@@ -732,6 +735,11 @@
     ScopifySession.startIdleWatch({ held: () => !!document.querySelector('.modal-overlay.active') });
     await loadForSend(currentDealId);
   })();
+
+  function withToken(url) {
+    if (!window.scopifyLinkToken || /[?&]t=/.test(url)) return url;
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + 't=' + encodeURIComponent(window.scopifyLinkToken);
+  }
 
   function bounce() {
     location.replace('/myscopify?next=' + encodeURIComponent(location.pathname + location.search));
@@ -759,7 +767,7 @@
   // ── Load ──────────────────────────────────────────────
   async function loadForSend(dealId) {
     try {
-      const res = await fetch(`${API_BASE}/get-qpo?dealId=${dealId}`);
+      const res = await fetch(withToken(`${API_BASE}/get-qpo?dealId=${dealId}`));
       const data = await res.json();
       if (!data.success) { showError('This outline was not found.'); return; }
       const p = data.properties;
@@ -771,7 +779,7 @@
 
       let consultations = [];
       try {
-        const sr = await fetch(`${API_BASE}/get-consultation-status?dealId=${dealId}`);
+        const sr = await fetch(withToken(`${API_BASE}/get-consultation-status?dealId=${dealId}`));
         const sd = await sr.json();
         if (sd.success) consultations = sd.consultations || [];
       } catch (e) { console.error('status', e); }
@@ -782,7 +790,7 @@
       if (zip) {
         try {
           const email = encodeURIComponent(p.qpo_homeowner_email || '');
-          const ar = await fetch(`${API_BASE}/match-architects?zip=${zip}&email=${email}&dealId=${encodeURIComponent(dealId)}`);
+          const ar = await fetch(withToken(`${API_BASE}/match-architects?zip=${zip}&email=${email}&dealId=${encodeURIComponent(dealId)}`));
           const ad = await ar.json();
           if (ad.success && ad.architects) architects = ad.architects;
           matchFunnel = (ad.success && ad.funnel) || null;
@@ -1331,7 +1339,7 @@
 
   // The send landed. Wait for the index, then show the deadline and go.
   function sndConfirm(createdIds, expiresAt) {
-    const dest = '/qpo.html?dealId=' + encodeURIComponent(currentDealId);
+    const dest = withToken('/qpo.html?dealId=' + encodeURIComponent(currentDealId));
     const sentAt = Date.now();
     const go = () => { if (!SND.gone) { SND.gone = true; location.href = dest; } };
 
@@ -1381,7 +1389,7 @@
     const check = async () => {
       if (SND.gone) return;
       try {
-        const r = await fetch(`${API_BASE}/get-consultation-status?dealId=${encodeURIComponent(currentDealId)}`);
+        const r = await fetch(withToken(`${API_BASE}/get-consultation-status?dealId=${encodeURIComponent(currentDealId)}`));
         const d = await r.json();
         if (d.success) {
           const have = new Set((d.consultations || []).map(c => String(c.architectDealId || '')));

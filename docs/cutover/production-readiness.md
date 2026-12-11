@@ -87,7 +87,10 @@ Backend names are from `lib/scopify-runtime/sites/backend/.env.example` plus the
 | `BLOBS_BUCKET_ID` | Optional explicit bucket. Architect shim uses it; backend shim prefers it over `DEFAULT_OBJECT_STORAGE_BUCKET_ID`. | **Unknown**. |
 | `BLOBS_BACKEND` | `disk` forces local files even on Replit. | **Unknown**. Production must not be `disk`. |
 | `BLOBS_DIR` | Disk fallback directory, default `.data/blobs`. Ephemeral. | **Not done** as production image storage. |
-| `DATABASE_URL` | Postgres URL for `@workspace/db`. Importing that package throws if the variable is missing. | **Unknown**, and not the product database. See [Database](#15-database). |
+| `DATABASE_URL` | Postgres URL for `@workspace/db`. Importing that package throws if the variable is missing. The runtime mirror does not import that package. It reads this name only when `SCOPIFY_DB_MIRROR=on`. | **Unknown** on any hosted database. **Not done** as a production database: none is created here. Unset, the three servers still boot. See [Database](#15-database). |
+| `SCOPIFY_DB_MIRROR` | `off` by default. `on` plus `DATABASE_URL` upserts sandbox CRM reads and writes into `crm_mirror_contacts` and `crm_mirror_deals`. | **Done** as a default of `off`. Not a cutover switch. |
+| `SCOPIFY_HUBSPOT_LIVE_READ` | Must be `enabled` before `hubspot-live-read.cjs` can be constructed. Unset in this repo. | **Not done** as a live switch. **BLOCKED: needs John's go-ahead and a token from Mike.** |
+| `HUBSPOT_LIVE_READ_TOKEN` | Read-only private-app token. Not `HUBSPOT_ACCESS_TOKEN` and not `HUBSPOT_TOKEN`. Unset in this repo. | **Not done**. The name is unused until the blocked switch. |
 | `PORT` | Required by all three artifact servers. Supplied by the platform. | **Done** as a platform requirement. Not a secret. |
 | `SCOPIFY_SERVICE` | `backend`, `os`, or `app` in the one-repo layout. The artifact entrypoints do not read it. | **Not done** as a routing switch. The three processes are separate. |
 
@@ -98,7 +101,7 @@ The Replit `google-mail` connector and the Replit HubSpot connector are not envi
 | Precondition | Status | Evidence |
 | --- | --- | --- |
 | The connected account is the live portal `242039746`, and migration tests must not use it. | **Done** as a constraint. | `replit.md` Architecture decisions and Sandbox CRM. `crm-target.cjs` `LIVE_PORTAL_ID`. |
-| A read-only configuration exists that can read portal `242039746` and cannot write it. | **Not done** | There is no read-only mode, no read-only token name, and no allow-list of GET paths for the live portal. `assertPortalAllowed` throws `LIVE_PORTAL_REFUSED` for that id. `hubspotFetch` returns HTTP 403 when the URL or `HUBSPOT_SANDBOX_PORTAL_ID` contains it. Forms hosts (`hsforms.com` and any other `hubapi.com` host) are also refused. `generate-report.js` still contains the live forms URL `https://api-na2.hsforms.com/submissions/v3/integration/submit/242039746/...`; the fetch bridge blocks it. |
+| A read-only configuration exists that can read portal `242039746` and cannot write it. | **Done** as code that refuses writes. **Not done** as a call that is allowed to run. **BLOCKED: needs John's go-ahead and a token from Mike.** | `lib/scopify-runtime/hubspot-live-read.cjs` is GET-only. `POST`, `PATCH`, `PUT`, and `DELETE` throw, and so does any path outside contact-by-email, the deals list, association reads, and property reads (`hubspot-live-read.test.cjs`). It cannot be constructed unless `SCOPIFY_HUBSPOT_LIVE_READ=enabled`, `SCOPIFY_EXTERNAL_ACTIONS=enabled`, and `HUBSPOT_LIVE_READ_TOKEN` are all set. None of those are set in the repo. `HUBSPOT_ACCESS_TOKEN` and `HUBSPOT_TOKEN` are not read. With the defaults, `assertPortalAllowed` still throws `LIVE_PORTAL_REFUSED` for portal `242039746` (`sandbox-crm.test.cjs`, "a sandbox token is sent to api.hubapi.com and a live portal id is refused"). The switch steps are in `docs/cutover/data-plan.md`. `generate-report.js` still contains the live forms URL `https://api-na2.hsforms.com/submissions/v3/integration/submit/242039746/...`; the fetch bridge blocks it. |
 | With no sandbox token, production hostnames do not call `api.hubapi.com`. | **Done** as a safety behavior. | `crmMode()` returns `closed` on a non-preview host. Writes return 403. GET returns 404. Searches return an empty list. Preview hosts (`scopify-starter.replit.app`, `*.replit.dev`, `localhost`, `127.0.0.1`) default to `sandbox-fake`. `app.scopifyapp.com` is **not** a preview host (`preview-hosts.cjs`), so a cutover of that name with no sandbox token serves an empty CRM. |
 | Existing live records were imported, or a reviewed live read path was approved. | **Not done** | `replit.md`: existing live HubSpot passwords and records were not read, imported, changed, or deleted. Production user linking is pending. |
 | Record-level authorization on each customer route. | **Not done** for a live cutover. The table exists and defaults to closed. | `lib/scopify-runtime/route-policy.cjs` has a class for every function the architect and backend servers mount. `SCOPIFY_CUSTOMER_ROUTES` defaults to `closed`, and in that mode `previewGuard` is the same gate as before: homeowner bypass names still pass, and a signed-in caller on any other customer route still gets `503 MIGRATION_SAFE_MODE`. `sandbox` adds a record check on `homeowner-token` and `architect-token` only (no credential → 401, another record → 403, the matching signed link → the handler). Routes classed `blocked`, `architect-session`, `admin`, `sweep`, or `webhook` are not opened by the flag. `live` is not enabled in this build. |
@@ -126,9 +129,9 @@ Architect password routes `login`, `signup`, and `change-password` return HTTP 4
 
 | Precondition | Status | Evidence |
 | --- | --- | --- |
-| Drizzle schema holds the product tables needed for cutover. | **Not done**, and it is not the system of record. | `lib/db/src/schema/index.ts` is the comment header plus `export {}`. No tables. |
-| `pnpm --filter @workspace/db run push` has somewhere to push a product schema. | **Not done** | There is nothing to push. `replit.md`: no database conversion was performed; HubSpot remains the CRM. |
-| The running product servers require `DATABASE_URL`. | **Done** that they do not. | `artifacts/api-server/server.mjs` imports `@workspace/scopify-runtime` only. `@workspace/db` is a package dependency and throws on import if `DATABASE_URL` is missing, but the three servers do not import it. An empty Postgres is not why cutover fails. A populated Postgres is not what customers are stored in. |
+| Drizzle schema holds the mirror and app-state tables. | **Done** for those tables. **Not done** as a move of customer records out of HubSpot. HubSpot stays the system of record. | `lib/db/src/schema/` defines `crm_mirror_contacts`, `crm_mirror_deals`, `link_audit`, `webhook_events`, `audit_log`, and `job_runs`. `lib/db/migrations/0000_scopify_mirror.sql` is the `drizzle-kit generate` output. `db-schema.test.cjs` applies that SQL to a fresh local Postgres. The mirror writer is `lib/scopify-runtime/db-mirror.cjs`, default `SCOPIFY_DB_MIRROR=off`. `db-mirror.test.cjs` runs a ZZQA generate, send, and accept against sandbox-fake and checks one contact row and one deal row, then a replay that does not add a duplicate. |
+| `pnpm --filter @workspace/db run push` has somewhere to push a product schema. | **Not done** for a hosted database. **BLOCKED** if it would cost money or be the production instance. | Push stays dev-only, against a local throwaway database. This package does not create or alter a hosted Postgres. See `docs/cutover/data-plan.md`. |
+| The running product servers require `DATABASE_URL`. | **Done** that they do not. | `db-boot.test.cjs` boots all three artifact servers with `DATABASE_URL` unset and asserts none of them import `@workspace/db`. `@workspace/db` still throws on import if that variable is missing. The runtime mirror uses `pg` directly and only when `SCOPIFY_DB_MIRROR=on` and `DATABASE_URL` is set. The backend status line is `Database: off` unless both are set, in which case it is `Database: mirror`, with no URL on the page. |
 
 Cutover of customer, deal, contract, and billing records is a HubSpot question. It is blocked by the missing live read path above, not by Drizzle.
 
@@ -181,9 +184,9 @@ Ranked by what breaks if DNS moves while the gap is open. Money and live CRM dat
 
 Evidence: `lib/scopify-runtime/shim.cjs`, `auth.test.cjs`, `replit.md` Architecture decisions and the "Do not enable customer workflows yet" paragraph.
 
-### 2. There is no live HubSpot path, and no read-only live configuration
+### 2. The live HubSpot path is still off
 
-Portal `242039746` is refused. `HUBSPOT_ACCESS_TOKEN` and `HUBSPOT_TOKEN` are ignored. A production hostname with no sandbox token gets an empty CRM. Existing homeowners, deals, contracts, and architects would not appear. Turning the sandbox token on would show the test portal, not Mike's live one.
+A GET-only client exists (`hubspot-live-read.cjs`) and is not enabled. Portal `242039746` is refused with the defaults. `HUBSPOT_ACCESS_TOKEN` and `HUBSPOT_TOKEN` are ignored. A production hostname with no sandbox token gets an empty CRM. Existing homeowners, deals, contracts, and architects would not appear. Turning the sandbox token on would show the test portal, not Mike's live one. Turning the read-only client on is **BLOCKED: needs John's go-ahead and a token from Mike** (`docs/cutover/data-plan.md`).
 
 Evidence: `lib/scopify-runtime/crm-target.cjs`, `connectors.cjs`, `hubspot.cjs`, `replit.md` Sandbox CRM.
 
@@ -242,7 +245,7 @@ Lower, still required before launch, not a reason to move DNS by themselves:
 - `DAILY_WEBHOOK_STRICT` defaults to accepting a failed signature.
 - `isLive` is captured at process start in `stripe-hold.js` and `architect-card.js`. A mode flip needs a restart, and the comment in `stripe-hold.js` describes a test SetupIntent left on a deal after a live flip.
 - The architect blob shim does not require a bucket id before it constructs a client. The backend shim does. A mis-set bucket writes images somewhere other than the store the URLs imply.
-- Drizzle is empty. That blocks a Postgres cutover. It does not block a HubSpot cutover, and a HubSpot cutover is the one this product is built for.
+- Drizzle now has the mirror and app-state tables. That does not move customer records out of HubSpot, and it does not create the hosted database. A HubSpot cutover is still the one this product is built for, and it is still blocked by the live read switch above.
 
 ---
 

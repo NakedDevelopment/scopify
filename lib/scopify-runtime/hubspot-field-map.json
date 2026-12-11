@@ -1,0 +1,1779 @@
+{
+  "version": 1,
+  "note": "Single source of truth for HubSpot contact and deal properties this code reads or writes. direction is read-write because the product both stores the value and requests it back. Dropdown options come from the sandbox catalog, or from the values this code writes when the property is a HubSpot standard.",
+  "properties": [
+    {
+      "object": "deals",
+      "name": "architect_additional_terms",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_billing_credit",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_credentials",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "architect_fee_rate",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_fee_rate",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_fee_total",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_fee_total_snapshot",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_general_conditions",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_release_count_cycle",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "architect_renewal_months",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_renewal_months",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_retainer_1",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_retainer_1_snapshot",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_retainer_2",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_retainer_2_snapshot",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_retainer_3",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_retainer_3_snapshot",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_retainer_4",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_retainer_4_snapshot",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_services_excluded",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_services_included",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_services_key_terms",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_services_separate",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "architect_terms_confirmed_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_terms_confirmed_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "architect_title",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "city",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "company",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "createdate",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "createdate",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "dealname",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "dealstage",
+      "type": "enumeration",
+      "fieldType": "select",
+      "options": [
+        "appointmentscheduled"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "email",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "firstname",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "homeowner_city",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "homeowner_state",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "hs_lastmodifieddate",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "hs_lastmodifieddate",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "hs_lead_status",
+      "type": "enumeration",
+      "fieldType": "select",
+      "options": [
+        "NEW"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "hs_object_id",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "hs_object_id",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "lastname",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "lifecyclestage",
+      "type": "enumeration",
+      "fieldType": "select",
+      "options": [
+        "lead"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "phone",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "pipeline",
+      "type": "string",
+      "fieldType": "text",
+      "options": [
+        "default"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_accepted_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_architect_arrived_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_architect_comments",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_architect_firm",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_architect_joined_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_architect_light_decision",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_architect_name",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_architect_rank",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_architect_room_link",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_architect_signed_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_archive_reason",
+      "type": "enumeration",
+      "fieldType": "select",
+      "options": [
+        "Homeowner didn't schedule discovery consult",
+        "Homeowner didn't schedule on-site visit",
+        "Homeowner didn't sign contract",
+        "Homeowner didn't respond to contract draft"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_archived",
+      "type": "enumeration",
+      "fieldType": "booleancheckbox",
+      "options": [
+        "true",
+        "false"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_archived_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_billed_invoice_id",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_blocked_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_blocked_pinged_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_blocked_reason",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_card_chase_24h_sent_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_card_chase_4h_sent_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_close_reason",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_comments_dispositioned_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_consult_date",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_consult_outcome",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_consult_time",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_consult_type",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_consultation_stage",
+      "type": "enumeration",
+      "fieldType": "select",
+      "options": [
+        "Scheduled",
+        "Held First",
+        "Revising QPO",
+        "Held Second",
+        "Held Third",
+        "Preparing Contract",
+        "Held Final"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_contract_snapshot",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_cosigner_name",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_counted_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_discovery_held_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_draft_architect_nudged_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_draft_comments",
+      "type": "string",
+      "fieldType": "textarea",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_draft_dirty",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_draft_homeowner_nudged_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_escalated_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_fee_rate",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_final_issued_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_form_data",
+      "type": "string",
+      "fieldType": "textarea",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_generation_count",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_goal_tags",
+      "type": "enumeration",
+      "fieldType": "checkbox",
+      "options": [
+        "old-charm-character",
+        "historic-preservation",
+        "open-concept-living",
+        "ample-natural-light",
+        "built-ins-millwork",
+        "interior-design",
+        "energy-efficiency",
+        "mobility-access",
+        "growing-family",
+        "office-study",
+        "indoor-outdoor",
+        "gathering-spaces",
+        "working-kitchen",
+        "multigenerational",
+        "sense-of-place"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_hiring_reasons",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_hold_amount",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_hold_authorized_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_hold_capture_before",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_hold_customer_id",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_hold_payment_intent_id",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_hold_payment_method_id",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_hold_resolved_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_hold_setup_intent_id",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_hold_status",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_homeowner_address",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_homeowner_answered_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_homeowner_arrived_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_homeowner_email",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_homeowner_joined_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_homeowner_light",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_homeowner_light_reminded_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_homeowner_name",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_homeowner_note",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_homeowner_phone",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_homeowner_reason",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_homeowner_signed_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_homeowner_zip",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_host_architect_id",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_id_requested",
+      "type": "enumeration",
+      "fieldType": "booleancheckbox",
+      "options": [
+        "true",
+        "false"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_idle_1_sent_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_idle_2_sent_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_idle_expired_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_idle_expiry_sent_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_line_items",
+      "type": "string",
+      "fieldType": "textarea",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_locked_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_low_end_cost",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_low_end_cost_snapshot",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_matched_architect",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_name_before_correction",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_onsite_completed_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_onsite_held_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_onsite_reminder_2d_sent_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_onsite_reminder_90m_sent_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_onsite_reminder_eve_sent_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_onsite_required",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_onsite_slot_start_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_payment_url",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_project_goals",
+      "type": "string",
+      "fieldType": "textarea",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_property_info",
+      "type": "string",
+      "fieldType": "textarea",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_purchased_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_reminder_15m_sent_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_reminder_24h_sent_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_reschedule_count",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_revision_rounds",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_room_name",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_room_url",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_routing_expires_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_sched_anchor_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_sched_card_form_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_sched_card_submitted_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_sched_more_days_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_sched_not_now_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_sched_slot_picked_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_sched_view_count",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_sched_viewed_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_sched_week_offset",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_scheduling_expired_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_scheduling_halfway_sent_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_scheduling_reminder_sent_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_scope_summary",
+      "type": "string",
+      "fieldType": "textarea",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_scope_updated",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_second_chance",
+      "type": "enumeration",
+      "fieldType": "booleancheckbox",
+      "options": [
+        "true",
+        "false"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_second_chance_declined",
+      "type": "enumeration",
+      "fieldType": "booleancheckbox",
+      "options": [
+        "true",
+        "false"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_sent_count",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_signature_nudged_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_signed_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_slot_end_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_slot_start_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_source_deal_id",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_stage_entered_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_stage_expires_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_status",
+      "type": "enumeration",
+      "fieldType": "select",
+      "options": [
+        "generated",
+        "consultation-requested",
+        "purchased",
+        "scheduling",
+        "confirmed",
+        "completed",
+        "declined",
+        "converted",
+        "archived",
+        "expired",
+        "withdrawn",
+        "client-converted"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_terms_acknowledged_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_total_cost",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_trashed_by_architect",
+      "type": "enumeration",
+      "fieldType": "booleancheckbox",
+      "options": [
+        "true",
+        "false"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_version_sent",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_window_started_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "deals",
+      "name": "qpo_workflow_stage",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_account_status",
+      "type": "enumeration",
+      "fieldType": "select",
+      "options": [
+        "active",
+        "cancelled"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_beta_tester",
+      "type": "enumeration",
+      "fieldType": "booleancheckbox",
+      "options": [
+        "true",
+        "false"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_billing_cycle_start",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_billing_next_close",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_billing_plan",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_billing_status",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_cancelled_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_caption_hero",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_caption_p1",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_caption_p2",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_caption_p3",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_card_label",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_contact_type",
+      "type": "enumeration",
+      "fieldType": "select",
+      "options": [
+        "homeowner",
+        "architect",
+        "designer"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_day",
+      "type": "enumeration",
+      "fieldType": "checkbox",
+      "options": [
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Tuesday"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_free_consultations",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_hero_image",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_min_budget",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_onsite_day",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_onsite_slot_times",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_os_password",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_pause_nudged_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_paused",
+      "type": "enumeration",
+      "fieldType": "booleancheckbox",
+      "options": [
+        "true",
+        "false"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_paused_at",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_payment_method_id",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_portfolio_images",
+      "type": "string",
+      "fieldType": "textarea",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_profile_complete",
+      "type": "enumeration",
+      "fieldType": "booleancheckbox",
+      "options": [
+        "true",
+        "false"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_project_types",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_properties",
+      "type": "string",
+      "fieldType": "textarea",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_scheduling_url",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_service_prefixes",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_service_zips",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_slot_times",
+      "type": "enumeration",
+      "fieldType": "checkbox",
+      "options": [
+        "12:30-1:30",
+        "2:30-3:30",
+        "4:30-5:30"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_specializations",
+      "type": "enumeration",
+      "fieldType": "checkbox",
+      "options": [
+        "old-charm-character",
+        "historic-preservation",
+        "open-concept-living",
+        "ample-natural-light",
+        "built-ins-millwork",
+        "interior-design",
+        "energy-efficiency",
+        "mobility-access",
+        "growing-family",
+        "office-study",
+        "indoor-outdoor",
+        "gathering-spaces",
+        "working-kitchen",
+        "multigenerational",
+        "sense-of-place"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_stripe_customer_id",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_takes_refinish_only",
+      "type": "enumeration",
+      "fieldType": "booleancheckbox",
+      "options": [
+        "true",
+        "false"
+      ],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "scopify_white_label_domain",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "state",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "website",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    },
+    {
+      "object": "contacts",
+      "name": "zip",
+      "type": "string",
+      "fieldType": "text",
+      "options": [],
+      "direction": "read-write"
+    }
+  ]
+}
