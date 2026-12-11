@@ -689,6 +689,18 @@
 <script src="/myscopify-shell.js"></script>
 <script>
   const API_BASE = 'https://pre-alpha-scopify-backend.netlify.app/.netlify/functions';
+  const scopifyFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    if (typeof input === 'string' && window.scopifyLinkToken && !/[?&]t=/.test(input)) {
+      input += (input.indexOf('?') === -1 ? '?' : '&') + 't=' + encodeURIComponent(window.scopifyLinkToken);
+    }
+    return scopifyFetch(input, init);
+  };
+
+  function projectHref() {
+    if (window.scopifyLinkToken) return '/qpo.html?t=' + encodeURIComponent(window.scopifyLinkToken);
+    return '/myscopify';
+  }
 
 
   let currentDealId = null;
@@ -722,18 +734,23 @@
     }
     pendingDealId = params.get('dealId');
     window.scopifyLinkToken = params.get('t') || '';
-    if (!pendingDealId && window.scopifyLinkToken) {
-      /* deal id arrives from get-qpo once the signed link opens */
-    } else if (!pendingDealId) { location.replace('/myscopify'); return; }
-    document.getElementById('back-link').href = withToken('/qpo.html?dealId=' + encodeURIComponent(pendingDealId || ''));
+    if (pendingDealId && !window.scopifyLinkToken) {
+      const loading = document.getElementById('loading');
+      if (loading) {
+        loading.style.display = 'block';
+        loading.textContent = 'This link is no longer valid. Sign in at myScopify and open your project from there.';
+      }
+      return;
+    }
+    if (!pendingDealId && !window.scopifyLinkToken) { location.replace('/myscopify'); return; }
+    document.getElementById('back-link').href = withToken('/qpo.html' + (pendingDealId ? '?dealId=' + encodeURIComponent(pendingDealId) : ''));
 
     const s = ScopifySession.read();
     if (!s) { bounce(); return; }
     const ok = await validate(s.email, s.last4);
     if (!ok) { bounce(); return; }
-    currentDealId = pendingDealId;
     ScopifySession.startIdleWatch({ held: () => !!document.querySelector('.modal-overlay.active') });
-    await loadForSend(currentDealId);
+    await loadForSend(pendingDealId || '');
   })();
 
   function withToken(url) {
@@ -767,9 +784,16 @@
   // ── Load ──────────────────────────────────────────────
   async function loadForSend(dealId) {
     try {
-      const res = await fetch(withToken(`${API_BASE}/get-qpo?dealId=${dealId}`));
+      const query = new URLSearchParams();
+      if (dealId) query.set('dealId', dealId);
+      if (window.scopifyLinkToken) query.set('t', window.scopifyLinkToken);
+      const res = await fetch(`${API_BASE}/get-qpo?${query}`);
       const data = await res.json();
       if (!data.success) { showError('This outline was not found.'); return; }
+      if (data.dealId) {
+        currentDealId = data.dealId;
+        dealId = data.dealId;
+      }
       const p = data.properties;
       qpoProps = p;
       generationCount = parseInt(p.qpo_generation_count) || 1;
@@ -864,7 +888,7 @@
     // Nothing to decide here: everyone's already been sent to. The project
     // view owns the consultations.
     if (available.length === 0 && activeCons.length > 0) {
-      location.replace('/qpo.html?dealId=' + encodeURIComponent(currentDealId));
+      location.replace(projectHref());
       return;
     }
 
