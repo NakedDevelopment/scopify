@@ -13,7 +13,7 @@ Migration of the supplied Scopify homeowner site, architect portal and backend, 
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `node --test lib/scopify-runtime/auth.test.cjs` — local authentication-boundary regression tests, without CRM access
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- No database conversion was performed: HubSpot remains the original source of CRM records.
+- HubSpot remains the system of record. Postgres is a mirror and an app-state store (`lib/db/src/schema/`, `SCOPIFY_DB_MIRROR=off` unless a local `DATABASE_URL` is set). No hosted database was created. See `docs/cutover/data-plan.md`.
 
 ## Stack
 
@@ -59,6 +59,7 @@ The Replit HubSpot connector is the live portal `242039746`. The runtime never c
 - With neither, production hosts stay closed: writes return HTTP 403 and searches return an empty list. Preview hosts (`scopify-starter.replit.app`, `*.replit.dev`, `localhost`, `127.0.0.1`) default to `sandbox-fake` so the homeowner flow runs in memory and never calls `api.hubapi.com`. `HUBSPOT_ACCESS_TOKEN` and `HUBSPOT_TOKEN` are ignored. Portal `242039746` is still refused.
 - `node scripts/seed-hubspot-sandbox.mjs` creates the custom properties and three ZZQA architects in ZIP `07042`. It is safe to run again. Private-app scopes: `crm.objects.contacts.read`, `crm.objects.contacts.write`, `crm.objects.deals.read`, `crm.objects.deals.write`, `crm.schemas.contacts.read`, `crm.schemas.contacts.write`, `crm.schemas.deals.read`, `crm.schemas.deals.write`.
 - Keep `SCOPIFY_EXTERNAL_ACTIONS=disabled`, `DISABLE_CRON=1`, `STRIPE_MODE=test`, and `SCOPIFY_CUSTOMER_ROUTES=closed`. `sandbox` is the only other value this build implements, and it still refuses the live portal. `live` is not enabled.
+- `SCOPIFY_DB_MIRROR=off` unless a local throwaway Postgres is in `DATABASE_URL`. `SCOPIFY_HUBSPOT_LIVE_READ` and `HUBSPOT_LIVE_READ_TOKEN` stay unset. The GET-only live client is blocked until John agrees and Mike supplies a read-only token. Portal `242039746` stays refused on the default path.
 
 ## Product
 

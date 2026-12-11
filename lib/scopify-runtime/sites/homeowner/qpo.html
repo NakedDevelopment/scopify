@@ -1198,7 +1198,7 @@
 
   function renderNextMoves(p) {
     document.getElementById('btn-find-architects').href =
-      '/send.html?dealId=' + encodeURIComponent(currentDealId);
+      withToken('/send.html?dealId=' + encodeURIComponent(currentDealId));
     hostLabelForSend(p);
     const low = pageLowEnd, high = Number(p.qpo_total_cost || 0);
     if (!low && !high) return;
@@ -1629,7 +1629,7 @@ const FLOOR_ORDER = ['Basement', '1st', '2nd', '3rd/attic', 'Roof', 'Detached st
     // send.html, which handles the "more architects" and returning cases.
     if (availableArchitects.length > 0 && !anyHiredYet() && !showReturnBlock) {
       html += `<p style="margin:18px 0 0; text-align:center; font-size:14px;">
-        <a href="/send.html?dealId=${encodeURIComponent(currentDealId)}${isReturning ? '&returning=1' : ''}">More architects in your area &rarr;</a></p>`;
+        <a href="${withToken('/send.html?dealId=' + encodeURIComponent(currentDealId) + (isReturning ? '&returning=1' : ''))}">More architects in your area &rarr;</a></p>`;
     }
 
     container.innerHTML = html;
@@ -2707,7 +2707,7 @@ const FLOOR_ORDER = ['Basement', '1st', '2nd', '3rd/attic', 'Roof', 'Detached st
     }
     if (!anyoneAvailable) return '';
     return `<div style="margin-top:12px;">
-      <a class="btn" href="/send.html?dealId=${encodeURIComponent(currentDealId)}&returning=1" style="text-align:center; text-decoration:none; background:var(--forest); color:#fff;">Send my outline to architects \u2192</a>
+      <a class="btn" href="${withToken('/send.html?dealId=' + encodeURIComponent(currentDealId) + '&returning=1')}" style="text-align:center; text-decoration:none; background:var(--forest); color:#fff;">Send my outline to architects \u2192</a>
     </div>`;
   }
 
