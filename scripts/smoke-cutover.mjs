@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // GET-only cutover smoke. Refuses production and Netlify hosts before any request.
-// Allowed bases: localhost, 127.0.0.1, and https://scopify-starter.replit.app.
+// Allowed bases: localhost, 127.0.0.1, https://scopify-starter.replit.app,
+// and hosts named in SCOPIFY_EXTRA_PREVIEW_HOSTS. Production hosts stay refused.
 
 import { createRequire } from 'node:module';
 import path from 'node:path';
