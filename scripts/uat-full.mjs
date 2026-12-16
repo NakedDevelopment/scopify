@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-// Full sandbox sign-off. Local by default. --base is localhost or
-// https://scopify-starter.replit.app only. Production hosts are refused
-// before any request. Exit code is non-zero when any case fails.
+// Full sandbox sign-off. Local by default. --base is localhost,
+// https://scopify-starter.replit.app, or a host named in
+// SCOPIFY_EXTRA_PREVIEW_HOSTS. Production hosts are refused before any
+// request, including when that variable lists them. Exit code is
+// non-zero when any case fails. --check-base-only validates --base and exits.
 
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -22,6 +24,10 @@ mkdirSync(outDir, { recursive: true });
 const baseFlag = process.argv.indexOf('--base');
 const requestedBase = baseFlag >= 0 ? process.argv[baseFlag + 1] : '';
 if (requestedBase) assertAllowedBase(requestedBase);
+if (process.argv.includes('--check-base-only')) {
+  console.log('base ok');
+  process.exit(0);
+}
 
 const ports = { home: 5192, arch: 5193, back: 5194, proxy: 5191 };
 const children = [];

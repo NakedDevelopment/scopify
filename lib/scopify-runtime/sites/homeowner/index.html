@@ -222,7 +222,8 @@
     // Google Ads and Meta accounts. Production and architect white-label
     // hosts keep the existing gate.
     var sandbox = host === 'localhost' || host === '127.0.0.1' ||
-      host === 'scopify-starter.replit.app' || /\.replit\.dev$/.test(host);
+      host === 'scopify-starter.replit.app' || /\.replit\.dev$/.test(host) ||
+      (window.SCOPIFY_EXTRA_PREVIEW_HOSTS || []).indexOf(host) !== -1;
     return { allowed: !gpc && !sandbox, gpc: gpc };
   })();
 </script>
@@ -1288,7 +1289,11 @@ window.SCOPIFY_META_PIXEL = '1476737884660956';
       wlh === 'scopifyapp.com' || wlh === 'www.scopifyapp.com' ||
       // This project's published marketplace and Replit workspace previews
       // are not architect white-label domains. Never send them to get-host.
+      // A published host named in SCOPIFY_EXTRA_PREVIEW_HOSTS is injected
+      // by the server as window.SCOPIFY_EXTRA_PREVIEW_HOSTS. Production
+      // suffixes are not injected.
       wlh === 'scopify-starter.replit.app' || /\.replit\.dev$/.test(wlh) ||
+      (window.SCOPIFY_EXTRA_PREVIEW_HOSTS || []).indexOf(wlh) !== -1 ||
       wlh === 'localhost' || wlh === '127.0.0.1' ||
       /(^|--)stately-lollipop-4badb0\.netlify\.app$/.test(wlh);
     window.SCOPIFY_WL_HOST = scopifyOwn ? '' : wlh;
@@ -2215,7 +2220,8 @@ function heroPayloadUseful(j){
 function sandboxLandingHost(){
   var h = String(location.hostname || '').toLowerCase();
   return !h || h === 'localhost' || h === '127.0.0.1' ||
-    h === 'scopify-starter.replit.app' || /\.replit\.dev$/.test(h);
+    h === 'scopify-starter.replit.app' || /\.replit\.dev$/.test(h) ||
+    (window.SCOPIFY_EXTRA_PREVIEW_HOSTS || []).indexOf(h) !== -1;
 }
 function fetchHero(){
   // Preview hosts have no edge geo and must not call get-hero: that route
