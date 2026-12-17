@@ -849,6 +849,20 @@
      than one drifting. */
   .hero .cta-row{margin-top:30px;text-align:center}
   .hero .cta-row .go{min-width:200px;padding:15px 30px;font-size:16px}
+  /* Bare landing (14 Dec 2026, Mike): the question under the h1, then the
+     ready band. Forest stays #1B3B2C; Fraunces stays the italic accent. */
+  .hero .hero-q{margin:12px 0 0;font-size:17px;line-height:1.12;color:var(--ink-soft);text-wrap:pretty}
+  .hero .hero-q em.s{font-size:24px}
+  .hero .ready-band.home{text-align:center;margin:22px 0 0}
+  .hero .ready-band.home .ready-ticks{list-style:none;margin:0 auto;padding:0;display:inline-flex;
+    flex-direction:column;align-items:flex-start;gap:4px;font-size:16.8px;line-height:1.3;
+    color:var(--ink-soft);text-align:left}
+  .hero .ready-band.home .ready-ticks li{display:flex;gap:12px;align-items:flex-start}
+  .hero .ready-band.home .ready-ticks svg{flex:0 0 22px;width:22px;height:22px;color:var(--leaf)}
+  .hero .ready-band.home .ready-ticks b{color:var(--forest);font-weight:600}
+  .hero .ready-band.home .go{margin-top:26px}
+  .hero .free-note{margin:8px 0 0;font-size:13px;color:var(--ink-soft)}
+  @media(max-width:640px){.hero .ready-band.home .ready-ticks{font-size:14.4px}}
   /* Notes under the hero button: a left-aligned block, centred under the
      button, each line led by a leaf tick and a bold lead-in (2 Dec 2026). */
   .hero .cta-notes{list-style:none;margin:22px auto 0;padding:0;max-width:410px;
@@ -976,6 +990,19 @@
   .lp-pull{margin:56px auto 0;max-width:760px;text-align:center;font-family:Fraunces,Georgia,serif;
     font-style:italic;font-weight:600;font-size:28px;line-height:1.3;color:var(--forest);text-wrap:balance}
   @media(max-width:640px){.lp-pull{font-size:22px}}
+  .lp-bridge{max-width:760px;margin:36px 0 0;font-size:19px;line-height:1.45;color:var(--ink);text-wrap:pretty}
+  .lp-bridge b{color:var(--forest)}
+  .lp-ready{margin-top:28px;background:var(--forest);color:#fff;border-radius:var(--r);padding:32px 36px}
+  .lp-ready h3{margin:0;font-size:24px;color:#fff}
+  .lp-ready h3 em{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;color:#B7DCC6}
+  .lp-ready-row{display:flex;flex-wrap:wrap;gap:24px;margin-top:20px}
+  .lp-ready-row>div{flex:1 1 240px}
+  .lp-ready-row b{display:block;font-size:16px;margin-bottom:6px;text-wrap:balance}
+  .lp-ready-row span{color:#CFE2D6;font-size:14.5px}
+  .lp-ready-go{margin-top:26px;display:flex;justify-content:flex-end}
+  .lp-ready .go{background:#fff;color:var(--forest)}
+  .lp-ready .go:hover{background:var(--wash);color:var(--forest)}
+  @media(max-width:640px){.lp-ready{padding:26px 22px}.lp-ready-go{justify-content:stretch}.lp-ready-go .go{width:100%}}
   .lp-cta{text-align:center;margin-top:40px}
   .lp .go,.lp-close .go{min-width:240px;padding:15px 30px;font-size:16px}
   .lp-offer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:center}
@@ -2553,6 +2580,21 @@ function ctaTick(){ return '<svg class="cta-tick" viewBox="0 0 20 20" aria-hidde
   '<path d="M6 10.4l2.6 2.6L14 7.6" fill="none" stroke="currentColor" stroke-width="2" ' +
   'stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
 
+// Bare landing ready band (14 Dec 2026, Mike). The hero button lives here,
+// under the three things she does not need, and still starts the calculator.
+var READY_TICK = '<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M5 12.5l4.5 4.5L19 7.5" ' +
+  'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function readyBandHomeHtml(){
+  return '<div class="ready-band home">' +
+    '<ul class="ready-ticks">' +
+      '<li>' + READY_TICK + '<span>You don\u2019t need <b>drawings</b> for answers.</span></li>' +
+      '<li>' + READY_TICK + '<span>You don\u2019t need <b>contractor\u2019s quotes</b> for answers.</span></li>' +
+      '<li>' + READY_TICK + '<span>You just need to answer for yourself what are <b>your project needs and goals</b>.</span></li>' +
+    '</ul><br>' +
+    '<button class="go" data-go="1">Start now with your goals</button>' +
+    '<p class="free-note">Totally free. About 10 minutes.</p></div>';
+}
+
 function heroHtml(){
   // No ?s=: the legacy page, with the situations crawling above the market
   // strip. Organic and direct visitors get the same prompt as an architect
@@ -2772,10 +2814,19 @@ function landingHtml(){
       { h: 'Online averages aren’t your house.',
         p: 'Square-foot numbers don’t know your town, or what your family needs each room to do.' }
     ]) +
-    // The creed, moved here from the hero (2 Nov 2026). Not a quotation,
-    // so no quotation marks.
-    '<p class="lp-pull">The future belongs to homeowners who take control of ' +
-      'their project pricing \u2014above anyone else.</p>' +
+    // Why the usual first call can't help, then what being ready gets her
+    // (10 Dec 2026, Mike). Not a quotation, so no quotation marks.
+    '<p class="lp-bridge">Your first call with an architect or contractor can\u2019t tell you what your ' +
+      'project costs. <b>Scopify can, before you talk to anyone.</b></p>' +
+    '<div class="lp-ready"><h3>When you\u2019re <em>Project-Ready</em></h3><div class="lp-ready-row">' +
+      '<div><b>Your first meeting is about your house, not your budget.</b><span>The architect already has ' +
+        'your goals, your rooms and what they cost in your ZIP Code.</span></div>' +
+      '<div><b>You know whether it fits before you pay for drawings.</b><span>See the cost room by room ' +
+        'first, then decide what to build.</span></div>' +
+      '<div><b>You decide who you meet.</b><span>Your outline goes only to architects whose goals match ' +
+        'yours, and only when you say so.</span></div>' +
+    '</div><div class="lp-ready-go">' + LP_GO + '</div></div>' +
+    '<p class="lp-pull">Know what it costs before anyone else tells you.</p>' +
   '</section>';
 
   // 2 · How it works — the real calculator, step for step. No running
@@ -2901,7 +2952,7 @@ function landingHtml(){
   h += '<section class="lp-close"><div class="lp">' +
     '<h2>You know what your family needs. <em>Find out if you’re ready to build it.</em></h2>' +
     LP_GO +
-    '<p class="lp-note">Free · About 10 minutes · No drawings required</p>' +
+    '<p class="lp-note">Free · Get a price range in as quick as 60 seconds · No drawings required</p>' +
     // The one door for the other side of the marketplace (20 Oct 2026):
     // an architect who lands here has somewhere to go, and crawlers can
     // see Scopify OS exists. Below the homeowner close, never above it.
@@ -2949,37 +3000,17 @@ function heroHtmlLegacy(){
       // carries the mark; on a phone the two landed in one viewport and read
       // as a rendering fault rather than as branding.
       '<div class="copy">' +
-        // Beat 1 is the ask. Beats 2 and 3 are COORDINATE clauses under one
-        // "We\u2019ll" — price it, and connect you. Joined by "and", so neither
-        // depends on the other's output: do NOT reintroduce "that number",
-        // which would chain them and demote the second to a footnote.
-        // Architects do not build, hence "deliver". The only builder on this
-        // page is in the creed below — Scopify does not host them.
         (MARKET_SET
           ? '<div class="mkt-eyebrow">' + esc(MARKET_SET.eyebrow) + '</div>'
           : '') +
-        '<h1>Tell us how you want to <em class="s">live</em>.' +
-          '<span class="h1-b">We\u2019ll tell you what it costs to build and connect ' +
-            'you with ' + (MARKET_SET ? '<span class="mkt-word">' + esc(MARKET_SET.adjective) + '</span> ' : '') +
-            'architects who can deliver the vision that captures your goals.</span></h1>' +
-        // CTA and creed share a row: the claim sits beside the button rather
-        // than under it, so it reads as the reason to press rather than a
-        // footnote. Wraps to two rows on narrow screens.
-        // The creed is the ONLY place a builder is referenced, and it is
-        // deliberately about WHO produces the number — not whose number is
-        // more accurate. An estimate from a party bidding for the work is a
-        // different thing from an independent one, and that difference is
-        // provable. A raw accuracy claim against builders is not: do not
-        // reintroduce one here.
-        // Button FIRST, creed BENEATH it. Side by side, the creed had to
-        // carry white-space:nowrap to hold one line — which is exactly what
-        // broke below 900px. Stacked, it has nothing to hold against.
-        '<div class="cta-row">' +
-          '<button class="go" data-go="1">Tell us how you want to live</button>' +
-
-        '</div>' +
+        // Bare landing (14 Dec 2026, Mike): one question, then the line that
+        // says no answer has made her feel ready. The button is the ready
+        // band below the photograph, still data-go="1".
+        '<h1>You have so many project questions.</h1>' +
+        '<p class="hero-q"><em class="s">But no answer makes you feel ready.</em></p>' +
       '</div>' +
       '</div>' +
+      readyBandHomeHtml() +
 
       // Every market Scopify runs in, as text. NOT links: every path serves
       // this same file, so a link from one market to another would load the

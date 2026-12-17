@@ -7,10 +7,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const BASE = process.env.UAT_BASE || 'http://127.0.0.1:4175';
-const OUT = process.env.UAT_OUT || '/opt/cursor/artifacts';
 const EMAIL = `zzqa+homeowner.${Date.now()}@example.com`;
 const PHONE = '2015550199';
 const LAST4 = '0199';
+
+function artifactsDir() {
+  if (process.env.UAT_ARTIFACTS_DIR) return process.env.UAT_ARTIFACTS_DIR;
+  const preferred = '/opt/cursor/artifacts';
+  try {
+    fs.mkdirSync(preferred, { recursive: true });
+    const probe = path.join(preferred, `.write-probe-${process.pid}`);
+    fs.writeFileSync(probe, 'ok');
+    fs.unlinkSync(probe);
+    return preferred;
+  } catch {
+    return '/tmp/scopify-uat-sandbox-qpo';
+  }
+}
+const OUT = artifactsDir();
 fs.mkdirSync(OUT, { recursive: true });
 
 const browser = await chromium.launch({ headless: true });
@@ -27,7 +41,7 @@ async function shot(name) {
 
 try {
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: /Tell us how you want to live/ }).first().click();
+  await page.getByRole('button', { name: /Start now with your goals/ }).first().click();
   await page.fill('#firstName', 'ZZQA');
   await page.fill('#lastName', 'TestHomeowner');
   await page.fill('#zipCode', '07042');
@@ -61,8 +75,14 @@ try {
   await page.fill('#creds-email', EMAIL);
   await page.fill('#creds-cell', PHONE);
   await shot('04-calculator-credentials.png');
+  const qpoLoaded = page.waitForResponse((response) => (
+    response.url().includes('/get-qpo') && response.request().method() === 'GET' && response.ok()
+  ));
   await page.locator('[data-creds-go="1"]').click();
-  await page.waitForURL(/qpo\.html\?dealId=/, { timeout: 20000 });
+  await page.waitForURL(/qpo\.html\?t=/, { timeout: 20000 });
+  const qpoBody = await (await qpoLoaded).json();
+  const dealId = qpoBody && qpoBody.dealId;
+  if (!dealId) throw new Error('Signed QPO loaded without a dealId in the get-qpo response');
   await page.waitForSelector('.total-card', { timeout: 20000 });
   const range = await page.locator('.total-card').allTextContents();
   const outline = await page.locator('body').innerText();
@@ -90,10 +110,9 @@ try {
   await shot('06-send-address.png');
   await page.locator('#btn-confirm-send').click();
   await page.locator('.snd-go').click({ timeout: 20000 });
-  await page.waitForURL(/qpo\.html/, { timeout: 20000 });
+  await page.waitForURL(/qpo\.html\?t=/, { timeout: 20000 });
   await shot('07-qpo-after-send.png');
 
-  const dealId = new URL(page.url()).searchParams.get('dealId');
   const accepted = await page.evaluate(async (id) => {
     const response = await fetch('/backend/.netlify/functions/sandbox-accept-qpo', {
       method: 'POST',
@@ -114,18 +133,27 @@ try {
   if (!/accepted/i.test(note + subtitle)) throw new Error('accepted copy missing');
 
   await page.goto(BASE + '/myscopify');
-  const projectButton = page.getByRole('button', { name: 'View Project Outline' });
+  // The outline control is a signed <a class="btn">, not a <button>. A stored
+  // session hides #email, so waiting only on a button or the gate never sees
+  // the loaded project list.
+  const projectLink = page.locator('#paneProjects a, #paneProjects button').filter({ hasText: /^View Project Outline$/ }).first();
   await page.waitForFunction(() => {
     const shown = (el) => el && el.offsetParent !== null;
-    const ready = [...document.querySelectorAll('button')].some(button => shown(button) && /View Project Outline/.test(button.textContent || ''));
+    const ready = [...document.querySelectorAll('#paneProjects a, #paneProjects button')].some((el) => (
+      shown(el) && /^View Project Outline$/.test((el.textContent || '').trim())
+    ));
     return ready || shown(document.querySelector('#email'));
-  }, { timeout: 15000 });
-  if (!await projectButton.isVisible()) {
+  }, { timeout: 30000 });
+  if (!await projectLink.isVisible()) {
     await page.fill('#email', EMAIL);
     await page.fill('#last4', LAST4);
     await page.locator('#gateBtn').click();
   }
-  await projectButton.waitFor({ state: 'visible', timeout: 15000 });
+  await projectLink.waitFor({ state: 'visible', timeout: 20000 });
+  const outlineHref = await projectLink.getAttribute('href');
+  if (!outlineHref || !/[?&]t=/.test(outlineHref)) {
+    throw new Error('myScopify outline link is not a signed ?t= link: ' + outlineHref);
+  }
   const projects = await page.locator('#paneProjects').innerText();
   console.log('myscopify', projects.replace(/\s+/g, ' ').slice(0, 300));
   notes.push('myscopify: ' + projects.replace(/\s+/g, ' ').slice(0, 240));
