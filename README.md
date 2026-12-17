@@ -1,6 +1,6 @@
 # Scopify MVP: handover README
 
-Status: checked against the repo for the Dec 16, 2026 handover. Environment variables are listed by name only. No values appear here. This README is for the existing Scopify Starter Repl: the dev workspace and the published app at `scopify-starter.replit.app`. Anything marked **(unverified)** still needs a check on that Repl. The run-all path proxy, the extra preview-host list, and the empty `DATABASE_URL` skip were exercised by `node --test lib/scopify-runtime/*.test.cjs` (97 pass, 0 fail, 1 skipped). The Run button on this Repl was not opened in this pass.
+Status: checked against the repo for the Dec 16, 2026 handover. Environment variables are listed by name only. No values appear here. This README is for the existing Scopify Starter Repl: the dev workspace and the published app at `scopify-starter.replit.app`. Anything marked **(unverified)** still needs a check on that Repl. The run-all path proxy, the extra preview-host list, and the empty `DATABASE_URL` skip were exercised by `node --test lib/scopify-runtime/*.test.cjs` (82 tests, 81 pass, 0 fail, 1 skipped). The Run button on this Repl was not opened in this pass.
 
 ## 1. What this is
 
@@ -11,7 +11,7 @@ Three services (all in `artifacts/`):
 | Service | Path | Default port | Start |
 |---|---|---|---|
 | Homeowner site | `/` | 20847 | `pnpm --filter @workspace/scopify-homeowner run dev` |
-| Architect portal (Scopify OS) | `/architect/` | 24874 | `pnpm --filter @workspace/scopify-architect run dev` |
+| Architect portal | `/architect/` | 24874 | `pnpm --filter @workspace/scopify-architect run dev` |
 | Backend (functions) | `/api`, `/backend`, `/.netlify/functions`, `/img` | 8080 | `pnpm --filter @workspace/api-server run dev` |
 
 There is also `artifacts/mockup-sandbox` (a design mockup tool, not part of the flow). Its artifact config is `artifacts/mockup-sandbox/.replit-artifact/artifact.toml`: path `/__mockup`, port 8081. The run-all path does not start it.
@@ -55,7 +55,7 @@ Each service can also be started by hand with its own `PORT` (the architect buil
 
 Health checks:
 - Homeowner: `/healthz`. Architect: `/architect/healthz`. Backend: `/api/healthz`.
-- Backend status: `/backend/health` reports the function count, load failures and the safety flags. It is the best single "is it running" check.
+- Backend status: `/backend/healthz` and `/api/healthz` report whether the functions loaded. `/backend/` is the status page. These are the "is it running" checks.
 
 Do not run `lib/scopify-runtime/sites/*/server.js` or `cron.js` directly. They skip the safety gate.
 
@@ -63,7 +63,7 @@ Tests (no network, no CRM):
 ```
 node --test lib/scopify-runtime/*.test.cjs
 ```
-The Dec 10 QA run was 91 tests: 90 pass, 0 fail, 1 skipped. This handover re-ran the same command: 98 tests, 97 pass, 0 fail, 1 skipped. The added tests cover extra preview hosts, the smoke and UAT host guard, the empty `DATABASE_URL` skip, and the run-all path proxy. A 68-case calculator parity check and a 14-case browser UAT also passed on Dec 10. **(unverified on the Scopify Starter Repl until re-run there.)**
+That command reports 82 tests, 81 pass, 0 fail, 1 skipped. The skipped case is the Stripe test-key lifecycle when no test key is present. The suite does not include a Postgres mirror or calculator parity cases. **(unverified on the Scopify Starter Repl until re-run there.)**
 
 ## 3. Safe sandbox settings
 
@@ -77,22 +77,20 @@ These are guards, not secrets. They must stay as shown. `.replit` shared env and
 | SCOPIFY_CUSTOMER_ROUTES | closed |
 | SCOPIFY_CRM_MODE | sandbox-fake |
 | SCOPIFY_MAILER | outbox |
-| SCOPIFY_DB_MIRROR | off |
 
 ## 4. Environment variables (names and purpose only)
 
-67 names are listed. Each one is read by code that runs in the app. `SCOPIFY_EXTRA_PREVIEW_HOSTS` is optional, for another preview or published hostname besides `scopify-starter.replit.app`.
+63 names are listed. Each one is read by code that runs in the app. `SCOPIFY_EXTRA_PREVIEW_HOSTS` is optional, for another preview or published hostname besides `scopify-starter.replit.app`.
 
 ### 4.1 Safety and mode switches
 | Name | What it is for | Required? | Read in |
 |---|---|---|---|
 | `SCOPIFY_EXTERNAL_ACTIONS` | Master switch for outbound calls (Gmail connector, rewritten HubSpot fetches, live-read client). Anything other than `enabled` is off. Changing it alone never opens customer routes. | Required (guard) | connectors.cjs, mailer.cjs, access-links.cjs, hubspot-live-read.cjs |
-| `DISABLE_CRON` | `1` keeps the scheduler off. The scheduler starts only when this is `0` and SCHEDULER_OWNER is `replit`. | Required (guard) | scheduler.cjs, shim.cjs, observability.cjs |
+| `DISABLE_CRON` | `1` keeps the scheduler off. The scheduler starts only when this is `0` and SCHEDULER_OWNER is `replit`. | Required (guard) | scheduler.cjs, shim.cjs |
 | `STRIPE_MODE` | `test` is the only mode that can place a hold. Any other value makes booking refuse. | Required (guard) | service-modes.cjs, architect-billing.js, others |
 | `SCOPIFY_CUSTOMER_ROUTES` | Customer-route policy: `closed` (also when unset) or `sandbox`. `live` throws, it is not built. | Required (guard) | route-policy.cjs |
 | `SCOPIFY_CRM_MODE` | `sandbox-fake` forces the in-process CRM (no HubSpot calls). Without it, only known preview hosts get the fake CRM; other hosts stay closed. | Required on any host that is not a known preview host | crm-target.cjs |
 | `SCOPIFY_MAILER` | `outbox` (default) stores mail locally. `allowlist-send` needs SCOPIFY_EXTERNAL_ACTIONS=enabled. `live` throws. | Optional | mailer.cjs |
-| `SCOPIFY_DB_MIRROR` | `off` (default) or `on`. `on` also needs DATABASE_URL and mirrors sandbox CRM data into Postgres. | Optional | db-mirror.cjs |
 
 ### 4.2 Link and admin secrets
 | Name | What it is for | Required? | Read in |
@@ -106,7 +104,7 @@ These are guards, not secrets. They must stay as shown. `.replit` shared env and
 | Name | What it is for | Required? | Read in |
 |---|---|---|---|
 | `HUBSPOT_SANDBOX_TOKEN` | Private-app token for a HubSpot developer TEST portal. When set it wins over every other CRM mode and CRM calls go to api.hubapi.com with this token only. | Optional. Not needed for the fake CRM | crm-target.cjs, hubspot-export.cjs, seed script |
-| `HUBSPOT_SANDBOX_PORTAL_ID` | Expected id of that test portal. A mismatch, or the live portal id, is refused before any write. | Optional (pairs with the token) | crm-target.cjs, route-policy.cjs, db-mirror.cjs |
+| `HUBSPOT_SANDBOX_PORTAL_ID` | Expected id of that test portal. A mismatch, or the live portal id, is refused before any write. | Optional (pairs with the token) | crm-target.cjs, route-policy.cjs |
 | `SCOPIFY_HUBSPOT_LIVE_READ` | Must be `enabled` to build the GET-only live-read client. Leave unset. | Optional (off) | hubspot-live-read.cjs |
 | `HUBSPOT_LIVE_READ_TOKEN` | Read-only private-app token (Option 2). Read only by the live-read client. See the Option 2 section: nothing in the running app calls that client today. | Optional | hubspot-live-read.cjs |
 | `HUBSPOT_ACCESS_TOKEN` | Name the imported functions still read. Ignored on purpose: the runtime never uses it as a credential and never calls the Replit HubSpot connector. | Ignored | imported functions, hubspot.cjs |
@@ -146,7 +144,7 @@ These are guards, not secrets. They must stay as shown. `.replit` shared env and
 ### 4.7 URLs and host rewrites
 | Name | What it is for | Required? | Read in |
 |---|---|---|---|
-| `SCOPIFY_EXTRA_PREVIEW_HOSTS` | Optional comma-separated hostnames treated like `scopify-starter.replit.app`: fake CRM, no white-label, path dispatch, and allowed by the smoke and UAT scripts. Use it only if another preview or published hostname is ever used. Hosts on scopifyapp.com, sweebearchitecture.com, or netlify are ignored. The server injects the filtered list into homeowner HTML as `window.SCOPIFY_EXTRA_PREVIEW_HOSTS`. | Optional | preview-hosts.cjs, host-router.cjs, forbidden-hosts.cjs, homeowner index.html, homeowner-session.js |
+| `SCOPIFY_EXTRA_PREVIEW_HOSTS` | Optional comma-separated hostnames treated like `scopify-starter.replit.app`: fake CRM, no white-label, path dispatch, and allowed by the smoke and UAT scripts. Use it only if another preview or published hostname is ever used. Hosts on scopifyapp.com, sweebearchitecture.com, or netlify are ignored. The server injects the filtered list into homeowner HTML as `window.SCOPIFY_EXTRA_PREVIEW_HOSTS`. | Optional | preview-hosts.cjs, forbidden-hosts.cjs, homeowner index.html, homeowner-session.js |
 | `BACKEND_URL` | Rewrites the hard-coded Netlify backend host in served HTML/JS. Blank keeps the old host. | Optional | netlify-shim.js (all three sites) |
 | `OS_URL` | Rewrites os.scopifyapp.com in served files. | Optional | netlify-shim.js |
 | `APP_URL` | Rewrites app.scopifyapp.com in served files and sets the estimate URL base. | Optional | netlify-shim.js, get-estimate-url.js |
@@ -162,20 +160,17 @@ These are guards, not secrets. They must stay as shown. `.replit` shared env and
 ### 4.8 Storage, scheduler, database and other
 | Name | What it is for | Required? | Read in |
 |---|---|---|---|
-| `DATABASE_URL` | Postgres connection for the mirror and for drizzle-kit push. Not provisioned. Needed only if SCOPIFY_DB_MIRROR=on. `drizzle-kit push` throws without it. `scripts/post-merge.sh` skips that push when this is empty. | Optional | db-mirror.cjs, lib/db, scripts/post-merge.sh |
-| `BLOBS_BACKEND` | `disk` forces local-disk file storage even on Replit. | Optional | blobs shim, images.cjs |
+| `DATABASE_URL` | Postgres connection for `@workspace/db` and drizzle-kit push. Not provisioned. `drizzle-kit push` throws without it. `scripts/post-merge.sh` skips that push when this is empty. The running site servers do not require it. | Optional | lib/db, scripts/post-merge.sh |
+| `BLOBS_BACKEND` | `disk` forces local-disk file storage even on Replit. | Optional | blobs shim |
 | `BLOBS_DIR` | Folder for disk storage (default `.data/blobs`). | Optional | blobs shim |
 | `BLOBS_BUCKET_ID` | Specific Replit App Storage bucket. | Optional | blobs shim |
 | `DEFAULT_OBJECT_STORAGE_BUCKET_ID` | Set by Replit when App Storage is enabled; read as the bucket. | Set by Replit | blobs shim, index.cjs |
-| `REPL_ID` | Set by Replit. Turns on App Storage for files unless BLOBS_BACKEND=disk. | Set by Replit | blobs shim, images.cjs, vite configs |
-| `REPLIT_DEPLOYMENT` | Set by Replit on a published app. Same effect as REPL_ID. | Set by Replit | blobs shim, images.cjs |
+| `REPL_ID` | Set by Replit. Turns on App Storage for files unless BLOBS_BACKEND=disk. | Set by Replit | blobs shim, vite configs |
+| `REPLIT_DEPLOYMENT` | Set by Replit on a published app. Same effect as REPL_ID. | Set by Replit | blobs shim |
 | `SCHEDULER_OWNER` | `replit` is the only value that lets the scheduler start (and only with DISABLE_CRON=0). Leave empty. | Optional (leave empty) | scheduler.cjs |
 | `SCHEDULER_LOCK` | `postgres` selects the Postgres lock seam. Default is in-memory. | Optional | scheduler.cjs |
 | `HOMEOWNER_LIGHTS_EPOCH` | ISO date: start of the homeowner lights rule. The real value lives in Netlify, not in this repo. Unset turns the rule off. | Optional | get-consultation-status.js, billing-plan.js, set-light.js |
 | `ARCHITECT_BILLING_EPOCH` | ISO date: start of architect billing. Unset means billing does nothing. Real value is in Netlify. | Optional | architect-billing*.js |
-| `SCOPIFY_MAINTENANCE` | `on` returns a customer-facing 503. Health stays up. | Optional | observability.cjs |
-| `SCOPIFY_GIT_SHA` | Commit shown by the health route. Falls back to git HEAD. | Optional | observability.cjs |
-| `SCOPIFY_SIMULATE_LOAD_FAILURE` | Test hook: `1` simulates a function load failure. | Test only | shim.cjs |
 
 ### 4.9 Runtime and build
 | Name | What it is for | Required? | Read in |
@@ -244,21 +239,21 @@ Use test emails like `zzqa+name@example.com`. Never use real customer data.
 ### Unfinished (by design or not yet built)
 - **Customer routes are sandbox only.** `SCOPIFY_CUSTOMER_ROUTES=live` is not implemented. In `closed` mode a signed-in caller gets 503 MIGRATION_SAFE_MODE on the imported customer functions.
 - **Live HubSpot read is not wired** to any route (see Option 2). There is no live CRM path at all.
-- **No hosted database.** Postgres mirror is off. The schema has 6 tables (`audit_log`, `crm_mirror_contacts`, `crm_mirror_deals`, `job_runs`, `link_audit`, `webhook_events`) and none are in use while the mirror is off.
+- **No hosted database.** `@workspace/db` exports an empty schema. The site servers do not import it. `drizzle-kit push` throws without `DATABASE_URL`. There is no Postgres mirror.
 - **Payments:** the $199 hold is simulated. A real Stripe test key and a live-style test run have not been done. Stripe webhooks are not registered. Live Stripe is blocked.
 - **Video:** placeholder rooms only. Daily live mode is blocked.
 - **Email:** outbox only. Real sending is not enabled.
 - **Scheduled jobs:** off. The four sweeps (consultation reminder, stage expiry, idle QPO, architect billing) exist but are not running. Billing and lights start dates are not in the repo.
 - **Files:** existing architect photos and cost audits from Netlify blobs were never received, so they are not in this build. `hero.jpg` was missing from the original archive.
 - **Sign-in:** architect sign-in uses Clerk dev keys that are separate from production. New accounts show "Pending access" until approved in `publicMetadata.scopify`. Production Clerk, user linking and rollout are not done. Homeowner sign-in is email plus last four of phone.
-- **Domain cutover** is not planned for this contract. The host router for app., os., img. and beta. hosts is not mounted on a public listener.
+- **Domain cutover** is not planned for this contract. This build does not include an in-process host router for app., os., img., or beta. `scripts/run-all.mjs` dispatches by path on 127.0.0.1.
 - Some docs are out of date: `replit.md` still says "44 functions" where the health route reports 47.
 
 ### Known broken or risky
 - **Another preview or published hostname needs `SCOPIFY_EXTRA_PREVIEW_HOSTS`.** The published app `scopify-starter.replit.app` is already a built-in preview host, with `*.replit.dev`, localhost, and `127.0.0.1`. Those get the fake CRM without this variable. Set it only if another preview or published hostname is used (comma-separated if there is more than one). Hosts ending in scopifyapp.com, sweebearchitecture.com, or netlify are ignored, including when they are listed. The homeowner pages (`index.html` and `homeowner-session.js`) read `window.SCOPIFY_EXTRA_PREVIEW_HOSTS`, which the server injects into served HTML.
 - **Smoke and UAT.** `scripts/smoke-cutover.mjs` and `scripts/uat-full.mjs` accept localhost, `127.0.0.1`, `scopify-starter.replit.app`, and hosts named in `SCOPIFY_EXTRA_PREVIEW_HOSTS`. They still refuse production hosts, including when that variable lists them.
 - **GET /api/get-multiplier returns 500** (POST works). Reported by earlier QA. **(not re-checked here.)**
-- **/img fixture images return 404 on the published app.** Reported by earlier QA. The local QA run passed. **(not re-checked here.)**
+- **/img/{contactId}/{file}** is the baseline `serve-image` function. In closed mode the legacy preview guard does not serve those bytes. Landing heroes are static files at `/landing-heroes/`.
 - **`scripts/post-merge.sh`** skips `pnpm --filter db push` when `DATABASE_URL` is empty, then still builds the architect app. Running `pnpm --filter db push` yourself still throws without `DATABASE_URL`.
 - `ADMIN_UPLOAD_KEY` routes return an error until the key is set.
 - 1 test is skipped in the QA suite (the Stripe test-key case, when no test key is present).

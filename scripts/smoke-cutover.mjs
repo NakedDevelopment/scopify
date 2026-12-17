@@ -49,29 +49,27 @@ try {
   const landing = await get('/');
   check('landing', landing.status === 200 && /scopify/i.test(landing.text), String(landing.status));
 
-  const architects = await get('/architects');
-  check('architects', architects.status === 200 && /sign-up/.test(architects.text) && /sign-in/.test(architects.text), String(architects.status));
+  const architects = await get('/architect/sign-in');
+  check('architect sign-in', architects.status === 200 && /sign-in/i.test(architects.text), String(architects.status));
 
   const architect = await get('/architect/');
   check('architect', architect.status === 200 || architect.status === 308, String(architect.status));
 
-  const health = await get('/backend/health');
+  const health = await get('/backend/healthz');
   let healthJson = null;
   try { healthJson = JSON.parse(health.text); } catch { healthJson = null; }
   check('health', health.status === 200 && healthJson
-    && healthJson.flags
-    && healthJson.flags.SCOPIFY_EXTERNAL_ACTIONS === 'disabled'
-    && healthJson.flags.DISABLE_CRON === '1'
-    && healthJson.flags.STRIPE_MODE === 'test'
-    && healthJson.modes
-    && healthJson.modes.scheduler === 'off',
-  health.status + ' ' + (healthJson && healthJson.sha ? healthJson.sha : ''));
+    && healthJson.mode === 'migration-safe'
+    && healthJson.scheduledJobs === 'disabled'
+    && healthJson.scheduler === 'off'
+    && (healthJson.payments === 'fake' || healthJson.payments === 'test'),
+  health.status + ' ' + (healthJson && healthJson.service ? healthJson.service : ''));
 
   const invalid = await get('/report.html?t=not-a-valid-token');
   check('invalid token', invalid.status === 200 && invalid.text.includes('This link is not valid.'), String(invalid.status));
 
-  const image = await get('/img/zzqa-fixture/hero.jpg');
-  check('img fixture', image.status === 200 && /image\/jpeg/.test(image.type), image.status + ' ' + image.type);
+  const image = await get('/landing-heroes/01.jpg');
+  check('landing hero', image.status === 200 && /image\/jpeg/.test(image.type), image.status + ' ' + image.type);
 } catch (error) {
   console.error(error && error.message ? error.message : error);
   process.exit(1);

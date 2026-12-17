@@ -2,6 +2,8 @@
 
 **Status: not ready. Do not change DNS, do not enable live HubSpot, Stripe, email, or cron.**
 
+**Correction, 17 December 2026:** the Postgres mirror, `/backend/health`, `/backend/ready`, `/backend/metrics`, the in-process host router, and the public `/img` blob mount are not in this tree. Health checks are `/healthz`, `/architect/healthz`, `/api/healthz`, and `/backend/healthz`. Later sections that name the removed pieces describe the tree before that revert.
+
 This note is the checklist, the gaps, and the runbook for moving Mike Sweebe's live Scopify off the current Netlify hosts onto this rebuilt codebase. It was written from the repository on 4 December 2026, plus public DNS lookups. No request was sent to any `*.scopifyapp.com` host, to Netlify, to a DNS control panel, or to HubSpot.
 
 John's line on the 4 December call was to plan for next week as ready to cut over. The Monday after the weekend of 12–13 December 2026 is **Monday 14 December 2026**. If "next weekend" was meant as 5–6 December, the Monday is **7 December 2026**. Either date is a decision, not a commitment this codebase can meet. See [Decisions needed](#4-decisions-needed-from-john-and-mike).

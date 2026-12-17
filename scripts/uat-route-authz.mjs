@@ -11,7 +11,7 @@ import { chromium } from 'playwright';
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { mintLink } = require(path.join(root, 'lib/scopify-runtime/access-links.cjs'));
-const { refuseRemoteUrl } = require(path.join(root, 'lib/scopify-runtime/host-router.cjs'));
+const { assertRemoteUrlAllowed } = require(path.join(root, 'lib/scopify-runtime/forbidden-hosts.cjs'));
 
 const shots = path.join(root, 'qa/2026-12-10-route-authz');
 mkdirSync(shots, { recursive: true });
@@ -99,7 +99,7 @@ function watch(page, problems) {
   page.on('request', (request) => {
     const url = request.url();
     if (!/^https?:/i.test(url)) return;
-    try { refuseRemoteUrl(url); }
+    try { assertRemoteUrlAllowed(url); }
     catch (error) {
       if (error.code === 'PRODUCTION_HOST_REFUSED') problems.push(`outbound ${url}`);
     }
@@ -133,7 +133,7 @@ async function boot(customerRoutes, ports) {
   const gate = proxy(ports.home, ports.arch, ports.api);
   await new Promise((resolve) => gate.listen(ports.proxy, '127.0.0.1', resolve));
   const origin = `http://127.0.0.1:${ports.proxy}`;
-  refuseRemoteUrl(`${origin}/`);
+  assertRemoteUrlAllowed(`${origin}/`);
   return { children, gate, origin };
 }
 

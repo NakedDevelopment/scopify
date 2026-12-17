@@ -48,8 +48,6 @@ function start(name, script, port) {
       SCOPIFY_CRM_MODE: 'sandbox-fake',
       SCOPIFY_CUSTOMER_ROUTES: 'closed',
       SCOPIFY_MAILER: 'outbox',
-      SCOPIFY_DB_MIRROR: 'off',
-      SCOPIFY_MAINTENANCE: '',
       SCOPIFY_OUTBOX_DIR: process.env.SCOPIFY_OUTBOX_DIR || '',
       BLOBS_BACKEND: process.env.BLOBS_BACKEND || 'disk',
       BLOBS_DIR: process.env.BLOBS_DIR || '',
@@ -189,7 +187,7 @@ try {
 
   let healthSha = '';
   try {
-    const health = await fetch(baseUrl + '/backend/health');
+    const health = await fetch(baseUrl + '/backend/healthz');
     const body = await health.json();
     healthSha = body.sha || '';
   } catch { healthSha = ''; }
@@ -405,16 +403,17 @@ try {
     return 'north cross status ' + cross.status;
   });
 
-  await run(9, '/architects CTAs reach sign-up and sign-in', async shots => {
-    await page.goto(baseUrl + '/architects', { waitUntil: 'domcontentloaded' });
-    shots.push(await shot(page, '09-architects.png'));
-    await page.locator('#cta-signup').click();
-    await page.waitForURL('**/architect/sign-up**', { timeout: 10000 });
+  await run(9, 'Architect sign-up and sign-in routes stay up', async shots => {
+    await page.goto(baseUrl + '/architect/sign-up', { waitUntil: 'domcontentloaded' });
     shots.push(await shot(page, '09-sign-up.png'));
-    await page.goto(baseUrl + '/architects');
-    await page.locator('#cta-signin').click();
-    await page.waitForURL('**/architect/sign-in**', { timeout: 10000 });
-    return page.url();
+    if (!/sign-in|architect/i.test(await page.locator('body').innerText() + await page.content())) {
+      throw new Error('sign-up shell missing');
+    }
+    await page.goto(baseUrl + '/architect/sign-in', { waitUntil: 'domcontentloaded' });
+    shots.push(await shot(page, '09-architects.png'));
+    const url = page.url();
+    if (!/\/architect\/sign-in/.test(url)) throw new Error(url);
+    return url;
   });
 
   await run(10, 'Corner-lot question inline error', async shots => {
@@ -438,8 +437,8 @@ try {
     return alert;
   });
 
-  await run(11, '/img ZZQA fixture is public', async shots => {
-    const response = await page.goto(baseUrl + '/img/zzqa-fixture/hero.jpg', { waitUntil: 'domcontentloaded' });
+  await run(11, 'Landing hero photograph is served from the site files', async shots => {
+    const response = await page.goto(baseUrl + '/landing-heroes/01.jpg', { waitUntil: 'domcontentloaded' });
     if (!response || response.status() !== 200) throw new Error('status ' + (response && response.status()));
     const type = response.headers()['content-type'] || '';
     if (!/image\/jpeg/.test(type)) throw new Error(type);
@@ -459,23 +458,22 @@ try {
     return 'outbox lists the generated homeowner address';
   });
 
-  await run(13, 'Health shows the three safety flags', async shots => {
-    await page.goto(baseUrl + '/backend/health', { waitUntil: 'domcontentloaded' });
+  await run(13, 'Kept health check shows migration-safe mode', async shots => {
+    await page.goto(baseUrl + '/backend/healthz', { waitUntil: 'domcontentloaded' });
     const text = await page.locator('body').innerText();
     const body = JSON.parse(text);
-    if (body.flags.SCOPIFY_EXTERNAL_ACTIONS !== 'disabled') throw new Error(text);
-    if (body.flags.DISABLE_CRON !== '1' || body.modes.scheduler !== 'off') throw new Error(text);
-    if (body.flags.STRIPE_MODE !== 'test') throw new Error(text);
-    if (body.modes.customerRoutes !== 'closed') throw new Error(text);
-    if (body.modes.mailer !== 'outbox' || body.modes.database !== 'off') throw new Error(text);
+    if (body.mode !== 'migration-safe') throw new Error(text);
+    if (body.scheduledJobs !== 'disabled' || body.scheduler !== 'off') throw new Error(text);
+    if (body.mailer !== 'outbox') throw new Error(text);
+    if (body.payments !== 'fake' && body.payments !== 'test') throw new Error(text);
     shots.push(await shot(page, '13-health.png'));
     await page.goto(baseUrl + '/backend/', { waitUntil: 'domcontentloaded' });
     const status = await page.locator('body').innerText();
-    if (!/Mailer mode\s+outbox/i.test(status) || !/Scheduler\s+off/i.test(status) || !/Database\s+off/i.test(status)) {
+    if (!/Mailer mode\s+outbox/i.test(status) || !/Scheduler\s+off/i.test(status)) {
       throw new Error(status.slice(0, 400));
     }
     shots.push(await shot(page, '13-backend-status.png'));
-    return body.sha || 'no sha';
+    return body.service || 'backend';
   });
 
   await run(14, 'Smoke script passes against the target', async () => {
@@ -499,7 +497,7 @@ try {
   lines.push('');
   lines.push(remoteNote);
   lines.push('');
-  lines.push('Flags for this run: `SCOPIFY_EXTERNAL_ACTIONS=disabled`, `DISABLE_CRON=1`, `STRIPE_MODE=test`, `SCOPIFY_CRM_MODE=sandbox-fake`, `SCOPIFY_CUSTOMER_ROUTES=closed`, `SCOPIFY_MAILER=outbox`, `SCOPIFY_DB_MIRROR=off`.');
+  lines.push('Flags for this run: `SCOPIFY_EXTERNAL_ACTIONS=disabled`, `DISABLE_CRON=1`, `STRIPE_MODE=test`, `SCOPIFY_CRM_MODE=sandbox-fake`, `SCOPIFY_CUSTOMER_ROUTES=closed`, `SCOPIFY_MAILER=outbox`.');
   lines.push('');
   lines.push('This run stayed on localhost. It did not call scopify-starter.replit.app or any production host.');
   lines.push('');
