@@ -17,7 +17,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
 <title>Send Your Outline to Architects — Scopify</title>
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon32.png?v=2">
@@ -55,7 +55,7 @@
       --card:#FFFFFF;
       --ink:#17241D;
       --ink-soft:#63756B;
-      --forest:#094427;
+      --forest:#1B3B2C;
       --leaf:#3E8E68;
       --wash:#EAF3ED;
       --line:#DFE7E1;
@@ -464,9 +464,6 @@
       .snd .gen-mark .g-pip{animation:none;opacity:.6}
       .snd .gen-bar i{transition:none}}
   </style>
-<link rel="stylesheet" href="/brand/v3/scopify-v3-tokens.css">
-<link rel="stylesheet" href="/brand/v3/scopify-app.css">
-<link rel="stylesheet" href="/brand/v3/scopify-v3-bridge.css">
 
 <script>
 /* Ground wash: two large blobs, repositioned on every load. Each is
@@ -684,7 +681,6 @@
 </div>
 
 <script src="/stage-config.js?v=2026-09-17a"></script>
-<script src="/v3-qpo-fixture.js"></script>
 <script src="/homeowner-session.js"></script>
 <script src="/myscopify-shell.js"></script>
 <script>
@@ -728,10 +724,6 @@
   // ── Session (one door: myScopify) ─────────────────────
   (async function init() {
     const params = new URLSearchParams(location.search);
-    if (params.get('v3fixture') === '1' && window.ScopifyV3Fixture) {
-      ScopifyV3Fixture.mountSendPage();
-      return;
-    }
     pendingDealId = params.get('dealId');
     window.scopifyLinkToken = params.get('t') || '';
     if (pendingDealId && !window.scopifyLinkToken) {

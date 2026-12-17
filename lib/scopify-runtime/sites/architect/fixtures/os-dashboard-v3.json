@@ -1,8 +1,0 @@
-{
-  "qpos": [],
-  "archive": [],
-  "pausedRequests": [],
-  "selfVetted": 61,
-  "selfVettedBuild": 4200000,
-  "billing": { "plan": "standard", "cardOnFile": true, "needsCardToAccept": false, "freeConsultationsRemaining": 0 }
-}

@@ -2,7 +2,7 @@
 set -e
 pnpm install --frozen-lockfile
 # drizzle-kit push throws when DATABASE_URL is empty. A fresh Repl has no
-# database, and the mirror stays off, so skip the push instead of failing import.
+# database, so skip the push instead of failing import.
 if [ -n "${DATABASE_URL:-}" ]; then
   pnpm --filter db push
 else

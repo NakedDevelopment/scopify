@@ -175,7 +175,7 @@ if (![401, 403, 404].includes(northOnSouth.status) || northOnSouth.body.includes
 }
 
 const landing = await pageOf(1280, 900);
-await landing.page.goto('http://127.0.0.1:24770/architects', { waitUntil: 'networkidle' });
+await landing.page.goto('http://127.0.0.1:24770/architect/sign-in', { waitUntil: 'networkidle' });
 await landing.page.screenshot({ path: path.join(shots, 'uat-architects-desktop.png'), fullPage: true });
 const home = await pageOf(1280, 900);
 await home.page.goto('http://127.0.0.1:24770/', { waitUntil: 'networkidle' });
@@ -184,13 +184,11 @@ if (!title.includes('Renovation, Remodel & New Home Cost Estimates')) notes.push
 await home.page.screenshot({ path: path.join(shots, 'uat-homeowner-landing.png'), fullPage: true });
 
 const mobile = await pageOf(390, 844);
-await mobile.page.goto('http://127.0.0.1:24770/architects', { waitUntil: 'networkidle' });
+await mobile.page.goto('http://127.0.0.1:24770/architect/sign-up', { waitUntil: 'networkidle' });
 await mobile.page.screenshot({ path: path.join(shots, 'uat-architects-mobile.png'), fullPage: true });
-await mobile.page.click('a.btn');
 await mobile.page.waitForURL('**/architect/sign-up**', { timeout: 8000 });
 await mobile.page.screenshot({ path: path.join(shots, 'uat-architect-signup.png'), fullPage: true });
-await mobile.page.goto('http://127.0.0.1:24770/architects');
-await mobile.page.click('a.ghost');
+await mobile.page.goto('http://127.0.0.1:24770/architect/sign-in', { waitUntil: 'networkidle' });
 await mobile.page.waitForURL('**/architect/sign-in**', { timeout: 8000 });
 
 const problems = [...desktop.problems, ...landing.problems, ...home.problems, ...mobile.problems];

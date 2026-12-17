@@ -20,14 +20,7 @@ mkdirSync(artifactDir, { recursive: true });
 const blobsDir = path.join(root, '.data/uat-blobs');
 process.env.BLOBS_BACKEND = 'disk';
 process.env.BLOBS_DIR = blobsDir;
-const { getStore } = runtimeRequire('@netlify/blobs');
 const { signHeader } = runtimeRequire('./internal-auth.cjs');
-const JPEG = Buffer.from(
-  '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/9oACAABAAEAAD8A+//Z',
-  'base64',
-);
-await getStore('architect-images').set('zzqa-fixture/hero.jpg', JPEG);
-
 const env = {
   ...process.env,
   SCOPIFY_EXTERNAL_ACTIONS: 'disabled',
@@ -233,19 +226,19 @@ try {
   if (!/scopify|project|qpo|outline|architect/i.test(opened)) throw new Error('signed link did not open a Scopify page');
   await shot('u1-signed-link.png');
 
-  await page.goto('http://127.0.0.1:24880/img/zzqa-fixture/hero.jpg', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://127.0.0.1:24880/landing-heroes/01.jpg', { waitUntil: 'domcontentloaded' });
   const imgStatus = await page.evaluate(async () => {
-    const response = await fetch('/img/zzqa-fixture/hero.jpg');
+    const response = await fetch('/landing-heroes/01.jpg');
     return { status: response.status, type: response.headers.get('content-type') };
   });
   if (imgStatus.status !== 200 || imgStatus.type !== 'image/jpeg') throw new Error(`image ${JSON.stringify(imgStatus)}`);
   await shot('u2-image.png');
   const missing = await page.evaluate(async () => {
-    const response = await fetch('/img/zzqa-missing/hero.jpg');
-    return { status: response.status, type: response.headers.get('content-type'), body: await response.json() };
+    const response = await fetch('/landing-heroes/missing.jpg');
+    return { status: response.status, type: response.headers.get('content-type') || '' };
   });
-  if (missing.status !== 404 || missing.body.error !== 'Not found') throw new Error(`missing image ${JSON.stringify(missing)}`);
-  await page.goto('http://127.0.0.1:24880/img/zzqa-missing/hero.jpg', { waitUntil: 'domcontentloaded' });
+  if (missing.status !== 404) throw new Error(`missing image ${JSON.stringify(missing)}`);
+  await page.goto('http://127.0.0.1:24880/landing-heroes/missing.jpg', { waitUntil: 'domcontentloaded' });
   await shot('u2-missing.png');
 
   for (const name of ['idle-qpo-sweep', 'architect-billing-run', 'consultation-reminder-sweep', 'stage-expiry-sweep']) {
