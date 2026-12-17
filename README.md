@@ -1,10 +1,10 @@
 # Scopify MVP: handover README
 
-Status: checked against the repo for the Dec 16, 2026 handover. Environment variables are listed by name only. No values appear here. Anything marked **(unverified)** still needs a check in the new Repl before this is sent to Mike. The run-all path proxy, the extra preview-host list, and the empty `DATABASE_URL` skip were exercised by `node --test lib/scopify-runtime/*.test.cjs` (97 pass, 0 fail, 1 skipped). Opening the Run button on a brand-new Repl was not.
+Status: checked against the repo for the Dec 16, 2026 handover. Environment variables are listed by name only. No values appear here. This README is for the existing Scopify Starter Repl: the dev workspace and the published app at `scopify-starter.replit.app`. Anything marked **(unverified)** still needs a check on that Repl. The run-all path proxy, the extra preview-host list, and the empty `DATABASE_URL` skip were exercised by `node --test lib/scopify-runtime/*.test.cjs` (97 pass, 0 fail, 1 skipped). The Run button on this Repl was not opened in this pass.
 
 ## 1. What this is
 
-Scopify homeowner MVP, rebuilt as a pnpm workspace. The deliverable under the contract is the **homeowner flow end to end**: calculator, outline, architect match and send, architect accept, the $199 hold, and the consultation room. It runs as a **sandbox**: test services only (fake CRM, fake or Stripe-test payments, placeholder rooms, mail stored in an outbox). Nothing in this build calls the live HubSpot portal, live Stripe, live Daily, real email or any production host.
+Scopify homeowner MVP, rebuilt as a pnpm workspace on the existing Scopify Starter Repl. The deliverable under the contract is the **homeowner flow end to end**: calculator, outline, architect match and send, architect accept, the $199 hold, and the consultation room. It runs as a **sandbox**: test services only (fake CRM, fake or Stripe-test payments, placeholder rooms, mail stored in an outbox). Nothing in this build calls the live HubSpot portal, live Stripe, live Daily, real email or any production host.
 
 Three services (all in `artifacts/`):
 
@@ -63,7 +63,7 @@ Tests (no network, no CRM):
 ```
 node --test lib/scopify-runtime/*.test.cjs
 ```
-The Dec 10 QA run was 91 tests: 90 pass, 0 fail, 1 skipped. This handover re-ran the same command: 98 tests, 97 pass, 0 fail, 1 skipped. The added tests cover extra preview hosts, the smoke and UAT host guard, the empty `DATABASE_URL` skip, and the run-all path proxy. A 68-case calculator parity check and a 14-case browser UAT also passed on Dec 10. **(unverified in the new Repl until re-run there.)**
+The Dec 10 QA run was 91 tests: 90 pass, 0 fail, 1 skipped. This handover re-ran the same command: 98 tests, 97 pass, 0 fail, 1 skipped. The added tests cover extra preview hosts, the smoke and UAT host guard, the empty `DATABASE_URL` skip, and the run-all path proxy. A 68-case calculator parity check and a 14-case browser UAT also passed on Dec 10. **(unverified on the Scopify Starter Repl until re-run there.)**
 
 ## 3. Safe sandbox settings
 
@@ -81,7 +81,7 @@ These are guards, not secrets. They must stay as shown. `.replit` shared env and
 
 ## 4. Environment variables (names and purpose only)
 
-71 names are listed. They come from code that runs in the app, plus the three `.env.example` files. Names marked "example file only" have no code reference. `SCOPIFY_EXTRA_PREVIEW_HOSTS` is the name added for a published host other than `scopify-starter.replit.app`.
+67 names are listed. Each one is read by code that runs in the app. `SCOPIFY_EXTRA_PREVIEW_HOSTS` is optional, for another preview or published hostname besides `scopify-starter.replit.app`.
 
 ### 4.1 Safety and mode switches
 | Name | What it is for | Required? | Read in |
@@ -119,8 +119,6 @@ These are guards, not secrets. They must stay as shown. `.replit` shared env and
 | `STRIPE_PUBLISHABLE_KEY` | Stripe TEST publishable key (`pk_test_`). Pair with the secret key. | Optional | service-modes.cjs |
 | `STRIPE_PUBLISHABLE_KEY_TEST` | Publishable key the imported hold and card functions pick in test mode. | Optional | create-hold-setup.js, architect-card.js |
 | `STRIPE_PUBLISHABLE_KEY_LIVE` | Same, live mode. Not usable in this build. | Do not set | create-hold-setup.js, architect-card.js |
-| `STRIPE_SECRET_KEY_TEST` | Listed in the backend .env.example only. No code reference found. | Unknown (example file only) | (none found) |
-| `STRIPE_SECRET_KEY_LIVE` | Listed in the backend .env.example only. No code reference found. Never set. | Do not set | (none found) |
 | `STRIPE_WEBHOOK_SECRET` | Verifies the signature-only stripe-webhook route (hold and consult fee). | Optional | service-modes.cjs, stripe-webhook.cjs |
 | `STRIPE_BILLING_WEBHOOK_SECRET` | Verifies the architect billing webhook. | Optional | architect-billing-webhook.js |
 | `DAILY_API_KEY` | Daily.co key for consultation rooms. Used only if DAILY_ALLOWED_DOMAINS lists the room host. Otherwise a placeholder room opens. | Optional | service-modes.cjs, daily-api.js |
@@ -142,14 +140,13 @@ These are guards, not secrets. They must stay as shown. `.replit` shared env and
 | Name | What it is for | Required? | Read in |
 |---|---|---|---|
 | `EMAIL_USER` | From address on outgoing mail. | Optional | mailer.cjs, send-notification.js |
-| `EMAIL_PASS` | Listed in .env.example only. No code reference found (mail goes through the outbox or the Gmail connector). | Unknown (example file only) | (none found) |
 | `MAIL_ALLOWED_PATTERN` | Recipient pattern allowed when SCOPIFY_MAILER=allowlist-send. | Optional | mailer.cjs |
 | `SCOPIFY_OUTBOX_DIR` | Folder for stored outbox mail. | Optional | mailer.cjs |
 
 ### 4.7 URLs and host rewrites
 | Name | What it is for | Required? | Read in |
 |---|---|---|---|
-| `SCOPIFY_EXTRA_PREVIEW_HOSTS` | Comma-separated hostnames treated like `scopify-starter.replit.app`: fake CRM, no white-label, path dispatch, and allowed by the smoke and UAT scripts. Hosts on scopifyapp.com, sweebearchitecture.com, or netlify are ignored. The server injects the filtered list into homeowner HTML as `window.SCOPIFY_EXTRA_PREVIEW_HOSTS`. | Optional. Set it to the new Repl's published hostname | preview-hosts.cjs, host-router.cjs, forbidden-hosts.cjs, homeowner index.html, homeowner-session.js |
+| `SCOPIFY_EXTRA_PREVIEW_HOSTS` | Optional comma-separated hostnames treated like `scopify-starter.replit.app`: fake CRM, no white-label, path dispatch, and allowed by the smoke and UAT scripts. Use it only if another preview or published hostname is ever used. Hosts on scopifyapp.com, sweebearchitecture.com, or netlify are ignored. The server injects the filtered list into homeowner HTML as `window.SCOPIFY_EXTRA_PREVIEW_HOSTS`. | Optional | preview-hosts.cjs, host-router.cjs, forbidden-hosts.cjs, homeowner index.html, homeowner-session.js |
 | `BACKEND_URL` | Rewrites the hard-coded Netlify backend host in served HTML/JS. Blank keeps the old host. | Optional | netlify-shim.js (all three sites) |
 | `OS_URL` | Rewrites os.scopifyapp.com in served files. | Optional | netlify-shim.js |
 | `APP_URL` | Rewrites app.scopifyapp.com in served files and sets the estimate URL base. | Optional | netlify-shim.js, get-estimate-url.js |
@@ -179,7 +176,6 @@ These are guards, not secrets. They must stay as shown. `.replit` shared env and
 | `SCOPIFY_MAINTENANCE` | `on` returns a customer-facing 503. Health stays up. | Optional | observability.cjs |
 | `SCOPIFY_GIT_SHA` | Commit shown by the health route. Falls back to git HEAD. | Optional | observability.cjs |
 | `SCOPIFY_SIMULATE_LOAD_FAILURE` | Test hook: `1` simulates a function load failure. | Test only | shim.cjs |
-| `SCOPIFY_SERVICE` | Listed in the three .env.example files for a one-repo setup. No code reference found. | Unknown (example file only) | (none found) |
 
 ### 4.9 Runtime and build
 | Name | What it is for | Required? | Read in |
@@ -259,7 +255,7 @@ Use test emails like `zzqa+name@example.com`. Never use real customer data.
 - Some docs are out of date: `replit.md` still says "44 functions" where the health route reports 47.
 
 ### Known broken or risky
-- **A different published hostname still needs `SCOPIFY_EXTRA_PREVIEW_HOSTS`.** Without that variable, only `scopify-starter.replit.app`, `*.replit.dev`, localhost, and `127.0.0.1` get the fake CRM by themselves. Set the variable to the new Repl's published hostname (comma-separated if there is more than one). Hosts ending in scopifyapp.com, sweebearchitecture.com, or netlify are ignored, including when they are listed. The homeowner pages (`index.html` and `homeowner-session.js`) read `window.SCOPIFY_EXTRA_PREVIEW_HOSTS`, which the server injects into served HTML. **(unverified on a new published URL until that hostname is set and the page is opened.)**
+- **Another preview or published hostname needs `SCOPIFY_EXTRA_PREVIEW_HOSTS`.** The published app `scopify-starter.replit.app` is already a built-in preview host, with `*.replit.dev`, localhost, and `127.0.0.1`. Those get the fake CRM without this variable. Set it only if another preview or published hostname is used (comma-separated if there is more than one). Hosts ending in scopifyapp.com, sweebearchitecture.com, or netlify are ignored, including when they are listed. The homeowner pages (`index.html` and `homeowner-session.js`) read `window.SCOPIFY_EXTRA_PREVIEW_HOSTS`, which the server injects into served HTML.
 - **Smoke and UAT.** `scripts/smoke-cutover.mjs` and `scripts/uat-full.mjs` accept localhost, `127.0.0.1`, `scopify-starter.replit.app`, and hosts named in `SCOPIFY_EXTRA_PREVIEW_HOSTS`. They still refuse production hosts, including when that variable lists them.
 - **GET /api/get-multiplier returns 500** (POST works). Reported by earlier QA. **(not re-checked here.)**
 - **/img fixture images return 404 on the published app.** Reported by earlier QA. The local QA run passed. **(not re-checked here.)**
