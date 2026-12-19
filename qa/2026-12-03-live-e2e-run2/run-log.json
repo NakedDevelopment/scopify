@@ -1,0 +1,392 @@
+{
+  "target": "https://scopify-starter.replit.app",
+  "publishedFrom": "7bdbf01",
+  "ranAt": "2026-12-03T16:46:01.888Z",
+  "identity": {
+    "name": "ZZQA TestHomeowner",
+    "email": "zzqa+e2e-1796316335932@example.com",
+    "phone": "2015550199",
+    "last4": "0199",
+    "unknownEmail": "zzqa+e2e-unknown-1796316335932@example.com"
+  },
+  "steps": [
+    {
+      "id": "1",
+      "title": "Landing loads and 'Tell us how you want to live' opens the calculator. No *.scopifyapp.com navigation.",
+      "status": "pass",
+      "detail": {
+        "url": "https://scopify-starter.replit.app/",
+        "screenshots": [
+          "01-landing.png",
+          "02-calculator-opened.png"
+        ],
+        "forbiddenNavigations": []
+      },
+      "at": "2026-12-03T16:45:38.535Z"
+    },
+    {
+      "id": "2",
+      "title": "Goals, kitchen renovation in ZIP 07042, renovations band, an addition, and a whole-house step.",
+      "status": "pass",
+      "detail": {
+        "screenshots": [
+          "03-goals-zip-07042.png",
+          "04-kitchen-renovation.png",
+          "05-renovations-band.png",
+          "06-additions-step.png",
+          "07-addition-room.png",
+          "08-additions-band.png",
+          "09-whole-house-step.png",
+          "10-whole-house-item.png",
+          "11-whole-house-band.png",
+          "12-review.png"
+        ],
+        "renovationsBand": {
+          "status": 200,
+          "body": {
+            "success": true,
+            "band": "$50K – $75K"
+          }
+        },
+        "additionsBand": {
+          "status": 200,
+          "body": {
+            "success": true,
+            "band": "$125K – $150K"
+          }
+        },
+        "wholeHouseBand": {
+          "status": 200,
+          "body": {
+            "success": true,
+            "band": "$0 – $25K"
+          }
+        }
+      },
+      "at": "2026-12-03T16:45:42.583Z"
+    },
+    {
+      "id": "3",
+      "title": "Show me the number → generate-report returns an outline with a price range.",
+      "status": "pass",
+      "detail": {
+        "screenshots": [
+          "13-credentials.png",
+          "14-outline.png"
+        ],
+        "status": 200,
+        "url": "https://scopify-starter.replit.app/qpo.html?dealId=8800000001001",
+        "rangeOnPage": [
+          "\n        Total Construction Cost — low end\n        $186,180\n      ",
+          "\n      Total Construction Cost — high end\n      $212,245\n    "
+        ],
+        "priceHint": [],
+        "response": "{\"success\":true,\"dealId\":\"8800000001001\",\"total\":212245}"
+      },
+      "at": "2026-12-03T16:45:45.441Z"
+    },
+    {
+      "id": "4",
+      "title": "Matching shows ZZQA architects, send, sandbox accept, 'An architect has accepted your QPO'.",
+      "status": "pass",
+      "detail": {
+        "screenshots": [
+          "15-matching-architects.png",
+          "16-send-address.png",
+          "17-after-send.png",
+          "18-architect-accepted.png"
+        ],
+        "firms": [
+          " 1 ZZQA North Studio ZZQA North Studio · Montclair, NJ Shares your goals: A kitchen that fits cooks and company ✓ ",
+          " 2 ZZQA East Studio ZZQA East Studio · Montclair, NJ ✓ ",
+          " 3 ZZQA South Studio ZZQA South Studio · Montclair, NJ ✓ "
+        ],
+        "dealId": "8800000001001",
+        "accept": {
+          "status": 200,
+          "body": "{\"success\":true,\"status\":\"scheduling\",\"sandbox\":\"sandbox-fake\",\"dealIds\":[\"8800000001003\"],\"accepted\":[{\"dealId\":\"8800000001003\",\"architect\":\"zzqa.architect.north@example.com\"}]}"
+        },
+        "copy": "An architect has accepted your QPO — scope changes now happen with them during your consultation. You've defined your project and know your numbers. The architects below have footed the cost of a consultation in the interest of meeting homeowners with qualified projects like yours!"
+      },
+      "at": "2026-12-03T16:45:55.838Z"
+    },
+    {
+      "id": "5a",
+      "title": "myScopify login with the new email and last 4 shows the outline.",
+      "status": "pass",
+      "detail": {
+        "email": "zzqa+e2e-1796316335932@example.com",
+        "last4": "0199",
+        "screenshots": [
+          "19-myscopify-gate.png",
+          "20-myscopify-after-login.png"
+        ],
+        "status": 200,
+        "response": "{\"success\":true,\"firstName\":\"ZZQA\",\"deals\":[{\"dealId\":\"8800000001001\",\"name\":\"ZZQA TestHomeowner — 07042 QPO\",\"homeownerName\":\"ZZQA TestHomeowner\",\"zip\":\"07042\",\"address\":\"1 ZZQA Test Lane\",\"city\":\"Montclair\",\"state\":\"NJ\",\"lowEndCost\":\"186180\",\"totalCost\":\"212245\",\"generationCount\":\"1\",\"lockedAt\":null,\"createdAt\":\"2026-12-03T16:45:43.339Z\"}],\"contracts\":[]}"
+      },
+      "at": "2026-12-03T16:45:58.387Z"
+    },
+    {
+      "id": "5b",
+      "title": "An unknown email gives ACCOUNT_NOT_FOUND.",
+      "status": "pass",
+      "detail": {
+        "email": "zzqa+e2e-unknown-1796316335932@example.com",
+        "screenshots": [
+          "21-myscopify-unknown-email.png"
+        ],
+        "status": 404,
+        "response": "{\"success\":false,\"code\":\"ACCOUNT_NOT_FOUND\",\"error\":\"No account found with that email. Please use the email you entered when generating your Project Outline.\"}"
+      },
+      "at": "2026-12-03T16:46:00.136Z"
+    },
+    {
+      "id": "6",
+      "title": "Sandbox booking test card → 'Hold status: authorized — $199.00' → consultation room.",
+      "status": "pass",
+      "detail": {
+        "screenshots": [
+          "22-sandbox-booking.png",
+          "23-hold-authorized.png",
+          "24-consultation-room.png"
+        ],
+        "hold": "Hold status: authorized — $199.00 on Visa •••• 4242",
+        "roomUrl": "https://scopify-starter.replit.app/consultation-room.html?room=qpo-8bbae7b9296f4bb23bc13993",
+        "response": "{\"success\":true,\"sandbox\":true,\"hubspot\":\"not-used\",\"externalActions\":\"disabled\",\"dealId\":\"zzqa-test-deal\",\"homeowner\":{\"name\":\"ZZQA TestHomeowner\",\"email\":\"zzqa+homeowner@example.com\"},\"architect\":{\"name\":\"Sandbox Architect\",\"firm\":\"Sandbox Studio\"},\"slot\":{\"startAt\":\"2026-12-06T16:00:00.000Z\",\"endAt\":\"2026-12-06T17:00:00.000Z\",\"dateLabel\":\"Sun, 06 Dec 2026\",\"timeLabel\":\"scheduled consultation\"},\"hold\":{\"status\":\"authorized\",\"amountCents\":19900,\"amountLabel\":\"$199.00\",\"last4\":\"4242\",\"brand\":\"visa\",\"captureMethod\":\"manual\",\"paymentIntentId\":\"pi_fake_35a1b0d24e2c8400\",\"mode\":\"fake\"},\"room\":{\"name\":\"qpo-8bbae7b9296f4bb23bc13993\",\"url\":\"/consultation-room.html?room=qpo-8bbae7b9296f4bb23bc13993\",\"dailyUrl\":null,\"mode\":\"fake\"},\"services\":{\"payments\":\"fake\",\"paymentsCode\":\"STRIPE_SANDBOX_FAKE\",\"paymentsDetail\":\"Sandbox-fake Stripe hold (STRIPE_SECRET_KEY is not set).\",\"video\":\"fake\",\"videoDetail\":\"Sandbox-fake consultation room (DAILY_API_KEY is not set).\"}}"
+      },
+      "at": "2026-12-03T16:46:01.253Z"
+    },
+    {
+      "id": "7",
+      "title": "Backend status page shows CRM, payments, and video modes.",
+      "status": "pass",
+      "detail": {
+        "screenshots": [
+          "25-backend-status.png"
+        ],
+        "healthStatus": 200,
+        "health": {
+          "ok": true,
+          "status": "ok",
+          "service": "scopify-backend",
+          "mode": "migration-safe",
+          "authentication": "managed",
+          "legacyAuthentication": "password-retired",
+          "homeownerPhoneAuth": "enabled",
+          "customerActions": "disabled",
+          "functions": 46,
+          "failedFunctions": [],
+          "scheduledJobs": "disabled",
+          "storageConfigured": true,
+          "payments": "fake",
+          "paymentsDetail": "Sandbox-fake Stripe hold (STRIPE_SECRET_KEY is not set).",
+          "video": "fake",
+          "videoDetail": "Sandbox-fake consultation room (DAILY_API_KEY is not set).",
+          "crm": {
+            "mode": "sandbox-fake",
+            "portalId": "in-process",
+            "label": "sandbox-fake (in-process, no HubSpot portal)",
+            "livePortal": false
+          }
+        },
+        "pageText": "SCOPIFY\nBackend\n\nThe original functions are running in migration-safe mode. Customer actions remain disabled until the test services are ready.\n\nHomeowner\nArchitect\nSandbox booking\nUploads\nHealth\nFunctions loaded\n46\nLoad failures\n0\nScheduled jobs\nDisabled\nPayments\nfake\nVideo\nfake\nApp Storage\nConfigured\nCRM\nsandbox-fake (in-process, no HubSpot portal)\nSandbox-fake Stripe hold (STRIPE_SECRET_KEY is not set). Sandbox-fake consultation room (DAILY_API_KEY is not set).\n\nNo customer emails or scheduled jobs are triggered by opening these previews. Sandbox booking can place a Stripe test hold, or a labeled fake hold, and does not write to HubSpot."
+      },
+      "at": "2026-12-03T16:46:01.841Z"
+    }
+  ],
+  "forbidden": [],
+  "network": [
+    {
+      "at": "2026-12-03T16:45:39.526Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/section-band",
+      "status": 200,
+      "requestBody": "{\"zipCode\":\"07042\",\"section\":\"renovation\",\"spaces\":[{\"uid\":\"s1\",\"activity\":\"COOKING\",\"roomId\":\"kitchen\",\"mode\":\"renovation\",\"floor\":\"1st\",\"finish\":\"Good\",\"intensity\":\"Full Gut / From Scratch\",\"relocation\":null,\"frontYard\":false,\"servesInstanceId\":null,\"selections\":[{\"tier\":\"main\",\"id\":\"cooktop-range-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"oven-in-cabinet-wall\",\"qty\":1},{\"tier\":\"main\",\"id\":\"refrigerator-w-wo-freezer-counter-depth-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"sink-kitchen-36-inches-wide-flanked-by-24-inch-countertop-eac\",\"qty\":1},{\"tier\":\"support\",\"id\":\"counter-top-24-inch-widths-of-with-base-cabs-below-wall-cabs\",\"qty\":5}]}],\"upgrades\":[]}",
+      "responseBody": "{\"success\":true,\"band\":\"$50K – $75K\"}"
+    },
+    {
+      "at": "2026-12-03T16:45:40.694Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/section-band",
+      "status": 200,
+      "requestBody": "{\"zipCode\":\"07042\",\"section\":\"addition\",\"spaces\":[{\"uid\":\"s1\",\"activity\":\"COOKING\",\"roomId\":\"kitchen\",\"mode\":\"renovation\",\"floor\":\"1st\",\"finish\":\"Good\",\"intensity\":\"Full Gut / From Scratch\",\"relocation\":null,\"frontYard\":false,\"servesInstanceId\":null,\"selections\":[{\"tier\":\"main\",\"id\":\"cooktop-range-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"oven-in-cabinet-wall\",\"qty\":1},{\"tier\":\"main\",\"id\":\"refrigerator-w-wo-freezer-counter-depth-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"sink-kitchen-36-inches-wide-flanked-by-24-inch-countertop-eac\",\"qty\":1},{\"tier\":\"support\",\"id\":\"counter-top-24-inch-widths-of-with-base-cabs-below-wall-cabs\",\"qty\":5}]},{\"uid\":\"s2\",\"activity\":\"COOKING\",\"roomId\":\"kitchen\",\"mode\":\"addition\",\"floor\":\"1st\",\"finish\":\"Good\",\"intensity\":null,\"relocation\":null,\"frontYard\":false,\"servesInstanceId\":null,\"selections\":[{\"tier\":\"main\",\"id\":\"cooktop-range-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"oven-in-cabinet-wall\",\"qty\":1},{\"tier\":\"main\",\"id\":\"refrigerator-w-wo-freezer-counter-depth-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"sink-kitchen-36-inches-wide-flanked-by-24-inch-countertop-eac\",\"qty\":1},{\"tier\":\"support\",\"id\":\"counter-top-24-inch-widths-of-with-base-cabs-below-wall-cabs\",\"qty\":5}]}],\"upgrades\":[]}",
+      "responseBody": "{\"success\":true,\"band\":\"$125K – $150K\"}"
+    },
+    {
+      "at": "2026-12-03T16:45:42.127Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/section-band",
+      "status": 200,
+      "requestBody": "{\"zipCode\":\"07042\",\"section\":\"house\",\"spaces\":[{\"uid\":\"s1\",\"activity\":\"COOKING\",\"roomId\":\"kitchen\",\"mode\":\"renovation\",\"floor\":\"1st\",\"finish\":\"Good\",\"intensity\":\"Full Gut / From Scratch\",\"relocation\":null,\"frontYard\":false,\"servesInstanceId\":null,\"selections\":[{\"tier\":\"main\",\"id\":\"cooktop-range-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"oven-in-cabinet-wall\",\"qty\":1},{\"tier\":\"main\",\"id\":\"refrigerator-w-wo-freezer-counter-depth-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"sink-kitchen-36-inches-wide-flanked-by-24-inch-countertop-eac\",\"qty\":1},{\"tier\":\"support\",\"id\":\"counter-top-24-inch-widths-of-with-base-cabs-below-wall-cabs\",\"qty\":5}]},{\"uid\":\"s2\",\"activity\":\"COOKING\",\"roomId\":\"kitchen\",\"mode\":\"addition\",\"floor\":\"1st\",\"finish\":\"Good\",\"intensity\":null,\"relocation\":null,\"frontYard\":false,\"servesInstanceId\":null,\"selections\":[{\"tier\":\"main\",\"id\":\"cooktop-range-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"oven-in-cabinet-wall\",\"qty\":1},{\"tier\":\"main\",\"id\":\"refrigerator-w-wo-freezer-counter-depth-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"sink-kitchen-36-inches-wide-flanked-by-24-inch-countertop-eac\",\"qty\":1},{\"tier\":\"support\",\"id\":\"counter-top-24-inch-widths-of-with-base-cabs-below-wall-cabs\",\"qty\":5}]}],\"upgrades\":[{\"id\":\"ceilings-refinishing-7x10-foot-area-70-sf\",\"qty\":1,\"floor\":\"1st\",\"spaceUid\":\"\"}]}",
+      "responseBody": "{\"success\":true,\"band\":\"$0 – $25K\"}"
+    },
+    {
+      "at": "2026-12-03T16:45:43.570Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/generate-report",
+      "status": 200,
+      "requestBody": "{\"email\":\"zzqa+e2e-1796316335932@example.com\",\"formData\":{\"schemaVersion\":2,\"fullName\":\"ZZQA TestHomeowner\",\"zipCode\":\"07042\",\"cellPhone\":\"+1 (201) 555-0199\",\"numStories\":\"\",\"homeType\":\"\",\"foundationType\":\"\",\"bedrooms\":\"\",\"fullBathrooms\":\"\",\"halfBathrooms\":\"\",\"constructionType\":\"\",\"projectGoals\":\"\",\"goalTags\":[\"working-kitchen\"],\"cornerLot\":false,\"spaces\":[{\"uid\":\"s1\",\"activity\":\"COOKING\",\"roomId\":\"kitchen\",\"mode\":\"renovation\",\"floor\":\"1st\",\"finish\":\"Good\",\"intensity\":\"Full Gut / From Scratch\",\"relocation\":null,\"frontYard\":false,\"servesInstanceId\":null,\"selections\":[{\"tier\":\"main\",\"id\":\"cooktop-range-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"oven-in-cabinet-wall\",\"qty\":1},{\"tier\":\"main\",\"id\":\"refrigerator-w-wo-freezer-counter-depth-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"sink-kitchen-36-inches-wide-flanked-by-24-inch-countertop-eac\",\"qty\":1},{\"tier\":\"support\",\"id\":\"counter-top-24-inch-widths-of-with-base-cabs-below-wall-cabs\",\"qty\":5}]},{\"uid\":\"s2\",\"activity\":\"COOKING\",\"roomId\":\"kitchen\",\"mode\":\"addition\",\"floor\":\"1st\",\"finish\":\"Good\",\"intensity\":null,\"relocation\":null,\"frontYard\":false,\"servesInstanceId\":null,\"selections\":[{\"tier\":\"main\",\"id\":\"cooktop-range-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"oven-in-cabinet-wall\",\"qty\":1},{\"tier\":\"main\",\"id\":\"refrigerator-w-wo-freezer-counter-depth-36-inch\",\"qty\":1},{\"tier\":\"main\",\"id\":\"sink-kitchen-36-inches-wide-flanked-by-24-inch-countertop-eac\",\"qty\":1},{\"tier\":\"support\",\"id\":\"counter-top-24-inch-widths-of-with-base-cabs-below-wall-cabs\",\"qty\":5}]}],\"upgrades\":[{\"id\":\"ceilings-refinishing-7x10-foot-area-70-sf\",\"qty\":1,\"floor\":\"1st\",\"spaceUid\":\"\"}]}}",
+      "responseBody": "{\"success\":true,\"dealId\":\"8800000001001\",\"total\":212245}"
+    },
+    {
+      "at": "2026-12-03T16:45:45.059Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/homeowner-login",
+      "status": 200,
+      "requestBody": "{\"email\":\"zzqa+e2e-1796316335932@example.com\",\"phoneLast4\":\"0199\"}",
+      "responseBody": "{\"success\":true,\"firstName\":\"ZZQA\",\"deals\":[{\"dealId\":\"8800000001001\",\"name\":\"ZZQA TestHomeowner — 07042 QPO\",\"homeownerName\":\"ZZQA TestHomeowner\",\"zip\":\"07042\",\"address\":\"\",\"city\":\"\",\"state\":\"NJ\",\"lowEndCost\":\"186180\",\"totalCost\":\"212245\",\"generationCount\":\"1\",\"lockedAt\":null,\"createdAt\":\"2026-12-03T16:45:43.339Z\"}],\"contracts\":[]}"
+    },
+    {
+      "at": "2026-12-03T16:45:45.429Z",
+      "method": "GET",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/match-architects?zip=07042&email=zzqa%2Be2e-1796316335932%40example.com&dealId=8800000001001",
+      "status": 200,
+      "requestBody": "",
+      "responseBody": "{\"success\":true,\"architects\":[{\"id\":\"8800000000001\",\"name\":\"ZZQA North Studio\",\"company\":\"ZZQA North Studio\",\"city\":\"Montclair\",\"state\":\"NJ\",\"website\":\"https://example.com/zzqa-architect-1\",\"portfolioImages\":\"https://example.com/zzqa-1-1.jpg,https://example.com/zzqa-1-2.jpg,https://example.com/zzqa-1-3.jpg\",\"matchedGoals\":[\"working-kitchen\"],\"matchScore\":1},{\"id\":\"8800000000003\",\"name\":\"ZZQA East Studio\",\"company\":\"ZZQA East Studio\",\"city\":\"Montclair\",\"state\":\"NJ\",\"website\":\"https://example.com/zzqa-architect-3\",\"portfolioImages\":\"https://example.com/zzqa-3-1.jpg,https://example.com/zzqa-3-2.jpg,https://example.com/zzqa-3-3.jpg\",\"matchedGoals\":[],\"matchScore\":0},{\"id\":\"8800000000002\",\"name\":\"ZZQA South Studio\",\"company\":\"ZZQA South Studio\",\"city\":\"Montclair\",\"state\":\"NJ\",\"website\":\"https://example.com/zzqa-architect-2\",\"portfolioImages\":\"https://example.com/zzqa-2-1.jpg,https://example.com/zzqa-2-2.jpg,https://example.com/zzqa-2-3.jpg\",\"matchedGoals\":[],\"matchScore\":0}],\"matchType\":\"regional\",\"funnel\":{\"inArea\":3,\"takesRefinish\":3,\"available\":3,\"refinishOnly\":false,\"goalCount\":1}}"
+    },
+    {
+      "at": "2026-12-03T16:45:45.429Z",
+      "method": "GET",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/match-architects?zip=07042&email=zzqa%2Be2e-1796316335932%40example.com",
+      "status": 200,
+      "requestBody": "",
+      "responseBody": "{\"success\":true,\"architects\":[{\"id\":\"8800000000002\",\"name\":\"ZZQA South Studio\",\"company\":\"ZZQA South Studio\",\"city\":\"Montclair\",\"state\":\"NJ\",\"website\":\"https://example.com/zzqa-architect-2\",\"portfolioImages\":\"https://example.com/zzqa-2-1.jpg,https://example.com/zzqa-2-2.jpg,https://example.com/zzqa-2-3.jpg\",\"matchedGoals\":[],\"matchScore\":0},{\"id\":\"8800000000001\",\"name\":\"ZZQA North Studio\",\"company\":\"ZZQA North Studio\",\"city\":\"Montclair\",\"state\":\"NJ\",\"website\":\"https://example.com/zzqa-architect-1\",\"portfolioImages\":\"https://example.com/zzqa-1-1.jpg,https://example.com/zzqa-1-2.jpg,https://example.com/zzqa-1-3.jpg\",\"matchedGoals\":[],\"matchScore\":0},{\"id\":\"8800000000003\",\"name\":\"ZZQA East Studio\",\"company\":\"ZZQA East Studio\",\"city\":\"Montclair\",\"state\":\"NJ\",\"website\":\"https://example.com/zzqa-architect-3\",\"portfolioImages\":\"https://example.com/zzqa-3-1.jpg,https://example.com/zzqa-3-2.jpg,https://example.com/zzqa-3-3.jpg\",\"matchedGoals\":[],\"matchScore\":0}],\"matchType\":\"regional\",\"funnel\":{\"inArea\":3,\"takesRefinish\":3,\"available\":3,\"refinishOnly\":false,\"goalCount\":0}}"
+    },
+    {
+      "at": "2026-12-03T16:45:46.149Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/homeowner-login",
+      "status": 200,
+      "requestBody": "{\"email\":\"zzqa+e2e-1796316335932@example.com\",\"phoneLast4\":\"0199\"}",
+      "responseBody": "{\"success\":true,\"firstName\":\"ZZQA\",\"deals\":[{\"dealId\":\"8800000001001\",\"name\":\"ZZQA TestHomeowner — 07042 QPO\",\"homeownerName\":\"ZZQA TestHomeowner\",\"zip\":\"07042\",\"address\":\"\",\"city\":\"\",\"state\":\"NJ\",\"lowEndCost\":\"186180\",\"totalCost\":\"212245\",\"generationCount\":\"1\",\"lockedAt\":null,\"createdAt\":\"2026-12-03T16:45:43.339Z\"}],\"contracts\":[]}"
+    },
+    {
+      "at": "2026-12-03T16:45:46.747Z",
+      "method": "GET",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/match-architects?zip=07042&email=zzqa%2Be2e-1796316335932%40example.com&dealId=8800000001001",
+      "status": 200,
+      "requestBody": "",
+      "responseBody": "{\"success\":true,\"architects\":[{\"id\":\"8800000000001\",\"name\":\"ZZQA North Studio\",\"company\":\"ZZQA North Studio\",\"city\":\"Montclair\",\"state\":\"NJ\",\"website\":\"https://example.com/zzqa-architect-1\",\"portfolioImages\":\"https://example.com/zzqa-1-1.jpg,https://example.com/zzqa-1-2.jpg,https://example.com/zzqa-1-3.jpg\",\"matchedGoals\":[\"working-kitchen\"],\"matchScore\":1},{\"id\":\"8800000000003\",\"name\":\"ZZQA East Studio\",\"company\":\"ZZQA East Studio\",\"city\":\"Montclair\",\"state\":\"NJ\",\"website\":\"https://example.com/zzqa-architect-3\",\"portfolioImages\":\"https://example.com/zzqa-3-1.jpg,https://example.com/zzqa-3-2.jpg,https://example.com/zzqa-3-3.jpg\",\"matchedGoals\":[],\"matchScore\":0},{\"id\":\"8800000000002\",\"name\":\"ZZQA South Studio\",\"company\":\"ZZQA South Studio\",\"city\":\"Montclair\",\"state\":\"NJ\",\"website\":\"https://example.com/zzqa-architect-2\",\"portfolioImages\":\"https://example.com/zzqa-2-1.jpg,https://example.com/zzqa-2-2.jpg,https://example.com/zzqa-2-3.jpg\",\"matchedGoals\":[],\"matchScore\":0}],\"matchType\":\"regional\",\"funnel\":{\"inArea\":3,\"takesRefinish\":3,\"available\":3,\"refinishOnly\":false,\"goalCount\":1}}"
+    },
+    {
+      "at": "2026-12-03T16:45:48.114Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/send-qpo",
+      "status": 200,
+      "requestBody": "{\"dealId\":\"8800000001001\",\"address\":\"1 ZZQA Test Lane\",\"city\":\"Montclair\",\"architects\":[{\"id\":\"8800000000001\",\"name\":\"ZZQA North Studio\",\"rank\":1}],\"termsAcknowledgedAt\":\"2026-12-03T16:45:47.815Z\",\"propertyInfo\":{\"numStories\":\"2\",\"homeType\":\"2story\",\"foundationType\":\"fullBasement\",\"walkOutBasement\":\"no\",\"bedrooms\":\"\",\"fullBathrooms\":\"\",\"halfBathrooms\":\"\",\"constructionType\":\"\",\"listingUrl\":\"\"}}",
+      "responseBody": "{\"success\":true,\"sourceDealId\":\"8800000001001\",\"created\":[{\"architectDealId\":\"8800000001003\",\"architectId\":\"8800000000001\",\"name\":\"ZZQA North Studio\",\"rank\":1}],\"skipped\":[],\"expiresAt\":\"2026-12-07T14:00:00.000Z\"}"
+    },
+    {
+      "at": "2026-12-03T16:45:54.784Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/homeowner-login",
+      "status": 200,
+      "requestBody": "{\"email\":\"zzqa+e2e-1796316335932@example.com\",\"phoneLast4\":\"0199\"}",
+      "responseBody": "{\"success\":true,\"firstName\":\"ZZQA\",\"deals\":[{\"dealId\":\"8800000001001\",\"name\":\"ZZQA TestHomeowner — 07042 QPO\",\"homeownerName\":\"ZZQA TestHomeowner\",\"zip\":\"07042\",\"address\":\"1 ZZQA Test Lane\",\"city\":\"Montclair\",\"state\":\"NJ\",\"lowEndCost\":\"186180\",\"totalCost\":\"212245\",\"generationCount\":\"1\",\"lockedAt\":null,\"createdAt\":\"2026-12-03T16:45:43.339Z\"}],\"contracts\":[]}"
+    },
+    {
+      "at": "2026-12-03T16:45:54.956Z",
+      "method": "GET",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/match-architects?zip=07042&email=zzqa%2Be2e-1796316335932%40example.com&dealId=8800000001001",
+      "status": 200,
+      "requestBody": "",
+      "responseBody": "{\"success\":true,\"architects\":[{\"id\":\"8800000000003\",\"name\":\"ZZQA East Studio\",\"company\":\"ZZQA East Studio\",\"city\":\"Montclair\",\"state\":\"NJ\",\"website\":\"https://example.com/zzqa-architect-3\",\"portfolioImages\":\"https://example.com/zzqa-3-1.jpg,https://example.com/zzqa-3-2.jpg,https://example.com/zzqa-3-3.jpg\",\"matchedGoals\":[],\"matchScore\":0},{\"id\":\"8800000000002\",\"name\":\"ZZQA South Studio\",\"company\":\"ZZQA South Studio\",\"city\":\"Montclair\",\"state\":\"NJ\",\"website\":\"https://example.com/zzqa-architect-2\",\"portfolioImages\":\"https://example.com/zzqa-2-1.jpg,https://example.com/zzqa-2-2.jpg,https://example.com/zzqa-2-3.jpg\",\"matchedGoals\":[],\"matchScore\":0}],\"matchType\":\"regional\",\"funnel\":{\"inArea\":2,\"takesRefinish\":2,\"available\":2,\"refinishOnly\":false,\"goalCount\":1}}"
+    },
+    {
+      "at": "2026-12-03T16:45:55.030Z",
+      "method": "GET",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/match-architects?zip=07042&email=zzqa%2Be2e-1796316335932%40example.com",
+      "status": 200,
+      "requestBody": "",
+      "responseBody": "{\"success\":true,\"architects\":[{\"id\":\"8800000000002\",\"name\":\"ZZQA South Studio\",\"company\":\"ZZQA South Studio\",\"city\":\"Montclair\",\"state\":\"NJ\",\"website\":\"https://example.com/zzqa-architect-2\",\"portfolioImages\":\"https://example.com/zzqa-2-1.jpg,https://example.com/zzqa-2-2.jpg,https://example.com/zzqa-2-3.jpg\",\"matchedGoals\":[],\"matchScore\":0},{\"id\":\"8800000000001\",\"name\":\"ZZQA North Studio\",\"company\":\"ZZQA North Studio\",\"city\":\"Montclair\",\"state\":\"NJ\",\"website\":\"https://example.com/zzqa-architect-1\",\"portfolioImages\":\"https://example.com/zzqa-1-1.jpg,https://example.com/zzqa-1-2.jpg,https://example.com/zzqa-1-3.jpg\",\"matchedGoals\":[],\"matchScore\":0},{\"id\":\"8800000000003\",\"name\":\"ZZQA East Studio\",\"company\":\"ZZQA East Studio\",\"city\":\"Montclair\",\"state\":\"NJ\",\"website\":\"https://example.com/zzqa-architect-3\",\"portfolioImages\":\"https://example.com/zzqa-3-1.jpg,https://example.com/zzqa-3-2.jpg,https://example.com/zzqa-3-3.jpg\",\"matchedGoals\":[],\"matchScore\":0}],\"matchType\":\"regional\",\"funnel\":{\"inArea\":3,\"takesRefinish\":3,\"available\":3,\"refinishOnly\":false,\"goalCount\":0}}"
+    },
+    {
+      "at": "2026-12-03T16:45:55.032Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/sandbox-accept-qpo",
+      "status": 200,
+      "requestBody": "{\"sourceDealId\":\"8800000001001\"}",
+      "responseBody": "{\"success\":true,\"status\":\"scheduling\",\"sandbox\":\"sandbox-fake\",\"dealIds\":[\"8800000001003\"],\"accepted\":[{\"dealId\":\"8800000001003\",\"architect\":\"zzqa.architect.north@example.com\"}]}"
+    },
+    {
+      "at": "2026-12-03T16:45:55.458Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/homeowner-login",
+      "status": 200,
+      "requestBody": "{\"email\":\"zzqa+e2e-1796316335932@example.com\",\"phoneLast4\":\"0199\"}",
+      "responseBody": "{\"success\":true,\"firstName\":\"ZZQA\",\"deals\":[{\"dealId\":\"8800000001001\",\"name\":\"ZZQA TestHomeowner — 07042 QPO\",\"homeownerName\":\"ZZQA TestHomeowner\",\"zip\":\"07042\",\"address\":\"1 ZZQA Test Lane\",\"city\":\"Montclair\",\"state\":\"NJ\",\"lowEndCost\":\"186180\",\"totalCost\":\"212245\",\"generationCount\":\"1\",\"lockedAt\":null,\"createdAt\":\"2026-12-03T16:45:43.339Z\"}],\"contracts\":[]}"
+    },
+    {
+      "at": "2026-12-03T16:45:55.627Z",
+      "method": "GET",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/match-architects?zip=07042&email=zzqa%2Be2e-1796316335932%40example.com&dealId=8800000001001",
+      "status": 200,
+      "requestBody": "",
+      "responseBody": "{\"success\":true,\"architects\":[{\"id\":\"8800000000003\",\"name\":\"ZZQA East Studio\",\"company\":\"ZZQA East Studio\",\"city\":\"Montclair\",\"state\":\"NJ\",\"website\":\"https://example.com/zzqa-architect-3\",\"portfolioImages\":\"https://example.com/zzqa-3-1.jpg,https://example.com/zzqa-3-2.jpg,https://example.com/zzqa-3-3.jpg\",\"matchedGoals\":[],\"matchScore\":0},{\"id\":\"8800000000002\",\"name\":\"ZZQA South Studio\",\"company\":\"ZZQA South Studio\",\"city\":\"Montclair\",\"state\":\"NJ\",\"website\":\"https://example.com/zzqa-architect-2\",\"portfolioImages\":\"https://example.com/zzqa-2-1.jpg,https://example.com/zzqa-2-2.jpg,https://example.com/zzqa-2-3.jpg\",\"matchedGoals\":[],\"matchScore\":0}],\"matchType\":\"regional\",\"funnel\":{\"inArea\":2,\"takesRefinish\":2,\"available\":2,\"refinishOnly\":false,\"goalCount\":1}}"
+    },
+    {
+      "at": "2026-12-03T16:45:56.700Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/homeowner-login",
+      "status": 200,
+      "requestBody": "{\"email\":\"zzqa+e2e-1796316335932@example.com\",\"phoneLast4\":\"0199\"}",
+      "responseBody": "{\"success\":true,\"firstName\":\"ZZQA\",\"deals\":[{\"dealId\":\"8800000001001\",\"name\":\"ZZQA TestHomeowner — 07042 QPO\",\"homeownerName\":\"ZZQA TestHomeowner\",\"zip\":\"07042\",\"address\":\"1 ZZQA Test Lane\",\"city\":\"Montclair\",\"state\":\"NJ\",\"lowEndCost\":\"186180\",\"totalCost\":\"212245\",\"generationCount\":\"1\",\"lockedAt\":null,\"createdAt\":\"2026-12-03T16:45:43.339Z\"}],\"contracts\":[]}"
+    },
+    {
+      "at": "2026-12-03T16:45:56.790Z",
+      "method": "GET",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/match-architects?zip=07042&email=zzqa%2Be2e-1796316335932%40example.com&dealId=8800000001001",
+      "status": 200,
+      "requestBody": "",
+      "responseBody": "{\"success\":true,\"architects\":[{\"id\":\"8800000000003\",\"name\":\"ZZQA East Studio\",\"company\":\"ZZQA East Studio\",\"city\":\"Montclair\",\"state\":\"NJ\",\"website\":\"https://example.com/zzqa-architect-3\",\"portfolioImages\":\"https://example.com/zzqa-3-1.jpg,https://example.com/zzqa-3-2.jpg,https://example.com/zzqa-3-3.jpg\",\"matchedGoals\":[],\"matchScore\":0},{\"id\":\"8800000000002\",\"name\":\"ZZQA South Studio\",\"company\":\"ZZQA South Studio\",\"city\":\"Montclair\",\"state\":\"NJ\",\"website\":\"https://example.com/zzqa-architect-2\",\"portfolioImages\":\"https://example.com/zzqa-2-1.jpg,https://example.com/zzqa-2-2.jpg,https://example.com/zzqa-2-3.jpg\",\"matchedGoals\":[],\"matchScore\":0}],\"matchType\":\"regional\",\"funnel\":{\"inArea\":2,\"takesRefinish\":2,\"available\":2,\"refinishOnly\":false,\"goalCount\":1}}"
+    },
+    {
+      "at": "2026-12-03T16:45:58.949Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/backend/.netlify/functions/homeowner-login",
+      "status": 404,
+      "requestBody": "{\"email\":\"zzqa+e2e-unknown-1796316335932@example.com\",\"phoneLast4\":\"0199\"}",
+      "responseBody": "{\"success\":false,\"code\":\"ACCOUNT_NOT_FOUND\",\"error\":\"No account found with that email. Please use the email you entered when generating your Project Outline.\"}"
+    },
+    {
+      "at": "2026-12-03T16:46:00.386Z",
+      "method": "GET",
+      "url": "https://scopify-starter.replit.app/sandbox-booking.html",
+      "status": 200,
+      "requestBody": "",
+      "responseBody": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"robots\" content=\"noindex, nofollow\">\n<title>Book your consultation — Scopify sandbox</title>\n<style>\n  :root { --green:#1a3d28; --leaf:#2b5b3c; --paper:#f7f4ee; --card:#fff; --line:#d9d1c3; --amber:#8a5a12; }\n  * { box-sizing: border-box; }\n  body { margin:0; background:var(--paper); color:var(--green); font:16px/1.5 \"Iowan Old Style\", Palatino, Georgia, serif; }\n  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }\n  .badge { display:inline-block; letter-spacing:.14em; font:600 12px/1 ui-sans-serif, system-ui, sans-serif; text-transform:uppercase; color:var(--amber); }\n  h1 { font-size: 40px; line-height: 1.1; margin: 8px 0 12px; }\n  h2 { font-size: 22px; margin: 0 0 8px; }\n  section, form { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-top: 16px; }\n  label { display:block; font:600 13px/1.3 ui-sans-serif, system-ui, sans-serif; margin: 12px 0 4px; }\n  input { width:100%; padding: 12px 14px; border:1px solid var(--line); border-radius: 10px; font:16px ui-sans-serif, system-ui, sans-serif; }\n  .row { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }\n  button, .go { display:inline-block; margin-top: 16px; background:var(--leaf); color:#fff; border:0; border-radius: 999px; padding: 12px 18px; font:600 15px ui-sans-serif, system-ui, sans-serif; text-decoration:none; cursor:pointer; }\n  #form-error { color:#8d1d1d; min-height: 1.2em; }\n  #hold-status { font-size: 22px; font-weight: 700; }\n  .meta { color:#5c6b60; font:14px/1.4 ui-sans-serif, system-ui, sans-serif; }\n  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } h1 { font-size: 32px; } }\n</style>\n</head>\n<body>\n<main>\n  <p class=\"badge\" id=\"mode-badge\">Sandbox</p>\n  <h1>Hold your consultation</h1>\n  <p id=\"who\">Signed in as <strong>ZZQA TestHomeowner</strong> (zzqa+homeowner@example.com). This sandbox does not read or write HubSpot.</p>\n  <p class=\"meta\" id=\"service-mode\">Checking payments and video…</p>\n\n  <section>\n    <h2>Matched architect</h2>\n    <p id=\"architect\">Sandbox Architect · Sandbox Studio</p>\n    <p id=\"slot\" class=\"meta\">Loading the offered time…</p>\n    <p class=\"meta\">A $199 authorization hold is placed when you book. It is not a capture. Attend, and the hold is released. The test card is 4242 4242 4242 4242.</p>\n  </section>\n\n  <form id=\"book\">\n    <h2>Card for the $199 hold</h2>\n    <label for=\"email\">Email</label>\n    <input id=\"email\" name=\"email\" type=\"email\" autocomplete=\"username\" value=\"zzqa+homeowner@example.com\" required>\n    <label for=\"phone\">Phone, last four</label>\n    <input id=\"phone\" name=\"phoneLast4\" inputmode=\"numeric\" autocomplete=\"off\" maxlength=\"4\" value=\"0000\" required>\n    <label for=\"card\">Card number</label>\n    <input id=\"card\" name=\"cardNumber\" inputmode=\"numeric\" autocomplete=\"cc-number\" placeholder=\"4242 4242 4242 4242\" required>\n    <div class=\"row\">\n      <div>\n        <label for=\"exp-month\">Expiry month</label>\n        <input id=\"exp-month\" name=\"expMonth\" inputmode=\"numeric\" autocomplete=\"cc-exp-month\" value=\"12\" required>\n      </div>\n      <div>\n        <label for=\"exp-year\">Expiry year</label>\n        <input id=\"exp-year\" name=\"expYear\" inputmode=\"numeric\" autocomplete=\"cc-exp-year\" value=\"2030\" required>\n      </div>\n      <div>\n        <label for=\"cvc\">CVC</label>\n        <input id=\"cvc\" name=\"cvc\" inputmode=\"numeric\" autocomplete=\"cc-csc\" value=\"123\" required>\n      </div>\n    </div>\n    <p id=\"form-error\" role=\"alert\"></p>\n    <button type=\"submit\" id=\"place-hold\">Place $199 hold</button>\n  </form>\n\n  <section id=\"result\" hidden>\n    <h2>Hold status</h2>\n    <p id=\"hold-status\" data-status=\"none\"></p>\n    <p class=\"meta\" id=\"hold-detail\"></p>\n    <a class=\"go\" id=\"room-link\" href=\"/consultation-room.html\">Open consultation room</a>\n  </section>\n</main>\n<script>\n(function () {\n  var dealId = 'zzqa-test-deal';\n  var form = document.getElementById('book');\n  var result = document.getElementById('result');\n  var error = document.getElementById('form-error');\n\n  function showBooking(data) {\n    document.getElementById('architect').textContent = data.architect.name + ' · ' + data.architect.firm;\n    var slot = data.slot || {};\n    document.getElementById('slot').textContent = (slot.dateLabel || '') + (slot.timeLabel ? ' · ' + slot.timeLabel : '');\n    var payments = data.services && data.services.payments;\n    var video = data.services && data.services.video;\n    document.getElementById('service-mode').textContent = 'Payments: ' + payments + '. Video: ' + video + '.';\n    document.getElementById('mode-badge').textContent = payments === 'test' ? 'Stripe test' : (payments === 'fake' ? 'Sandbox-fake' : 'Payments unavailable');\n    if (!data.hold || data.hold.status === 'none') return;\n    form.hidden = true;\n    result.hidden = false;\n    var hold = document.getElementById('hold-status');\n    hold.dataset.status = data.hold.status;\n    hold.textContent = 'Hold status: ' + data.hold.status + ' — ' + (data.hold.amountLabel || '$199.00') + ' on Visa •••• ' + (data.hold.last4 || '4242');\n    document.getElementById('hold-detail').textContent = 'Manual capture (' + (data.hold.captureMethod || 'manual') + '). Payments mode: ' + (data.hold.mode || payments) + '. Reference ' + (data.hold.paymentIntentId || '') + '.';\n    if (data.room && data.room.url) document.getElementById('room-link').href = data.room.url;\n  }\n\n  fetch('/api/sandbox-booking/' + dealId).then(function (res) { return res.json(); }).then(showBooking).catch(function () {\n    document.getElementById('service-mode').textContent = 'The booking service did not respond.';\n  });\n\n  form.addEventListener('submit', function (event) {\n    event.preventDefault();\n    error.textContent = '';\n    var button = document.getElementById('place-hold');\n    button.disabled = true;\n    fetch('/api/sandbox-booking/book', {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify({\n        dealId: dealId,\n        email: form.email.value,\n        phoneLast4: form.phoneLast4.value,\n        cardNumber: form.cardNumber.value,\n        expMonth: Number(form.expMonth.value),\n        expYear: Number(form.expYear.value),\n        cvc: form.cvc.value\n      })\n    }).then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })\n      .then(function (out) {\n        if (!out.ok || !out.body.success) {\n          error.textContent = (out.body && out.body.error) || 'The hold was not placed.';\n          button.disabled = false;\n          return;\n        }\n        showBooking(out.body);\n      })\n      .catch(function () {\n        error.textContent = 'The hold could not be placed.';\n        button.disabled = false;\n      });\n  });\n})();\n</script>\n<a href=\"/backend/\" style=\"position:fixed;bottom:12px;left:12px;z-index:2147483646;padding:8px 12px;background:#fff8e8;color:#5e4821;border:1px solid #d4a76a;border-radius:8px;font:12px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px #0001\" aria-label=\"Preview mode: customer actions disabled. Open migration status.\">Preview · Customer actions disabled</a><script src=\"https://i.replit.com/script.js\" async=\"\" data-website-id=\"fae6c2b7-f7a9-4cf1-bd04-d69039fe4526\"></script></body>\n</html>\n"
+    },
+    {
+      "at": "2026-12-03T16:46:00.701Z",
+      "method": "POST",
+      "url": "https://scopify-starter.replit.app/api/sandbox-booking/book",
+      "status": 200,
+      "requestBody": "{\"dealId\":\"zzqa-test-deal\",\"email\":\"zzqa+homeowner@example.com\",\"phoneLast4\":\"0000\",\"cardNumber\":\"4242 4242 4242 4242\",\"expMonth\":12,\"expYear\":2030,\"cvc\":\"123\"}",
+      "responseBody": "{\"success\":true,\"sandbox\":true,\"hubspot\":\"not-used\",\"externalActions\":\"disabled\",\"dealId\":\"zzqa-test-deal\",\"homeowner\":{\"name\":\"ZZQA TestHomeowner\",\"email\":\"zzqa+homeowner@example.com\"},\"architect\":{\"name\":\"Sandbox Architect\",\"firm\":\"Sandbox Studio\"},\"slot\":{\"startAt\":\"2026-12-06T16:00:00.000Z\",\"endAt\":\"2026-12-06T17:00:00.000Z\",\"dateLabel\":\"Sun, 06 Dec 2026\",\"timeLabel\":\"scheduled consultation\"},\"hold\":{\"status\":\"authorized\",\"amountCents\":19900,\"amountLabel\":\"$199.00\",\"last4\":\"4242\",\"brand\":\"visa\",\"captureMethod\":\"manual\",\"paymentIntentId\":\"pi_fake_35a1b0d24e2c8400\",\"mode\":\"fake\"},\"room\":{\"name\":\"qpo-8bbae7b9296f4bb23bc13993\",\"url\":\"/consultation-room.html?room=qpo-8bbae7b9296f4bb23bc13993\",\"dailyUrl\":null,\"mode\":\"fake\"},\"services\":{\"payments\":\"fake\",\"paymentsCode\":\"STRIPE_SANDBOX_FAKE\",\"paymentsDetail\":\"Sandbox-fake Stripe hold (STRIPE_SECRET_KEY is not set).\",\"video\":\"fake\",\"videoDetail\":\"Sandbox-fake consultation room (DAILY_API_KEY is not set).\"}}"
+    },
+    {
+      "at": "2026-12-03T16:46:00.703Z",
+      "method": "GET",
+      "url": "https://scopify-starter.replit.app/api/sandbox-booking/zzqa-test-deal",
+      "status": 200,
+      "requestBody": "",
+      "responseBody": "{\"success\":true,\"sandbox\":true,\"hubspot\":\"not-used\",\"externalActions\":\"disabled\",\"dealId\":\"zzqa-test-deal\",\"homeowner\":{\"name\":\"ZZQA TestHomeowner\",\"email\":\"zzqa+homeowner@example.com\"},\"architect\":{\"name\":\"Sandbox Architect\",\"firm\":\"Sandbox Studio\"},\"slot\":{\"startAt\":\"2026-12-06T16:00:00.000Z\",\"endAt\":\"2026-12-06T17:00:00.000Z\",\"dateLabel\":\"Sun, 06 Dec 2026\",\"timeLabel\":\"scheduled consultation\"},\"hold\":{\"status\":\"authorized\",\"amountCents\":19900,\"amountLabel\":\"$199.00\",\"last4\":\"4242\",\"brand\":\"visa\",\"captureMethod\":\"manual\",\"paymentIntentId\":\"pi_fake_35a1b0d24e2c8400\",\"mode\":\"fake\"},\"room\":{\"name\":\"qpo-8bbae7b9296f4bb23bc13993\",\"url\":\"/consultation-room.html?room=qpo-8bbae7b9296f4bb23bc13993\",\"dailyUrl\":null,\"mode\":\"fake\"},\"services\":{\"payments\":\"fake\",\"paymentsCode\":\"STRIPE_SANDBOX_FAKE\",\"paymentsDetail\":\"Sandbox-fake Stripe hold (STRIPE_SECRET_KEY is not set).\",\"video\":\"fake\",\"videoDetail\":\"Sandbox-fake consultation room (DAILY_API_KEY is not set).\"}}"
+    },
+    {
+      "at": "2026-12-03T16:46:01.249Z",
+      "method": "GET",
+      "url": "https://scopify-starter.replit.app/api/sandbox-booking/zzqa-test-deal",
+      "status": 200,
+      "requestBody": "",
+      "responseBody": "{\"success\":true,\"sandbox\":true,\"hubspot\":\"not-used\",\"externalActions\":\"disabled\",\"dealId\":\"zzqa-test-deal\",\"homeowner\":{\"name\":\"ZZQA TestHomeowner\",\"email\":\"zzqa+homeowner@example.com\"},\"architect\":{\"name\":\"Sandbox Architect\",\"firm\":\"Sandbox Studio\"},\"slot\":{\"startAt\":\"2026-12-06T16:00:00.000Z\",\"endAt\":\"2026-12-06T17:00:00.000Z\",\"dateLabel\":\"Sun, 06 Dec 2026\",\"timeLabel\":\"scheduled consultation\"},\"hold\":{\"status\":\"authorized\",\"amountCents\":19900,\"amountLabel\":\"$199.00\",\"last4\":\"4242\",\"brand\":\"visa\",\"captureMethod\":\"manual\",\"paymentIntentId\":\"pi_fake_35a1b0d24e2c8400\",\"mode\":\"fake\"},\"room\":{\"name\":\"qpo-8bbae7b9296f4bb23bc13993\",\"url\":\"/consultation-room.html?room=qpo-8bbae7b9296f4bb23bc13993\",\"dailyUrl\":null,\"mode\":\"fake\"},\"services\":{\"payments\":\"fake\",\"paymentsCode\":\"STRIPE_SANDBOX_FAKE\",\"paymentsDetail\":\"Sandbox-fake Stripe hold (STRIPE_SECRET_KEY is not set).\",\"video\":\"fake\",\"videoDetail\":\"Sandbox-fake consultation room (DAILY_API_KEY is not set).\"}}"
+    }
+  ],
+  "consoleLogs": [
+    {
+      "at": "2026-12-03T16:45:58.950Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "https://scopify-starter.replit.app/myscopify"
+    }
+  ]
+}
