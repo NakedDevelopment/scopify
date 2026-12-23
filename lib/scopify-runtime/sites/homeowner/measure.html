@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Scopify</title>
+<!-- Opened in a hidden frame by /measure.js. The only thing here is the
+     Google Analytics tag, and the only thing it is told is an event name
+     from the list below. See Privacy Notice section 8. -->
+<script>
+(function () {
+  if (navigator.globalPrivacyControl === true || window.top === window) return;
+  var e = new URLSearchParams(location.search).get('e');
+  if (['outline_viewed', 'outline_change_opened', 'send_opened', 'qpo_sent', 'consult_booked'].indexOf(e) === -1) return;
+  var id = 'G-V82XYZLCT6', t = document.createElement('script');
+  t.async = true;
+  t.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+  document.head.appendChild(t);
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', id, {
+    send_page_view: false,
+    page_location: location.origin + '/measure/' + e,
+    page_referrer: '',
+    page_title: 'Scopify',
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false
+  });
+  gtag('event', e, { send_to: id });
+})();
+</script>
+</head>
+<body></body>
+</html>
