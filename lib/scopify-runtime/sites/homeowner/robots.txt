@@ -15,5 +15,8 @@ Disallow: /qpo.html
 Disallow: /send
 Disallow: /contract
 Disallow: /room
+Disallow: /scoreboard
+Disallow: /wl
+Disallow: /go
 
 Sitemap: https://app.scopifyapp.com/sitemap.xml

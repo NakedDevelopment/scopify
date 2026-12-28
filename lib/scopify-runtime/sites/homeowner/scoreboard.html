@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Funnel Test 1 scoreboard</title> <!-- pragma: allowlist secret -->
+<style>
+  :root { --ink:#1a3d28; --paper:#f7f4ee; --card:#fff; --line:#d9d1c3; --muted:#5c6b60; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 32px; margin: 0 0 8px; }
+  p { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; background: var(--card); margin: 16px 0 24px; }
+  th, td { border: 1px solid var(--line); padding: 10px 12px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  .banner { background: #fff8e8; border: 1px solid #d4a76a; border-radius: 12px; padding: 14px 16px; margin: 16px 0; }
+  .ok { background: #e8f5ee; border-color: #8fbf9f; }
+  label { display: inline-flex; gap: 8px; align-items: center; margin-right: 16px; }
+  input[type=number] { width: 120px; padding: 6px 8px; }
+  button { padding: 8px 12px; }
+  .meta { font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Funnel Test 1 scoreboard</h1> <!-- pragma: allowlist secret -->
+  <p>White-label gate placement. No personal information is shown on this page.</p>
+  <p class="meta" id="store"></p>
+  <p>
+    <label><input type="checkbox" id="includeQa"> Include QA visits</label>
+  </p>
+  <div id="guard" class="banner">Loading…</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Step</th>
+        <th>Control</th>
+        <th>Challenger</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <h2>Ad spend</h2>
+  <p>Blank spend shows a dash. Cost per lead uses gate submits. Cost per booked call uses calls booked.</p>
+  <p>
+    <label>Control spend <input type="number" min="0" step="0.01" id="spend-control"></label>
+    <label>Challenger spend <input type="number" min="0" step="0.01" id="spend-challenger"></label>
+    <button type="button" id="saveSpend">Save spend</button>
+  </p>
+</main>
+<script>
+function pct(v){ return v == null ? '—' : (v * 100).toFixed(1) + '%'; }
+function money(v){ return v == null ? '—' : '$' + Number(v).toFixed(2); }
+function dash(v){ return v == null || v === '' ? '—' : v; }
+
+function render(data){
+  document.getElementById('store').textContent = 'Store: ' + data.store + (data.includeQa ? ' · QA included' : ' · QA excluded');
+  var g = data.guardrail;
+  var box = document.getElementById('guard');
+  box.className = 'banner' + (g.status === 'winner' ? ' ok' : '');
+  box.textContent = g.status === 'winner'
+    ? ('Winner: ' + g.winner + ' (p = ' + g.pValue.toFixed(4) + ')')
+    : (g.message + '. Need ' + g.needed.visitorsPerArm + ' visitors and ' + g.needed.gateSubmitsPerArm + ' gate submits per arm, and p < 0.05. ' + (g.reasons || []).join('; '));
+  var c = data.arms.control, h = data.arms.challenger;
+  var rows = [
+    ['Visitors', c.visitors, h.visitors, '', ''],
+    ['Wizard starts', c.wizardStarts, h.wizardStarts, pct(c.rates.wizardStart), pct(h.rates.wizardStart)],
+    ['Step 4 (ZIP)', c.step4, h.step4, pct(c.rates.step4), pct(h.rates.step4)],
+    ['Step 7 (Review)', c.step7, h.step7, pct(c.rates.step7), pct(h.rates.step7)],
+    ['Gate submits', c.gateSubmits, h.gateSubmits, pct(c.rates.gateSubmit), pct(h.rates.gateSubmit)],
+    ['Calls booked', c.callsBooked, h.callsBooked, pct(c.rates.callBooked), pct(h.rates.callBooked)],
+    ['Overall conversion', pct(c.rates.overall), pct(h.rates.overall), '', ''],
+    ['Ad spend', money(c.spend), money(h.spend), '', ''],
+    ['Cost per lead', money(c.costPerLead), money(h.costPerLead), '', ''],
+    ['Cost per booked call', money(c.costPerCall), money(h.costPerCall), '', '']
+  ];
+  document.getElementById('rows').innerHTML = rows.map(function(r){
+    var left = r[3] ? (r[1] + ' · ' + r[3]) : r[1];
+    var right = r[4] ? (r[2] + ' · ' + r[4]) : r[2];
+    return '<tr><td>' + r[0] + '</td><td>' + left + '</td><td>' + right + '</td></tr>';
+  }).join('');
+  document.getElementById('spend-control').value = c.spend == null ? '' : c.spend;
+  document.getElementById('spend-challenger').value = h.spend == null ? '' : h.spend;
+}
+
+function load(){
+  var qa = document.getElementById('includeQa').checked ? '1' : '0';
+  fetch('/funnel/scoreboard.json?includeQa=' + qa, { credentials: 'same-origin' })
+    .then(function(r){ return r.json(); })
+    .then(render);
+}
+
+document.getElementById('includeQa').addEventListener('change', load);
+document.getElementById('saveSpend').addEventListener('click', function(){
+  var jobs = ['control', 'challenger'].map(function(arm){
+    var raw = document.getElementById('spend-' + arm).value;
+    return fetch('/funnel/spend', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ arm: arm, amount: raw === '' ? null : Number(raw) })
+    });
+  });
+  Promise.all(jobs).then(load);
+});
+load();
+</script>
+</body>
+</html>

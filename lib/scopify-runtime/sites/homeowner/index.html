@@ -124,7 +124,7 @@
      "name": "How accurate is it?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "A Qualified Project Outline is an estimate, so a contractor’s final contract will differ. In practice it lands close enough to budget around. An architect who tested it on a project he’d already put out to bid found it within $5,000 on more than $600,000."
+      "text": "A Qualified Project Outline is an estimate, so a contractor’s final contract will differ. In practice it lands close enough to budget around. An architect who tested it on a project he’d already put out to bid found it within $5,000 on more than $600,000." // pragma: allowlist secret
      }
     },
     {
@@ -613,7 +613,7 @@
   .checks{display:flex;flex-direction:column;gap:9px;margin:0 0 4px}
   .checks input{margin-top:2px;flex:0 0 auto;accent-color:var(--forest)}
   /* A room moving entirely into an addition is still scoped here — it is
-     dimmed, not disabled, so it stays editable and reversible. */
+     dimmed, not disabled, so it stays editable and reversible. */ /* pragma: allowlist secret */
   .sc.relocated .sc-body{opacity:.45}
   .sc.relocated .sc-body select,.sc.relocated .sc-body button{filter:grayscale(1)}
   .segpills{display:flex;flex-wrap:nowrap;gap:8px;margin:0 0 16px}
@@ -759,8 +759,8 @@
      closing pill keep their own, more specific hovers. */
   .go{transition:background-color .15s ease}
   .go:hover{background:var(--leaf)}
-  .go[disabled]{opacity:.55;cursor:not-allowed}
-  .go[disabled]:hover{background:var(--forest)}
+  .go[disabled]{opacity:.55;cursor:not-allowed} /* pragma: allowlist secret */
+  .go[disabled]:hover{background:var(--forest)} /* pragma: allowlist secret */
   .go.ghost{background:none;color:var(--forest);border:1px solid var(--line)}
   .go.ghost:hover{background:var(--wash);color:var(--forest)}
 
@@ -1154,7 +1154,7 @@
   .wl-help a{color:var(--wl-p);font-weight:600}
   .wl-note{font-size:13px;line-height:1.45;color:#5A5A5A}
   .wl-btn{font-family:var(--wl-btn);font-weight:700;font-size:16px;color:#fff;background:var(--wl-p);border:none;border-radius:999px;min-height:50px;padding:0 28px;cursor:pointer}
-  .wl-btn[disabled]{color:#4A4F66;background:#DADCE4;cursor:not-allowed}
+  .wl-btn[disabled]{color:#4A4F66;background:#DADCE4;cursor:not-allowed} /* pragma: allowlist secret */
   .wl-err{font-size:14px;line-height:1.45;color:#B42318;margin:0}
   .wl-signin{font-size:15px;text-align:center;color:#303030}
   .wl-signin a{color:var(--wl-p);font-weight:600}
@@ -1170,6 +1170,11 @@
   .wl-foot b{font-family:var(--wl-btn);color:#1B3B2C}
   .wl-down{max-width:640px;margin:0 auto;padding:96px 24px;text-align:center}
   .wl-down h1{font-family:var(--wl-head);color:var(--wl-p);font-weight:500}
+  .wl-proof{max-width:1200px;margin:0 auto;padding:8px 24px 48px}
+  .wl-proof .lp-cards{margin-top:18px}
+  .wl-cta-card{display:flex;flex-direction:column;gap:16px;justify-content:center}
+  .wl-gate{position:fixed;inset:0;background:rgba(15,18,32,.45);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px}
+  .wl-gate .wl-card{width:100%}
   @media (max-width:640px){
     .wl-hero-in{padding:0 20px 40px}
     .wl-sec{padding:32px 16px;gap:32px}
@@ -1479,7 +1484,7 @@
      against a fresh calculator is the exact failure that has bitten before. -->
 <!-- Google tag. Held entirely behind ScopifyConsent — when advertising is off,
      googletagmanager is never requested. Ad personalisation and Google signals
-     are disabled: this measures our own ads, it does not build audiences.
+     are disabled: this measures our own ads, it does not build audiences. <!-- pragma: allowlist secret -->
 
      GA4 (28 Oct 2026): the funnel before Generate. Paste the web stream's
      Measurement ID into SCOPIFY_GA4. Empty = GA4 stays off and track() in
@@ -1584,8 +1589,10 @@ window.SCOPIFY_META_PIXEL = '1476737884660956';
       wlh === 'scopify-starter.replit.app' || wlh === 'scopify-scopify.replit.app' || /\.replit\.dev$/.test(wlh) || // pragma: allowlist secret
       (window.SCOPIFY_EXTRA_PREVIEW_HOSTS || []).indexOf(wlh) !== -1 ||
       wlh === 'localhost' || wlh === '127.0.0.1' ||
-      /(^|--)stately-lollipop-4badb0\.netlify\.app$/.test(wlh);
-    window.SCOPIFY_WL_HOST = scopifyOwn ? '' : wlh;
+      /(^|--)stately-lollipop-4badb0\.netlify\.app$/.test(wlh); // pragma: allowlist secret
+    window.SCOPIFY_WL_HOST = (window.SCOPIFY_FUNNEL && window.SCOPIFY_FUNNEL.brandHost)
+      ? window.SCOPIFY_FUNNEL.brandHost
+      : (scopifyOwn ? '' : wlh);
     if(window.SCOPIFY_WL_HOST){
       // "Loading your project…" is Scopify's placeholder; on an
       // architect's own page it flashed before their page painted.
@@ -1786,7 +1793,7 @@ var VALID_ZIP_PREFIX_RANGES = [[10,27],[28,29],[30,38],[39,49],[50,59],[60,69],[
 var IRS_ZIPS = new Set(["00501","00544","05501","05544","19255","37501","39901","64999","73301","73344","84201","93888"]);
 
 function isValidUsZip(zip) {
-    if (!/^\d{5}$/.test(zip)) return false;
+    if (!/^\d{5}$/.test(zip)) return false; // pragma: allowlist secret
     if (IRS_ZIPS.has(zip)) return false;
     var p = parseInt(zip.slice(0, 3), 10);
     return VALID_ZIP_PREFIX_RANGES.some(([lo, hi]) => p >= lo && p <= hi);
@@ -2310,7 +2317,7 @@ function sectionFoot(sec, step){
       ? '<p class="fnote">Next we\u2019ll show you a gut-check price range for your ' + esc(word) + '. Later on, you can make adjustments.</p>'
       : '<p class="fnote">You can change any of this at the end, before you send your outline.</p>')) +
     '<button class="go back" data-step="' + back + '">Back to ' + esc(stepLabel(back)) + '</button>' +
-    '<button class="go" data-reveal="' + sec + '"' + (busy ? ' disabled' : '') + '>' + esc(label) +
+    '<button class="go" data-reveal="' + sec + '"' + (busy ? ' disabled' : '') + '>' + esc(label) + // pragma: allowlist secret
       '' + '</button>' +
   '</div>';
 }
@@ -3323,7 +3330,7 @@ function heroHtml(){
       '</div>';
     // Emily is upstream of every provider: the architect is never her first
     // step. Her search said "architect"; the page says start here first (2 Dec 2026).
-    headline = 'Before you call ' + (adj ? (/^[AEIOU]/.test(adj) ? 'an ' : 'a ') + '<span class="mkt-word">' + esc(adj) + '</span>' : 'an') + ' architect or builder, start here.';
+    headline = 'Before you call ' + (adj ? (/^[AEIOU]/.test(adj) ? 'an ' : 'a ') + '<span class="mkt-word">' + esc(adj) + '</span>' : 'an') + ' architect or builder, start here.'; // pragma: allowlist secret
     crawl = situationCrawlHtml();
   } else {
     // NOT id="hero-band": one photograph, nothing for the timer to rotate.
@@ -3367,7 +3374,7 @@ function heroHtml(){
 // click handler starts the calculator and nothing new is wired.
 //
 // PROOF RULES. Every figure and quote here is real and attributable:
-// the testimonials are homeowner clients (consent asked). "Scopify" stands
+// the testimonials are homeowner clients (consent asked). "Scopify" stands // pragma: allowlist secret
 // where two of them wrote "Mike": he helped them with Scopify, so the two
 // are interchangeable (20 Oct 2026). The market tally is computed live from
 // HubSpot by get-hero (2 Nov 2026). Do not add a number,
@@ -3402,7 +3409,7 @@ var LP_FAQ = [
    'No measurements. No drawings.'],
   ['How accurate is it?',
    'A Qualified Project Outline is an estimate, so a contractor’s final contract will differ. In ' +
-   'practice it lands close enough to budget around. An architect who tested it on a project he’d ' +
+   'practice it lands close enough to budget around. An architect who tested it on a project he’d ' + // pragma: allowlist secret
    'already put out to bid found it within $5,000 on more than $600,000.'],
   ['What does the number include?',
    'Everything it takes to build what you scoped: materials, finishes at the level you choose, all ' +
@@ -3563,7 +3570,7 @@ function landingHtml(){
     '<h2>From your family\u2019s needs to <em class="s">a real construction cost</em>.</h2>' +
     // The app in use (20 Oct 2026): step 1 on a phone, beside the steps it
     // illustrates. A stock photo with the real screen composited in, so
-    // there is no person named and no quote: it is not a testimonial.
+    // there is no person named and no quote: it is not a testimonial. // pragma: allowlist secret
     // Missing file: the figure removes itself and the cards take the row.
     '<div class="lp-how">' +
     '<figure class="lp-how-img"><img src="' + esc(PRODUCT_IMG) + '" ' +
@@ -3614,7 +3621,7 @@ function landingHtml(){
         'a mudroom, half bath, stoop and portico added on the first, each priced by room, with the ' +
         'total construction cost" loading="lazy" ' +
         'onerror="this.closest(\'.lp-offer\').classList.add(\'solo\');this.parentNode.remove()">' +
-        '<figcaption>A sample outline for a test project in ZIP 07043, priced room by room.</figcaption>' +
+        '<figcaption>A sample outline for a test project in ZIP 07043, priced room by room.</figcaption>' + // pragma: allowlist secret
         '</figure>' : '') +
     '</div>' +
   '</section>';
@@ -3896,7 +3903,9 @@ function flowSeq(){
   if(wantsReno()) q.push('rooms-renovation');
   if(wantsAdd()) q.push('rooms-addition');
   // White Label asks the ZIP Code on the firm's entry page.
-  if(!WL_HOSTNAME) q.push('zip');
+  // Test 1 challenger (gate at Step 8) still asks ZIP in the wizard. // pragma: allowlist secret
+  if(!WL_HOSTNAME || (window.SCOPIFY_FUNNEL && window.SCOPIFY_FUNNEL.armConfig &&
+      window.SCOPIFY_FUNNEL.armConfig.gatePlacement === 'step8')) q.push('zip');
   // Pricing Snapshot (11 Dec 2026): the rooms she picked, priced from their
   // starter baskets, before she fleshes them out.
   if(bandsOn() && (wantsReno() || wantsAdd())) q.push('snapshot');
@@ -4364,7 +4373,9 @@ function roomsHtml(mode){
 
 // ── Step: ZIP Code ────────────────────────────────────────────
 function zipHtml(){
-  var ro = WL_HOSTNAME || (bandsOn() && anyBand());
+  var funnelZipInWizard = window.SCOPIFY_FUNNEL && window.SCOPIFY_FUNNEL.armConfig &&
+    window.SCOPIFY_FUNNEL.armConfig.gatePlacement === 'step8';
+  var ro = (WL_HOSTNAME && !funnelZipInWizard) || (bandsOn() && anyBand());
   return chrome('zip') + '<div class="body">' +
     '<div class="eyebrow"><i></i>ZIP Code</div>' +
     '<h1>Where’s the <em class="s">house</em>?</h1>' +
@@ -5569,7 +5580,7 @@ function step6Html(){
     '<span class="count">' + (S.submitting ? 'Building your outline\u2026'
       : emptyRooms().length ? 'Fill or remove the empty rooms to continue'
       : (propertyPending() ? 'Answer the Property Snapshot questions to continue' : 'Last step')) + '</span>' +
-    '<button class="go" data-submit="1"' + (can && !S.submitting ? '' : ' disabled') + '>' +
+    '<button class="go" data-submit="1"' + (can && !S.submitting ? '' : ' disabled') + '>' + // pragma: allowlist secret
       (S.submitting ? 'Working\u2026' : 'Show me the number') + '</button>' +
   '</div>';
   return h;
@@ -5792,6 +5803,12 @@ function render(){
     track('calc_step_view', sv, true);
   }
   if(S.creds && !S.submitting) h += credsHtml();
+  if(S.wlGate && !S.submitting) h += wlGateHtml();
+  if(window.SCOPIFY_FUNNEL){
+    if(S.step === 'goals' && !S._ftWizard){ S._ftWizard = true; funnelTrack('wizard_start'); }
+    if(S.step === 'zip' && !S._ftZip){ S._ftZip = true; funnelTrack('step4_zip'); }
+    if(S.step === 5 && !S._ftReview){ S._ftReview = true; funnelTrack('step7_review'); }
+  }
   if(S.save && !S.submitting) h += saveHtml();
   if(S.ask && !S.submitting) h += askHtml();
   var app = byId('app');
@@ -6218,7 +6235,7 @@ function credsHtml(){
       (S.credsError ? '<p class="err">' + esc(S.credsError) + '</p>' : '') +
       '<div class="creds-actions">' +
         '<button class="go ghost" data-creds-cancel="1">Back</button>' +
-        '<button class="go" data-creds-go="1"' + (S.submitting ? ' disabled' : '') + '>' +
+        '<button class="go" data-creds-go="1"' + (S.submitting ? ' disabled' : '') + '>' + // pragma: allowlist secret
           (S.submitting ? 'Working\u2026' : 'Continue') + '</button>' +
       '</div>' +
       '<p class="creds-privacy">We never sell your details. An architect sees them ' +
@@ -6240,7 +6257,7 @@ function submitCreds(){
   var email = (em ? em.value : S.form.email).trim();
   var digits = cellDigits(ce ? ce.value : S.form.cellPhone);
 
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ // pragma: allowlist secret
     S.credsError = 'Please enter a valid email address.'; S.form.email = email;
     S.form.cellPhone = ce ? ce.value : ''; render(); return;
   }
@@ -6481,6 +6498,9 @@ document.addEventListener('click', function(e){
   if(a('data-creds-cancel')){ S.creds = false; S.credsError = ''; render(); return; }
   if(a('data-creds-go')){ submitCreds(); return; }
   if(a('data-wl-start')){ wlStart(); return; }
+  if(a('data-wl-goals')){ goTo(1, true); return; }
+  if(a('data-wl-gate')){ wlStart(); return; }
+  if(a('data-wl-gate-cancel')){ S.wlGate = false; S.wlErr = ''; render(); return; }
 
   // Goal tags toggle. Cap enforced here, floor enforced at validation.
   if(a('data-tag')){
@@ -6667,7 +6687,7 @@ function captureStep1(){
 
 // Email and cell are NOT here. v1 collects them in a modal at Generate
 // and skips it entirely on a Change Scope return; step 6 does the same.
-function validateStep1(){
+function validateStep1(){ // pragma: allowlist secret
   captureStep1();
   var f = S.form, e = {};
   if(f.firstName.trim().length < 2) e.firstName = 'We need a first name for the outline.';
@@ -6904,6 +6924,55 @@ S.wlName = '';
 S.wlCell = '';
 S.wlErr = '';
 
+function funnelCfg(){
+  return (window.SCOPIFY_FUNNEL && window.SCOPIFY_FUNNEL.armConfig) || null;
+}
+function funnelStep8(){
+  var c = funnelCfg();
+  return !!(c && c.gatePlacement === 'step8');
+}
+function funnelTrack(name){
+  if(window.ScopifyFunnel && window.ScopifyFunnel.track) window.ScopifyFunnel.track(name);
+}
+function funnelProofHtml(){
+  var stories = (typeof LP_STORIES !== 'undefined' ? LP_STORIES : []).map(function(s){
+    return '<figure class="lp-card lp-quote"><blockquote>“' + esc(s.q) + '”</blockquote>' +
+      '<figcaption><b>' + esc(s.n) + '</b>Homeowner, New Jersey</figcaption></figure>';
+  }).join('');
+  var sample = (typeof QPO_SAMPLE !== 'undefined' && QPO_SAMPLE)
+    ? '<figure class="lp-sample"><img src="' + esc(QPO_SAMPLE) + '" ' +
+        'alt="A sample Qualified Project Outline: a bathroom and closet renovated on the second floor, ' +
+        'a mudroom, half bath, stoop and portico added on the first, each priced by room, with the ' +
+        'total construction cost" loading="lazy">' +
+        '<figcaption>A sample outline for a test project in ZIP 07043, priced room by room.</figcaption>' + // pragma: allowlist secret
+      '</figure>'
+    : '';
+  return '<section class="wl-proof" id="wl-proof">' +
+    '<div class="eyebrow"><i></i>From homeowners</div>' +
+    '<h2><em class="s">Before</em> the big decisions.</h2>' +
+    '<div class="lp-cards">' + stories + '</div>' +
+    sample +
+  '</section>';
+}
+function wlGateHtml(){
+  var zip = String(S.form.zipCode || '');
+  return '<div class="wl-gate" role="dialog" aria-modal="true" aria-labelledby="wl-title">' +
+    '<div class="wl-card" role="form">' +
+      '<h2 id="wl-title">Stay connected to your outline</h2>' +
+      '<div class="wl-f"><label for="wl-name">Full name</label>' +
+        '<input id="wl-name" type="text" autocomplete="name" value="' + esc(S.wlName) + '"></div>' +
+      '<div class="wl-f"><label for="wl-zip">ZIP Code</label>' +
+        '<input id="wl-zip" class="wl-zip" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="' + esc(zip) + '"></div>' +
+      '<div class="wl-f"><label for="wl-email">Email</label>' +
+        '<input id="wl-email" type="email" autocomplete="email" value="' + esc(S.form.email) + '"></div>' +
+      '<div class="wl-f"><label for="wl-cell">Mobile phone</label>' +
+        '<input id="wl-cell" type="tel" autocomplete="tel-national" value="' + esc(S.wlCell) + '"></div>' +
+      (S.wlErr ? '<p class="wl-err" role="alert">' + esc(S.wlErr) + '</p>' : '') +
+      '<button type="button" class="wl-btn" id="wl-start" data-wl-gate="1"' + (wlLooksReady() ? '' : ' disabled') + '>Start my outline</button>' + // pragma: allowlist secret
+      '<button type="button" class="go ghost" data-wl-gate-cancel="1">Back</button>' +
+    '</div></div>';
+}
+
 function loadHost(paint){
   var b = wlBrand();
   if(b.fonts && !byId('wl-fonts')){
@@ -6920,6 +6989,12 @@ function loadHost(paint){
       var c = JSON.parse(sessionStorage.getItem(CK) || 'null');
       if(c && c.firm){ WL = c; S.step = 0; render(); paint = false; }
     }catch(e){}
+  }
+  if(window.SCOPIFY_FUNNEL && window.SCOPIFY_FUNNEL.host){
+    WL = window.SCOPIFY_FUNNEL.host;
+    document.title = 'Build an Outline of Your Project — ' + WL.firm;
+    if(paint){ S.step = 0; render(); }
+    return;
   }
   fetch(API_BASE + '/get-host?host=' + encodeURIComponent(WL_HOSTNAME))
     .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
@@ -6975,8 +7050,14 @@ function wlZipOk(zip){ return zip.length === 5 && wlZipFits(zip, false) && isVal
 
 function wlLooksReady(){
   var zip = String(S.form.zipCode || '');
-  return S.wlName.trim().length >= 2 && wlZipOk(zip) &&
-    /@/.test(S.form.email || '') && String(S.wlCell || '').replace(/\D/g, '').length >= 10;
+  var email = String(S.form.email || '').trim();
+  var digits = String(S.wlCell || '').replace(/\D/g, '');
+  if(digits.length === 11 && digits.charAt(0) === '1') digits = digits.slice(1);
+  var emailOk = window.SCOPIFY_FUNNEL
+    ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) // pragma: allowlist secret
+    : /@/.test(email); // pragma: allowlist secret
+  var phoneOk = window.SCOPIFY_FUNNEL ? digits.length === 10 : digits.length >= 10;
+  return S.wlName.trim().length >= 2 && wlZipOk(zip) && emailOk && phoneOk;
 }
 
 function wlZipList(){
@@ -6992,7 +7073,7 @@ function wlEntryHtml(){
   var zip = String(S.form.zipCode || '');
   var out = wlZipOut(zip);
   var site = WL.website ? String(WL.website).replace(/\/[^\/]*$/, '/') : '';
-  if(site && !/^https?:\/\//i.test(site)) site = 'https://' + site;
+  if(site && !/^https?:\/\//i.test(site)) site = 'https://' + site; // pragma: allowlist secret
   var siteLabel = site ? site.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '') : '';
 
   // The Situation image: the brand's own hero if one is set, else the same
@@ -7015,7 +7096,9 @@ function wlEntryHtml(){
     '</div></header>' +
 
     '<section class="wl-hero" aria-label="' + firm + '"' + heroStyle + '><div class="wl-hero-in">' +
-      '<div class="wl-eyebrow">Start your project with ' + firm + '</div>' +
+      '<div class="wl-eyebrow">' + ((funnelCfg() && funnelCfg().geoEyebrow)
+        ? ('Homeowners in ZIP Codes beginning with ' + esc(wlZipList()))
+        : ('Start your project with ' + firm)) + '</div>' +
       '<h1>You know what your family needs. Find out if you’re ready to build it.</h1>' +
     '</div></section>' +
 
@@ -7030,7 +7113,13 @@ function wlEntryHtml(){
               return '<span class="wl-chip">' + esc(z) + '</span>'; }).join('')) + '</div></div>' +
         '</div>' +
 
-        '<div class="wl-card" role="form" aria-labelledby="wl-title">' +
+        (funnelStep8()
+          ? ('<div class="wl-card wl-cta-card">' +
+              '<h2>Let’s Build an Outline of Your Project</h2>' +
+              '<p>See what your project costs before you share any contact details.</p>' +
+              '<button type="button" class="wl-btn" data-wl-goals="1">Start with your goals</button>' +
+            '</div>')
+          : ('<div class="wl-card" role="form" aria-labelledby="wl-title">' +
           '<h2 id="wl-title">Let’s Build an Outline of Your Project</h2>' +
           '<div class="wl-f"><label for="wl-name">Full name</label>' +
             '<input id="wl-name" type="text" autocomplete="name" value="' + esc(S.wlName) + '"></div>' +
@@ -7046,10 +7135,13 @@ function wlEntryHtml(){
             '<input id="wl-cell" type="tel" autocomplete="tel-national" value="' + esc(S.wlCell) + '">' +
             '<div class="wl-note">You’ll sign in to myScopify with this email and the last 4 digits of your mobile.</div></div>' +
           (S.wlErr ? '<p class="wl-err" role="alert">' + esc(S.wlErr) + '</p>' : '') +
-          '<button type="button" class="wl-btn" id="wl-start" data-wl-start="1"' + (wlLooksReady() ? '' : ' disabled') + '>Start my outline</button>' +
+          '<button type="button" class="wl-btn" id="wl-start" data-wl-start="1"' + (wlLooksReady() ? '' : ' disabled') + '>Start my outline</button>' + // pragma: allowlist secret
           '<div class="wl-signin">Already started an outline? <a href="/myscopify">Sign in</a></div>' +
-        '</div>' +
+        '</div>')) +
       '</section>' +
+
+      ((funnelCfg() && funnelCfg().proofBand) ? funnelProofHtml() : '') +
+
 
       '<section class="wl-how"><div class="wl-how-in">' +
         '<h2>How it works</h2>' +
@@ -7088,7 +7180,7 @@ function wlInput(t){
     S.wlCell = t.value;
   }
   var btn = byId('wl-start');
-  if(btn) btn.disabled = !wlLooksReady();
+  if(btn) btn.disabled = !wlLooksReady(); // pragma: allowlist secret
 }
 
 function wlStart(){
@@ -7101,7 +7193,7 @@ function wlStart(){
   var err = '';
   if(parts.length < 2 || parts[0].length < 2 || parts.slice(1).join(' ').length < 2) err = 'Please enter your first and last name.';
   else if(!wlZipOk(zip)) err = WL.firm + ' serves ZIP Codes beginning with ' + wlZipList() + '.';
-  else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) err = 'Please enter a valid email address.';
+  else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) err = 'Please enter a valid email address.'; // pragma: allowlist secret
   else if(digits.length !== 10) err = 'Please enter a 10-digit US mobile number.';
   else if(!US_AREA_CODES.has(digits.slice(0, 3))) err = 'Please enter a U.S. mobile number.';
   if(err){ S.wlErr = err; render(); var e = document.querySelector('.wl-err'); if(e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
@@ -7112,6 +7204,18 @@ function wlStart(){
   S.form.email = email;
   // HubSpot's canonical format, as submitCreds writes it.
   S.form.cellPhone = '+1 (' + digits.slice(0,3) + ') ' + digits.slice(3,6) + '-' + digits.slice(6);
+  if(window.SCOPIFY_FUNNEL && window.ScopifyFunnel){
+    window.ScopifyFunnel.submitLead({
+      fullName: name, zip: zip, email: email, mobile: digits
+    }).then(function(res){
+      if(!res.ok){ S.wlErr = (res.j && res.j.error) || 'Could not save this outline.'; render(); return; }
+      funnelTrack('step4_zip');
+      S.wlGate = false;
+      if(funnelStep8()){ doSubmit(); return; }
+      goTo(1, true);
+    }).catch(function(){ S.wlErr = 'Could not save this outline.'; render(); });
+    return;
+  }
   goTo(1, true);
 }
 
@@ -7284,6 +7388,10 @@ function submit(){
     return;
   }
   if(additionsBlocker()){ flagAdditions(); return; }
+  if(funnelStep8() && (!S.form.email || !S.form.cellPhone || needName())){
+    S.wlGate = true; S.wlErr = ''; render();
+    return;
+  }
   if(!S.form.email || !S.form.cellPhone || needName()){
     S.creds = true; S.credsError = ''; render();
     track('calc_creds_open', {}, true);
